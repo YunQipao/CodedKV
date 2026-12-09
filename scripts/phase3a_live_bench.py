@@ -46,7 +46,13 @@ async def run(args):
             output.flush()
 
         async def gpu(function,*params):
-            return await loop.run_in_executor(worker,function,*params)
+            execution = loop.run_in_executor(worker,function,*params)
+            try:
+                return await asyncio.shield(execution)
+            except asyncio.CancelledError:
+                # Preserve the admission lock until the worker releases private buffers.
+                await execution
+                raise
 
         model,fingerprint,items=await gpu(make_items,args.model,cfg)
         emit(type="meta", commit=args.commit, model=args.model.name, manifest=fingerprint,
@@ -96,7 +102,7 @@ async def run(args):
                         finally:
                             if read is not None:
                                 read.cancel.set()
-                        io=await read.drain() if read is not None else []
+                            io=await read.drain() if read is not None else []
                         gpu_start=outcome.get("gpu_started_ns")
                         ttf=ms(planned,outcome["first_ns"]) if "first_ns" in outcome else None
                         good=(ttf is not None and outcome["strict_match"] and ttf<=cfg["ttft_slo_ms"]

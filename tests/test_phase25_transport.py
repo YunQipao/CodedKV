@@ -62,3 +62,25 @@ class Phase25TransportTests(unittest.IsolatedAsyncioTestCase):
                                  timeout_ms=80,hedge_ms=2)
             await result.drain()
             self.assertLess(len(result.originals),4)
+
+    async def test_admission_read_cancellation_drains_started_rpc(self):
+        codec = Codec(Path(os.environ["CODEDKV_ISAL"]), 6, 4)
+        originals = [bytes([i])*1000 for i in range(4)]
+        store, (obj,), _ = layout(codec, [originals], "query_hole", 417)
+        async with persistent_nodes(store) as lanes:
+            slow = {p[0]: 45 for p in obj.placements}
+            active = asyncio.create_task(retrieve(lanes, codec, obj, "query_hole", slow, set(),
+                                                 timeout_ms=200, hedge_ms=5,
+                                                 retain_until_admission=True))
+            for _ in range(100):
+                if any(lane.inflight for group in lanes for lane in group):
+                    break
+                await asyncio.sleep(.001)
+            active.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await active
+            self.assertFalse(any(lane.inflight for group in lanes for lane in group))
+            read = await retrieve(lanes, codec, obj, "query_hole", {}, set(),
+                                  timeout_ms=200, hedge_ms=5)
+            await read.drain()
+            self.assertEqual([read.originals[i] for i in range(4)], originals)

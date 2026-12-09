@@ -109,7 +109,13 @@ class ReadResult:
                     new_originals=max(0,len(originals)-before),late_validated=checked)
 
     async def drain(self):
-        receipts = await asyncio.gather(*(t for _, _, t in self.transfers))
+        pending = asyncio.gather(*(t for _, _, t in self.transfers))
+        try:
+            receipts = await asyncio.shield(pending)
+        except asyncio.CancelledError:
+            self.cancel.set()
+            await pending
+            raise
         sequence = []
         for (i, node, task), receipt in zip(self.transfers, receipts):
             data = receipt.payload
@@ -178,37 +184,42 @@ async def retrieve(lanes, codec, obj, method, slow, absent, *, timeout_ms, hedge
         remaining = []
 
     chosen = set()
-    while len(accepted) < codec.k:
-        now = time.monotonic_ns()
-        if now >= deadline:
-            break
-        if remaining and (now >= hedge or not pending):
-            for i, node in remaining:
-                if i not in accepted:
-                    issue(i, node)
-            remaining.clear()
-        if not pending:
-            break
-        wake = min(deadline, hedge) if remaining else deadline
-        done, pending = await asyncio.wait(pending, timeout=max(0., (wake-now)/1e9),
-                                           return_when=asyncio.FIRST_COMPLETED)
-        for task in sorted(done, key=lambda t: t.result().received_ns):
-            receipt = task.result()
-            i, _ = attempts[task]
-            payload = receipt.payload
-            if payload is None or receipt.received_ns > deadline or i in accepted:
-                continue
-            start_sha = time.perf_counter_ns()
-            if validated is not None:
-                valid = validated.accept(i, payload)
-            else:
-                valid = len(payload) == obj.shard_bytes and digest(payload) == obj.checksums[i]
-            checked_ns += time.perf_counter_ns() - start_sha
-            if valid:
-                accepted[i] = payload
-                chosen.add(task)
-                if len(accepted) == codec.k:
-                    break
+    try:
+        while len(accepted) < codec.k:
+            now = time.monotonic_ns()
+            if now >= deadline:
+                break
+            if remaining and (now >= hedge or not pending):
+                for i, node in remaining:
+                    if i not in accepted:
+                        issue(i, node)
+                remaining.clear()
+            if not pending:
+                break
+            wake = min(deadline, hedge) if remaining else deadline
+            done, pending = await asyncio.wait(pending, timeout=max(0., (wake-now)/1e9),
+                                               return_when=asyncio.FIRST_COMPLETED)
+            for task in sorted(done, key=lambda t: t.result().received_ns):
+                receipt = task.result()
+                i, _ = attempts[task]
+                payload = receipt.payload
+                if payload is None or receipt.received_ns > deadline or i in accepted:
+                    continue
+                start_sha = time.perf_counter_ns()
+                if validated is not None:
+                    valid = validated.accept(i, payload)
+                else:
+                    valid = len(payload) == obj.shard_bytes and digest(payload) == obj.checksums[i]
+                checked_ns += time.perf_counter_ns() - start_sha
+                if valid:
+                    accepted[i] = payload
+                    chosen.add(task)
+                    if len(accepted) == codec.k:
+                        break
+    except asyncio.CancelledError:
+        cancel.set()
+        await asyncio.gather(*(task for _, _, task in sent))
+        raise
     decided = time.monotonic_ns()
     if not retain_until_admission:
         cancel.set()
