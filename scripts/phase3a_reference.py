@@ -11,7 +11,7 @@ from src.storage.persistent import persistent_nodes
 from src.storage.read_policy import layout, retrieve
 
 
-async def socket_checks(codec, payloads, emit):
+async def socket_checks(codec, payloads, decode, emit):
     for case, absent_ids, delays, corrupt in (
         ("original_before_admission", (), {0: 65}, None),
         ("parity_before_admission", (0, 1), {4: 65, 5: 75}, None),
@@ -53,6 +53,7 @@ async def socket_checks(codec, payloads, emit):
                     }[case]
                     emit(type="transport_gate",case=case,method=method,retain=retain,
                          provisional=provisional,final=len(snapshot),expected_if_late=expected,
+                         **decode(snapshot),
                          parity_decoded=read.decoded,bind=bind,transfers=receipts)
                     if retain:
                         assert len(snapshot) == expected, (case, method, len(snapshot), expected)
@@ -65,7 +66,8 @@ def model_checks(emit):
     from scripts.phase25_drift import rel_error
     from src.kv_cache.batch_replay import prepare, run_prepared
     from src.kv_cache.progressive import LayerReplayCache
-    from src.kv_cache.replay import CacheIdentity, cache_pairs, replay, replay_forward, validate_replay
+    from src.kv_cache.replay import (CacheIdentity, cache_pairs, dynamic_cache, replay,
+                                     replay_forward, validate_replay)
 
     torch.set_num_threads(1)
     torch.manual_seed(30583)
@@ -125,9 +127,41 @@ def model_checks(emit):
                          matches_serial_byte_exactly=exact)
                     assert exact and load_order == list(range(4))
         payload = pristine[0]
+        starts = (4,20,36,56)
         shards = [torch.stack([torch.stack([t[...,lo:lo+4,:] for t in layer]) for layer in payload])
-                  .view(torch.uint8).numpy().tobytes() for lo in (4,20,36,56)]
-        return shards
+                  .view(torch.uint8).numpy().tobytes() for lo in starts]
+        prompt = ids[:1]
+        suffix = torch.tensor([[109,401]])
+        identity = CacheIdentity.of("fixture-30583",prompt,torch.bfloat16)
+        expected = model(input_ids=suffix,past_key_values=dynamic_cache(payload),use_cache=True).logits
+        dirty = [i for start in starts for i in range(start,start+4)]
+        blank = tuple(tuple(t.clone().index_fill_(-2,torch.tensor(dirty),0)
+                            for t in pair) for pair in payload)
+
+        @torch.inference_mode()
+        def decode(selected):
+            buffers = tuple(tuple(t.clone() for t in pair) for pair in blank)
+            holes = []
+            for i,lo in enumerate(starts):
+                if i not in selected:
+                    holes.extend(range(lo,lo+4))
+                    continue
+                shape = (len(buffers),2,1,2,4,cfg.head_dim)
+                recovered = torch.frombuffer(bytearray(selected[i]), dtype=torch.bfloat16).reshape(shape)
+                for layer,pair in enumerate(buffers):
+                    for j,tensor in enumerate(pair):
+                        tensor[...,lo:lo+4,:].copy_(recovered[layer,j])
+            if holes:
+                buffers = replay(model,prompt,buffers,holes,identity,identity)
+            logits = model(input_ids=suffix,past_key_values=dynamic_cache(buffers),use_cache=True).logits
+            exact = torch.equal(expected,logits)
+            if not holes:
+                assert exact, "exact install changed matched decode"
+            return dict(replayed_tokens=len(holes),matched_decode_exact=exact,
+                        matched_top1=torch.equal(expected.argmax(-1),logits.argmax(-1)),
+                        logit_inf=float((expected.float()-logits.float()).abs().max()))
+
+        return shards,decode
 
 
 def main():
@@ -142,8 +176,8 @@ def main():
             raw.write(json.dumps(row,allow_nan=False)+"\n")
             raw.flush()
         emit(type="meta",commit=args.commit,resource="CPU",seed=30583,check="synthetic tiny Qwen3")
-        payloads = model_checks(emit)
-        asyncio.run(socket_checks(Codec(args.library,6,4),payloads,emit))
+        payloads,decode = model_checks(emit)
+        asyncio.run(socket_checks(Codec(args.library,6,4),payloads,decode,emit))
         emit(type="end",wall_s=time.perf_counter()-start)
 
 
