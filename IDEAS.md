@@ -154,3 +154,9 @@ Benchmark：两种公开 trace 的到达时间/热度重放、synthetic 热点�
 - p50/p95/p99 TTFT（从入队到首个输出 token）、TPOT（首 token 后平均输出间隔）、端到端 P95/P99、joint SLO goodput（每秒完成且同时满足预注册 TTFT/TPOT 的请求）；SLO 按对照 profile 事先设定，包含正常请求及受影响请求，分开报告，不能只挑选 slow 请求。95% bootstrap CI 以运行/会话作为聚类单位，稀有失效样本不报告不可靠 p99；至少 1000 个受影响请求再作稳定 p99 比较，另报告样本数与 p95。
 - 同版本原始 EC 解码输出必须与源 bytes 100% 一致，checksum 拒绝污染、过期、跨 tenant/model/adapter/position/dtype 的 KV。Replay 必须按原位置和完整合法因果依赖计算，不主动近似，但浮点差异允许在预注册数值/任务质量门禁内，测相对 L2、cosine、logits KL、ΔNLL、greedy 首步/多步一致率和任务指标。不能将 64 token 相同冒充完整等价；若需严格 byte identity 则走原始 EC/完整确定性路径，否则不发布共享状态。
 - 质量门禁示例（是待用户审核的预注册阈值，不是实测）：同一 BF16 参考与健康无 hole 控制，在 100+ prompt 的固定采样设置下报告 NLL/任务准确率及配对 CI；目标 mean ΔNLL ≤0.01 nats/token、LongBench/RULER 相对同实现健康基线绝对得分差 ≤1 个百分点（用对应指标归一成 0–100），明确低样本时不作非劣结论；greedy 不一致做定位，若发现污染/越权/因果 mask 错误则零容忍、立刻停止。若误差门禁未过，不可通过放宽阈值事后制造优势。
+
+## Phase 2 追加证据 — 2026-12-09
+
+- ECPrefix 的 DOI 已找到，全文与 artifact 未取得。布局、负载均衡和读取细节的研究假设继续待核验。
+- PriorityFEC、RISK-KV、ReKV 和 CacheSched 已覆盖各自的 KV 传输/恢复和计算/I/O 协同。创新边界须分别解释可信原始 KV 的可用条件、编码成立条件与原生 replay 的收益条件。
+- BF16 执行形状变化会影响贪心解码。本阶段保留 Qwen3-14B 的正确性失败，即使 KV 相对 L2 和 logits KL 通过。影响范围需在更多模型和真实文档中核查。

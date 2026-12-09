@@ -21,3 +21,5 @@ results/raw/*
 !results/raw/smoke-*.json
 !results/raw/smoke-*.jsonl
 data/
+!results/raw/smoke-coding.csv
+results/raw/smoke-storage*.jsonl

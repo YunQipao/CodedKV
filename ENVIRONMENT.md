@@ -3,3 +3,10 @@
 2026-12-09 预检。实验主机使用独立项目目录，实际路径和访问配置留在本地交接及私有运行日志。共一张 NVIDIA A100-SXM4-40GB（40960 MiB，首次检查占用 4 MiB，无 GPU 计算进程），驱动 535.104.12，CUDA Toolkit 12.8，PCIe 4.0 ×16。GPU 隶属 NUMA 0。CPU 为 Intel Xeon Platinum 8358、128 个逻辑 CPU、两个 NUMA 域。RAM 503 GiB，首次采样可用 462 GiB。项目卷为 DPC 文件系统，本地临时路径为 overlay；介质未经核实，读数不能标为裸 SSD 带宽。可见两个 mlx5 NIC，尚未测量多机或 RDMA。共享目录中有其他项目，未修改其文件及进程。
 
 项目专用环境只读复用现有站点包。Python 3.12.3，PyTorch 2.7.0a0+7c8ec84dab.nv25.3，Torch CUDA 12.8 且 CUDA 可用，Transformers 4.57.3、NumPy 1.26.4、FlashAttention 2.7.3、safetensors 0.7.0、huggingface_hub 0.36.0；现有环境无 vLLM、FlashInfer、LMCache。项目不修改全局依赖。服务器对 Hugging Face 的 DNS 访问超时。
+
+## 运行依赖和实际选择
+
+- 精确原始 KV 和生成验证使用 Qwen3-1.7B、Qwen3-14B 两个已有的全注意力缓存模型。Qwen3-8B 本地模型目录只有配置与 Tokenizer，缺权重 shards，因而使用有完整权重的 14B 样本。所有模型输入以本地文件 SHA-256 清单锁定。
+- ISA-L v2.31.1 原生构建成功，使用 gcc 13.3.0 和 NASM；CPU Cauchy RS / XOR 共享库。在没有系统 GNU time 的环境中使用 bash time、/proc 资源统计与 Torch 峰值；没有安装或升级全局依赖。
+- 归档 Holemiss 要求 Torch 2.13 / Transformers 5.10.4+。本机可用 Torch 是 2.7 NVIDIA 构建，未证实新版 vLLM 研究分支、flash/driver、connector 的兼容组合。CUDA 12.6 有 Torch 2.13 wheel，单独存在 wheel 不足以验证该组合。
+- Mooncake Transfer Engine 0.3.14 Linux cp312 官方 wheel 已通过哈希验证，解包到项目 venv 独立路径。固定使用独立的 localhost master 与私有实验端口，正常读为单机，两客户端位于同一 Python 进程。

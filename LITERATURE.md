@@ -268,3 +268,21 @@
 2. 固定 Holemiss 研究提交，检查 connector attestation、CUDA 实验代码及依赖；不得假定主线稳定。逐篇核查直接竞争论文全文、正式版本、模型和指标，联系作者或复刻未开源基线。
 3. 使用相同工作负载、相同 KV representation、相同总缓存字节/故障域与 GPU 预算重新测量；原论文的不同规模数字不能拼成排行榜。
 4. 每次获得新文献，注明日期、原文位置和可能否定本课题的证据，更新 LOG.md。
+
+## Phase 2 复核 — 2026-12-09
+
+实际检索窗口为 2025-12-09 至 2026-12-09，涵盖 ACM/DAC、USENIX、PMLR、GitHub、arXiv、作者机构和数据发布页。按方法相关性保留 EC-Cache、Cake 和 Mooncake 等早期工作。
+
+- **ECPrefix** 已核验 DOI 10.1145/3770743.3804204、DAC 编号 576。ACM PDF、download=true、EPDF 和全文入口实际返回 HTTP 403。OpenAlex 将出版者 PDF 索引为 OA、未列仓储副本。会务和作者页面未找到可核验全文，GitHub 名称检索无结果。热点对象、Adaptive Striping 与 Pipelined Reading 只有公开机制级信息；条带选择、流水粒度、负载反馈和原论文实验配置均待核查。 [ACM](https://doi.org/10.1145/3770743.3804204) · [DAC](https://63dac.conference-program.com/presentation/?id=RESEARCH1632&sess=sess140) · [作者机构](https://storage.hust.edu.cn/info/1014/2001.htm) · [OA 索引](https://api.openalex.org/works/https://doi.org/10.1145/3770743.3804204)
+- **EC-Cache** 正文 §5–6。Alluxio 原型以 ISA-L 对对象在线进行 RS 编码，late binding 并行发出 k+Δ 个读取，等待最早完成的 k 个。论文多数实验使用 55 台 EC2，25 台后端每台 8 GB、30 台压测实例，VPC 实测约 4–5 Gbps。Phase 2 单机 TCP 代理覆盖读取机制。 [USENIX 正文](https://files.usenix.org/s3fs-public/cdn/osdi16-rashmi.pdf)
+- **Holemiss** 作者材料归档已下载，三份补丁以 db9527a4 为基底按顺序通过 git apply --check 并应用。归档有 sampleless fallback、scheduler 生命周期、worker replay，缺 Ascend/Mooncake 补丁。固定 CUDA 依赖为 Torch 2.13.0 与 Transformers 5.10.4–5.17.x。现有证据未建立通用多区间、逐层 Slot 写回、异步调度、TP 和投机解码兼容性。 [补丁归档](https://github.com/valvarl/vllm/tree/20d65ec712faee98f6755bc840605ad285c73085/rfc-artifacts/holemiss-v1)
+  - #25950 于 2026-05-16 自动关闭，#65172 截至 2026-12-09 Open。 [#25950](https://github.com/vllm-project/vllm/issues/25950) · [#65172](https://github.com/vllm-project/vllm/issues/65172)
+  - #68377 Open、未合并，头 2611ddf4af0a00a1783c84fb04647fdf015a77dc。实现 eager worker 原生 replay、层边界和调度器授权。 [#68377](https://github.com/vllm-project/vllm/pull/68377)
+  - #70627 Draft、未合并，头 5c77adf25cc55c8f6a5fb081dc13b753dcaee47c。适用 TP1/PP1、全深度 attention-only repair batching。 [#70627](https://github.com/vllm-project/vllm/pull/70627)
+  - #71827 Open、未合并，头 338f6507c875535a550ead15dcb5824a6fac3b7f。依赖多区域排序及 transfer generation 的 connector coverage，LMCache coverage #7012 也处于 Draft。 [#71827](https://github.com/vllm-project/vllm/pull/71827) · [LMCache #7012](https://github.com/LMCache/LMCache/pull/7012)
+- **PriorityFEC**，2026 年 11 月 v4。边缘 Agent handoff 在带宽、丢包和截止时间约束下，通过流式 FEC 与 DQN 选择原始/修复传输。KV 编码与期限联合分配已有先例。需分别核对同上下文正常 prefix 对象读取与原生 hole replay 的具体贡献。 [作者正文](https://arxiv.org/html/2610.21390v4)
+- **RISK-KV**，2026 年 10 月。跨层双侧 anchor 与 ridge regression 重建请求迁移后的 KV，并以 ΔNLL 约束质量。选择性恢复加质量门禁已有直接先例，其误差机制来自跨层预测。 [作者正文](https://arxiv.org/html/2610.29544v1)
+- **ReKV**，2026 年 11 月。量化 KV 传输与连续层后缀重算重叠，发送 BF16 边界 hidden state。计算和传输重叠已有先例。另一个同名 IEEE 跨精度切换工作应分开引用。 [作者正文](https://arxiv.org/html/2611.08770)
+- **CacheSched**，ATC 2026。集群路由与 worker 批处理依据 GPU 执行窗口约束 host 预取，覆盖分层 KV 的通信和推理调度。 [作者 PDF](https://kyleshu.github.io/assets/pdf/atc26_CacheSched_paper.pdf)
+- **KVC-TierSim**，HotStorage 2026 artifact，作为离散事件模拟分层缓存与 TTFT/SLO 成本的参考。 [作者仓库](https://github.com/sbu-fsl/KVC-TierSim)
+- 在已核验全文及 PR 中未确认有完全重合的正常读路径。ECPrefix 全文仍是主要证据缺口。GhostServe 保留为 TP 故障 checkpoint 和恢复对照，端到端比较须对齐其 8 卡故障场景。 [GhostServe 作者正文](https://arxiv.org/html/2605.00831v1)

@@ -1,0 +1,38 @@
+{
+  "seed": 4096,
+  "split_group": "first non-ubiquitous prefix across sources",
+  "common_fraction": 0.05,
+  "common_prefixes": 18,
+  "groups": 18369,
+  "files": {
+    "conversation_trace.jsonl": {
+      "rows": {
+        "test": 2188,
+        "validation": 2200,
+        "calibration": 6289,
+        "excluded_common_only": 1354
+      },
+      "eligible_1k_to_4k": {
+        "test": 584,
+        "calibration": 1632,
+        "validation": 532
+      },
+      "sha256": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df"
+    },
+    "toolagent_trace.jsonl": {
+      "rows": {
+        "test": 3474,
+        "validation": 3277,
+        "calibration": 10465,
+        "excluded_common_only": 6392
+      },
+      "eligible_1k_to_4k": {
+        "test": 1072,
+        "calibration": 3254,
+        "validation": 1009,
+        "excluded_common_only": 383
+      },
+      "sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71"
+    }
+  }
+}

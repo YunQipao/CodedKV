@@ -32,3 +32,14 @@
 
 - 检查本地原始目录，只有三份研究文档和四个占位 README，未发现 Git 历史、PDF 或已有实验产物。GitHub API 显示指定公开仓库为空。服务器的父目录由多个项目共享，建立隔离的 CodedKV 子目录。
 - 在任何基线实验前锁定 BASELINES.md 的五项核心基线及强制对照。优先使用服务器已有的标准全注意力权重，首轮采用单卡 BF16。原始 IDEAS.md 方案保留。
+
+### Phase 2 实际执行与失败记录
+
+- 复用单张 A100 和现有 Qwen3-1.7B/14B。本机无 Qwen3-8B 的完整权重。服务器远端 DNS 对模型源不可用，因此复用已落盘模型，公开 code/data 先在本机下载后传入项目隔离目录。
+- 首次 GPU 启动缺 GNU time 退出 127，改用 bash time。隔离 venv 只读引用现有 PyTorch 包目录；移除需 accelerate 的 device_map，改用加载后迁移 cuda。
+- 1.7B 的第一轮 1K/4K、Cake 量子复现与缓存 identity/输入内容护栏完成。14B 合成 1K 的自由 greedy 0/8，触发预设门限，保留退出码 1。两模型 LongBench 小样本执行成功，验证真实 BF16 原始 KV 的 XOR/RS 恢复。
+- 修复 loopback benchmark 的 deadline 与候选完成顺序，按实际到达时点判断并复跑。初版结果作为诊断归档。确认三节点缺失超 RS(6,4) 能力。
+- Trace 只按首块划分导致两份 trace 都没有测试集。复核原字段后，用首个非公共 prefix 进行组划分，隔离只含公共前缀的记录，保留首版 audit。最终模拟补上三节点缺失，检查固定阈值代理真正进入 fallback。
+- 复核上游 PR/API、下载并检查 Holemiss 归档，服务器未合入。ECPrefix 四个 ACM 入口返回 403，官方实现仍未取得。独立取得并实际运行官方 Mooncake Store 0.3.14。
+- 阶段结论 PARTIAL。现有结果和原始 run 元数据可审计。阻断官方 ECPrefix/Holemiss 与多规模统一 GPU 性能的事实见 BASELINES.md。
+- 本地原目录的 .git 创建受工作区保护，使用独立 Git 元数据目录和指定工作树。公开 phase2 分支；服务器同步采用 git bundle，实验数据文件另行以 SHA-256 校对。公开提交保留代码、小体量科研记录和处理后表格，原始大批次与私有日志保存在项目目录和实验服务器。

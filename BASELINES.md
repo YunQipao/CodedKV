@@ -9,7 +9,7 @@
 | EC-Cache | Inspired | [OSDI 2016 正文](https://www.usenix.org/conference/osdi16/technical-sessions/presentation/rashmi)；保留 Any-k、late binding 的方法学对照价值。首轮仅用单机对象读取代理验证超额读取及规避慢节点，未取得正式原型 Commit。对照近期 ECPrefix。 |
 | Cake | Inspired | [ICML 2025 正文和附录 B](https://proceedings.mlr.press/v267/jin25d.html)；原文基于 vLLM 0.6.2、LMCache 0.1.4，在 A100 80GB/H100 上运行长上下文，前向计算从前到后，加载从后到前并会合。独立作者代码版本未找到。若仅实现双向并行机制而未适配原引擎调度，保留 Inspired。近期对照 CacheSched。 |
 | Holemiss | Blocked | [核心 RFC](https://github.com/vllm-project/vllm/issues/65172)；[#68377](https://github.com/vllm-project/vllm/pull/68377) Open、[#70627](https://github.com/vllm-project/vllm/pull/70627) Draft、[#71827](https://github.com/vllm-project/vllm/pull/71827) Open。研究提交候选 `20d65ec712faee98f6755bc840605ad285c73085`；运行前须核定连接器、worker 及版本范围。 |
-| Mooncake Store | Blocked | [FAST 2025](https://www.usenix.org/conference/fast25/presentation/qin) / [官方仓库](https://github.com/kvcache-ai/Mooncake)；实际缓存路径与生产 trace 来源，正式 P/D 平台、Store 吞吐与本文单机模型计时分开。具体可运行发行版待环境核实。LMCache 作为可替换的连接器来源。 |
+| Mooncake Store | Official | [FAST 2025](https://www.usenix.org/conference/fast25/presentation/qin) / [官方仓库](https://github.com/kvcache-ai/Mooncake)；实际缓存路径与生产 trace 来源，正式 P/D 平台、Store 吞吐与本文单机模型计时分开。已运行官方 0.3.14 同机 TCP data path，commit e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c。生产调度及 vLLM connector 集成继续待核验。LMCache 为连接器候选。 |
 
 | 强制对照 / 参考 | 复现状态 | 正常入口与边界 |
 |---|---|---|
@@ -17,7 +17,73 @@
 | Direct Read、Selective Replication | Reimplemented | 从同一存储接口读原始对象；同预算执行热点复制后比较。 |
 | Uniform EC (XOR/RS) | Adapted | 使用 Intel ISA-L C 内核，等大条带、系统码、原始字节和版本校验。 |
 | Query-Hole Only | Inspired | 基于 [#25950](https://github.com/vllm-project/vllm/issues/25950) 在 HF 中实现原位置、全层、同上下文选择性重算。与 vLLM Holemiss 分开。 |
-| ECPrefix + Holemiss | Blocked | 受两个上游复现门禁约束；若完成固定阈值 Any-k + Query-Hole，单独标记 Inspired。阈值在校准集固定，超时仍传输的数据计费。 |
+| ECPrefix + Holemiss | Blocked | ECPrefix 全文及 Holemiss CUDA 复现门禁尚未通过。 |
+| 固定阈值 Any-k + Query-Hole | Inspired | 仅仿真。校准集在 4/8/16/24/45 ms 选择固定阈值。截止前以 k 个有效片做精确恢复。截止后对一/二个缺失的系统分片执行局部 replay，其余回退 prefill。所有迟到读在模型中继续计费。 |
 | GhostServe | Blocked | [MLSys 2026](https://proceedings.mlsys.org/paper_files/paper/2026/hash/d99e8e80a6c41e148db686918dd7eab3-Abstract-Conference.html) / [artifact](https://github.com/project-ghostserve/26mlsys-AE-GhostServe)，主要口径为 TP GPU 故障恢复，论文 8×H200，单卡正常缓存读取场景无法公平直接比较。 |
 
 复现状态描述实现来源。是否实际运行、是否通过、配置和样本见后续结果，无记录的条目均未验证。
+
+## 阶段门禁
+
+| 阶段 | 状态 | 证据与未完成项 |
+|---|---|---|
+| P2.0 | PARTIAL | 本地、GitHub 与服务器核验完成。基线清单已冻结。ECPrefix DOI/摘要已核验，全文和官方实现为 BLOCKED。 |
+| P2.1 | PARTIAL | Qwen3-1.7B 单卡 1K/4K 与故障负对照通过。Qwen3-14B 的 1K 随机 probe 因自由 greedy 门禁中止；真实文本小样本另行完成。 |
+| P2.2 | PARTIAL | ISA-L XOR/RS、单机 Any-k 及同预算复制实测完成。ECPrefix 完整复现 BLOCKED。 |
+| P2.3 | PARTIAL | HF Query-Hole 通过 1.7B 单洞和非连续洞；Cake 代理完成，Holemiss 归档补丁已静态应用，CUDA 官方路径 BLOCKED。 |
+| P2.4 | PARTIAL | 真实 KV 编码、DRAM/H2D、warm filesystem、TCP loopback 和 GPU 争用诊断已测。SSD 介质验真、GPU 间/多机、逐层恢复深度等未覆盖。 |
+| P2.5 | PARTIAL | 有独立校验和测试、真实 trace 的仿真、同冗余预算单机实验和固定阈值组合。尾部仿真误差较大；组合未建立可信实体端到端性能。 |
+| P2.6 | PARTIAL | 五次重复与机械生成的图表、原始审计记录已归档。正式端到端基线矩阵、在线并发 SLO 和外部引擎对照未验收。 |
+
+## 实现、正确性和模型质量
+
+- HF Query-Hole 重嵌入被移除的原始 token，保留绝对 Position/RoPE，显式因果 mask，逐层写入请求私有缓存，再由该层注意力访问有效前文。它会拷贝原 KV 并清理被移除位置，无 paged/asynchronous vLLM 调度。缓存身份包含权重和 tokenizer 内容清单、token 摘要及 dtype。回放参考仅 TP1、BS1、标准 Qwen 全注意力、全层 token 恢复。对于在线系统，无法确认可用的缓存应回退到已验证连续前缀或全 prefill。
+- 1.7B 在 1K/4K 中间单洞及两个不连续洞的修复 KV relative L2 为 0.00990–0.01161，pooled cosine ≥0.99993、logits KL ≤0.00159、|ΔNLL| ≤0.02354，四组各 8/8 自由 greedy token 相同。保留 KV 逐值不变。错误 Position/Mask 均被门禁识别，错误上下文/权重标识以及 token 内容与原身份不匹配均被拒绝。
+- 14B 的 1K 单洞 relative L2 0.00919、cosine 0.999958、KL 0.000802、ΔNLL −0.00129，但自由 greedy 0/8，teacher forcing 7/8。首 token 不同，其余因自回归路径分叉。按原阈值退出，保留失败输出。LongBench 的同模型内容配对试验中，Qasper 修复生成完全一致 5/6、F1 0.464 对 No Cache 0.463，Passage Retrieval 一致 6/6、分数 0.500。1.7B 分别为 6/6、F1 0.236，以及 5/6、分数 0.500，均和 No Cache 同分。样本只支持质量诊断。 [完整分数](results/processed/longbench.csv)
+- XOR(4,3) 与 RS(4,3)/(6,4)/(10,8) 在 1、31、64、4,097 与 131,072 字节上覆盖可恢复的全部 k-shard 组合，另做随机采样、容量校验。对两个真实模型长文 Prefill 的 16-token BF16 block，XOR(4,3) 和 RS(6,4) 恢复的原始数据逐字节一致。单元测试覆盖分片损坏、旧版本/近似侧信息拒绝、重复分片、不足 k 片、错误 manifest 及解码校验失败。身份或完整性失败时拒绝该分片。
+- Slot 测试确认取消后等待 transport drain，旧 generation/重复回执无法释放新的 owner。物理 loopback 读在发出响应后继续 drain 已发请求，记录 drain wall 和已接收字节，收包在各请求独立缓冲区。官方 connector 的 DMA、page reuse 和多 rank 事务属于后续限定验证。
+- Cake 代理每 256 token 做前向 chunk，并从尾部在 CUDA copy stream 加载 H2D，两个方向相遇后组装 KV；先经过同一质量门禁。HF DynamicCache 追加、逐层 copy、每量子同步与合并增加开销。官方 Cake 使用 vLLM/LMCache 调度及长上下文，当前代理结果不能外推至官方绝对性能。
+
+## 实际测量
+
+Qwen3-1.7B、A100、BS1、BF16、16-token 中间洞，五次稳态重复。下表为 TTFT P50 ms。完整输入、多个洞、warm-up、TPOT/E2E 及按次资源见导出 CSV。
+
+| 基线 | 1K | 4K |
+|---|---:|---:|
+| No Cache | 29.58 | 111.67 |
+| Full Cache Hit / Ideal Read | 21.43 | 26.80 |
+| Direct Read（pinned DRAM→GPU） | 25.94 | 45.46 |
+| Prefix-Only Reuse | 24.59 | 82.79 |
+| Query-Hole Only | 45.59 | 56.45 |
+| Cake Inspired | 76.92 | 289.81 |
+
+Query-Hole 的恢复 P50 为 24.09/29.77 ms，所测单次 1K profiler CUDA activity 合计 11.90 ms。4K 的中间洞相对连续前缀回退少 26.34 ms TTFT；1K 在该配置下没有节省。Direct H2D 传 117,325,824/469,647,360 字节分别为 4.88/18.76 ms（含同步）。受控 BF16 GEMM 背景进程下 1K/4K Query-Hole TTFT 为 46.80/50.40 ms，No Cache 为 37.12/161.89 ms。空闲 4K batch 与争用 batch 的 Full Cache Hit 时延也不同，单一配对运行不足以判断负载对收益的方向。 [GPU 延迟](results/processed/gpu-requests.csv) · [正确性](results/processed/gpu-gates.csv)
+
+6 个同机存储进程，RS(6,4) 和热点复制使用 50% 冗余。每单元为成功数 / 400 及成功请求读 P95（ms），包含 event loop 排队与数据完整性处理。
+
+| 场景 | Direct | Selective Replication | Uniform EC | EC-Cache Any-k Inspired |
+|---|---:|---:|---:|---:|
+| 正常 | 400 / 2.50 | 400 / 2.52 | 400 / 2.36 | 400 / 2.65 |
+| 单独慢节点 | 252 / 27.25 | 391 / 13.23 | 400 / 33.48 | 400 / 31.84 |
+| 两个相关慢节点 | 234 / 42.29 | 387 / 13.54 | 400 / 32.60 | 400 / 35.24 |
+| 单节点对象缺失 | 234 / 11.97 | 390 / 12.42 | 400 / 29.41 | 400 / 23.29 |
+| 三节点对象缺失 | 109 / 10.74 | 375 / 12.64 | 0 / — | 0 / — |
+
+同预算下，Any-k 在单慢/单缺场景相较 Uniform EC 降低成功请求 P95，在相关慢节点场景顺序反转。正常模式 Any-k 对每个对象收到约 384 KiB payload，Direct 256 KiB；正常读的超发增加 50%。三缺失副本位置恰好跨过故障集合，复制成功率对该布局和热点高度敏感；此场景 RS 仅剩 3 片，应全部拒绝。首次读 harness 让事件循环中晚于 deadline 完成的任务进入候选集合，复核后按完成时间严格处理并重跑。首次数据作为诊断保留。 [读延迟与失败](results/processed/storage-requests.csv) · [容量与维护成本](results/processed/storage-layout.csv)
+
+| 基础路径 | 配置 | 实际 P50 |
+|---|---|---:|
+| ISA-L XOR encode / recover | XOR(4,3)，256 KiB/shard，内核 | 38.76 / 37.92 µs |
+| ISA-L RS encode / recover | RS(6,4)，256 KiB/shard，内核 | 66.71 / 51.55 µs |
+| ISA-L RS encode / recover | 同大小，含 SHA-256 与缓冲区 | 1.66 / 1.18 ms |
+| DRAM copy / warm DPC read | 256 KiB，随机访问 | 10.99 / 31.05 µs |
+| Mooncake Store get | 64 KiB / 256 KiB / 1 MiB，50 次每配置 | 0.280 / 0.416 / 0.997 ms |
+
+Mooncake 官方 Store 的三个尺寸均逐字节一致，软件自动启用了同机 memcpy 快路径。官方数据栈、进程间 TCP 代理和真实跨机带宽各自有独立口径。 [完整编解码](results/processed/coding.csv) · [本地 I/O](results/processed/local-io.csv) · [Mooncake](results/processed/mooncake.csv)
+
+## 仿真、硬件资源和外部有效性
+
+- 单机校准使用同步 TCP 读与实测 ISA-L cost，验证/独立测试使用后续重复。测试集中，正常 Any-k 的真实/模拟 P95 为 2.64/0.83 ms，单独慢节点为 31.46/5.23 ms，误差对客户端队列、并发 socket 处理和实际服务分布敏感。模拟结果支持机制检查，尾延时与策略排序缺少硬件校准。 [配对校验](results/processed/sim-calibration.csv)
+- Trace 有 584 条独立对话和 1000 条独立 tool/agent 适用请求进入回放，保留数据来源和筛选流水。在三节点缺失的 tool/agent trace 仿真中，固定阈值组合完成 653 次局部恢复与 344 次完整 fallback，仍考虑未命中请求；P95 441.22 ms，纯 Query-Hole 的 P95 371.15 ms。校准所选 45 ms 阈值在该 held-out 场景偏慢，保留负结果。ECPrefix 全系统基准和端到端组合性能依旧缺失。 [阈值校准](results/processed/sim-thresholds.csv) · [真实 Trace 仿真](results/processed/sim-traces.csv)
+- 最终无背景 1.7B GPU 程序内 wall 55.48 s、峰值 GPU allocated 4.56 GiB / reserved 10.59 GiB、CPU 峰值 RSS 约 4.16 GiB。争用测量程序 56.35 s，竞争进程持续 65.54 s、峰值 104 MiB，和测量重叠。14B 合成 probe 从 Shell 启动至失败 89.57 s。两个 LongBench 校验程序内 wall 14.96/38.23 s，分别峰值 GPU allocated 5.84/31.27 GiB。所有 GPU launcher（含失败和重复、剔除未能启动的命令）累计进程 wall 约 418 s；该口径不是 GPU 活跃时长。 [GPU 资源](results/processed/gpu-resources.csv)
+- 适用边界为单卡短上下文、合成注入、同一引擎和本地缓存。正式阶段还缺用于上线的异步传输/ownership 端到端验证、重复 GPU 并发、跨机实测与校准、完整模型质量样本和 ECPrefix 对齐。代码和结果可复查，阶段整体 **PARTIAL**。

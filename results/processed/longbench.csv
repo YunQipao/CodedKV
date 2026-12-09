@@ -1,0 +1,13 @@
+run,task,method,samples,average_score,matches
+smoke-longbench,passage_retrieval_en,full_hit,6,0.5,4
+smoke-longbench,passage_retrieval_en,no_cache,6,0.5,6
+smoke-longbench,passage_retrieval_en,query_hole,6,0.5,5
+smoke-longbench,qasper,full_hit,6,0.23563218390804597,6
+smoke-longbench,qasper,no_cache,6,0.23563218390804597,6
+smoke-longbench,qasper,query_hole,6,0.23563218390804597,6
+smoke-longbench14,passage_retrieval_en,full_hit,6,0.5,6
+smoke-longbench14,passage_retrieval_en,no_cache,6,0.5,6
+smoke-longbench14,passage_retrieval_en,query_hole,6,0.5,6
+smoke-longbench14,qasper,full_hit,6,0.463085194375517,4
+smoke-longbench14,qasper,no_cache,6,0.46279411229198203,6
+smoke-longbench14,qasper,query_hole,6,0.4636407499310725,5

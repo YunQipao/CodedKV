@@ -1,0 +1,1 @@
+{"code_commit": "ff9a8018b3fcb326fda8eed3d535c5194e7c2b75", "seed": 4096, "device": "NVIDIA A100-SXM4-40GB", "matrix": 4096, "dtype": "bfloat16", "process": 453060, "iterations": 42660, "elapsed_seconds": 65.53938530758023, "peak_allocated_bytes": 109182976}

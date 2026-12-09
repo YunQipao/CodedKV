@@ -190,21 +190,40 @@ def plot(path, gpu, storage):
         import matplotlib.pyplot as plt
     except ImportError:
         return
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-    small_runs = [r for r in gpu if r["model"] == "Qwen3-1.7B" and r["context"] == 1024
-                  and r["case"] == "middle"]
-    if small_runs:
-        by_run = sorted({r["run"] for r in small_runs})[-1]
-        axes[0].barh([r["method"] for r in small_runs if r["run"] == by_run],
-                     [r["ttft_ms_p50"] for r in small_runs if r["run"] == by_run])
-    axes[0].set(title="A100, Qwen3-1.7B, 1K, batch 1", xlabel="Median TTFT (ms)")
-    normal_and_slow = [r for r in storage if r["case"] in ("normal", "single_slow")]
-    for case in sorted({r["case"] for r in normal_and_slow}):
-        rows = [r for r in normal_and_slow if r["case"] == case]
-        axes[1].plot([r["method"] for r in rows], [r["read_ms_p95"] for r in rows], "o-", label=case)
-    axes[1].set(title="Single-host loopback, success only", ylabel="Read latency P95 (ms)")
-    axes[1].tick_params(axis="x", labelrotation=28)
-    if normal_and_slow:
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 4.7))
+    names = {
+        "no_cache": "No Cache", "full_hit": "Full Cache Hit", "prefix_only": "Prefix-Only",
+        "direct_read_h2d": "Direct H2D", "query_hole": "Query-Hole", "cake_like": "Cake proxy",
+        "direct": "Direct", "selective_replication": "Hot replication",
+        "uniform_ec": "Uniform EC", "ec_cache_any_k": "Any-k proxy",
+    }
+    model = [r for r in gpu if r["run"] == "smoke-qwen17-validated" and r["case"] == "middle"]
+    methods = list(dict.fromkeys(r["method"] for r in model))
+    for index, length in enumerate(sorted({r["context"] for r in model})):
+        rows = {r["method"]: r for r in model if r["context"] == length}
+        axes[0].barh([j + index * .37 for j in range(len(methods))],
+                     [rows[method]["ttft_ms_p50"] for method in methods],
+                     height=.34, label=f"{length // 1024}K")
+    axes[0].set_yticks([i + .185 for i in range(len(methods))], [names[m] for m in methods])
+    axes[0].set(title="A100 · Qwen3-1.7B · batch 1", xlabel="Median TTFT (ms)")
+    if model:
+        axes[0].legend()
+    storage_methods = ("direct", "selective_replication", "uniform_ec", "ec_cache_any_k")
+    for index, case in enumerate(("normal", "single_slow")):
+        rows = {r["method"]: r for r in storage if r["case"] == case}
+        for j, method in enumerate(storage_methods):
+            if method not in rows:
+                continue
+            row = rows[method]
+            bar = axes[1].bar(j + index * .36, row["read_ms_p95"], width=.33,
+                              color=f"C{index}", label=case.replace("_", " ") if j == 0 else None)
+            axes[1].bar_label(bar, labels=[f'{row["success"]}/{row["offered"]}'],
+                              fontsize=8, padding=3)
+    axes[1].set_xticks([i + .18 for i in range(len(storage_methods))],
+                       [names[m] for m in storage_methods], rotation=20)
+    axes[1].set(title="Single-host loopback · successful / offered", ylabel="Read latency P95 (ms)")
+    axes[1].margins(y=.16)
+    if storage:
         axes[1].legend()
     fig.tight_layout()
     fig.savefig(path)
