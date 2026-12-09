@@ -1,0 +1,77 @@
+{
+  "seed": 4096,
+  "contexts": [
+    8192,
+    16384
+  ],
+  "stripe_width": 16,
+  "prefix_suffix": 64,
+  "models": "one A100 per run",
+  "warm": 2,
+  "requests": 8,
+  "hedge_ms": 2,
+  "timeout_ms": 70,
+  "deadline_candidates_ms": [
+    6,
+    16,
+    42
+  ],
+  "ttft_slo_ms": 400,
+  "tpot_slo_ms": 75,
+  "cases": [
+    {
+      "name": "normal_low",
+      "interval_ms": 165,
+      "burst": 1,
+      "slow": 0,
+      "absent": 0
+    },
+    {
+      "name": "single_low",
+      "interval_ms": 165,
+      "burst": 1,
+      "slow": 1,
+      "absent": 0
+    },
+    {
+      "name": "normal_medium",
+      "interval_ms": 105,
+      "burst": 2,
+      "slow": 0,
+      "absent": 0
+    },
+    {
+      "name": "normal_high",
+      "interval_ms": 65,
+      "burst": 4,
+      "slow": 0,
+      "absent": 0
+    },
+    {
+      "name": "single_high",
+      "interval_ms": 65,
+      "burst": 4,
+      "slow": 1,
+      "absent": 0
+    },
+    {
+      "name": "correlated_high",
+      "interval_ms": 65,
+      "burst": 4,
+      "slow": 2,
+      "absent": 0
+    },
+    {
+      "name": "over_budget_high",
+      "interval_ms": 65,
+      "burst": 4,
+      "slow": 0,
+      "absent": 3
+    }
+  ],
+  "test_seeds": [
+    417,
+    613,
+    829
+  ]
+}

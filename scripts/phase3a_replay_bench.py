@@ -32,6 +32,95 @@ def maximum_kv_error(reference, candidate, positions):
     return worst
 
 
+def matched_groups(widths):
+    """Keep request order within each exact-width bucket."""
+    buckets = {}
+    for row, width in enumerate(widths):
+        buckets.setdefault(width, []).append(row)
+    methods = {
+        "singleton": [(row,) for row in range(len(widths))],
+        "padded": [tuple(range(len(widths)))],
+    }
+    if len(buckets) > 1:
+        methods["bucketed"] = list(buckets.values())
+    return methods
+
+
+def matched_gate(model, requests, methods):
+    # Keep only replayed entries from the reference, not another full set of caches.
+    expected = []
+    retained = []
+    for ids, source, positions, identity in requests:
+        result = replay(model, ids, source, positions, identity, identity)
+        expected.append(tuple(tuple(t[..., positions, :] for t in pair) for pair in result))
+        retained.append(sorted(set(range(ids.shape[-1])) - set(positions)))
+        del result
+    for kind, groups in methods.items():
+        error = 0.
+        intact = True
+        for group in groups:
+            cache, inputs = prepare(model, [requests[row] for row in group])
+            result = run_prepared(model, cache, inputs)
+            for local, row in enumerate(group):
+                _, source, positions, _ = requests[row]
+                candidate = select_row(result, local)
+                for original, reference, after in zip(source, expected[row], candidate):
+                    for a, b, c in zip(original, reference, after):
+                        error = max(error, rel_error(b, c[..., positions, :]))
+                        intact &= torch.equal(a[..., retained[row], :], c[..., retained[row], :])
+            del cache, result, candidate
+        yield kind, error, intact
+
+
+def matched_trial(model, requests, groups, device):
+    events = tuple(torch.cuda.Event(enable_timing=True) for _ in range(2)) if device.type == "cuda" else ()
+    setup_ms = forward_ms = 0.
+    forward_cuda_event_ms = 0. if events else None
+    sync(device)
+    started = time.perf_counter()
+    for group in groups:
+        start = time.perf_counter()
+        cache, inputs = prepare(model, [requests[row] for row in group])
+        sync(device)
+        setup_ms += ms(start)
+
+        start = time.perf_counter()
+        if events:
+            events[0].record()
+        run_prepared(model, cache, inputs)
+        if events:
+            events[1].record()
+        sync(device)
+        forward_ms += ms(start)
+        if events:
+            forward_cuda_event_ms += events[0].elapsed_time(events[1])
+        del cache, inputs
+    return dict(elapsed_ms=ms(started), setup_ms=setup_ms, forward_ms=forward_ms,
+                forward_cuda_event_ms=forward_cuda_event_ms)
+
+
+def run_matched(model, requests, widths, metadata, args, device, emit):
+    methods = matched_groups(widths)
+    valid = True
+    for kind, error, intact in matched_gate(model, requests, methods):
+        passed = intact and error < .05
+        emit(type="gate", kind=kind, max_layer_relative_l2=error,
+             intact=intact, pass_gate=passed, **metadata)
+        valid &= passed
+    if not valid:
+        return
+    order = list(methods)
+    for repeat in range(-2, args.repeats):
+        shift = repeat % len(order)
+        for kind in order[shift:] + order[:shift]:
+            groups = methods[kind]
+            measured = matched_trial(model, requests, groups, device)
+            emit(type="timing", kind=kind, warm=repeat < 0, repeat=repeat,
+                 group_query_counts=[len(group) * max(widths[i] for i in group)
+                                     for group in groups],
+                 **metadata, **measured)
+
+
 def aligned_decode(model, ids, pairs, generated, history=None):
     cache = dynamic_cache(pairs)
     outputs, logits = [], []
@@ -62,7 +151,8 @@ def run(args):
             out.write(json.dumps(row,allow_nan=False)+"\n")
             out.flush()
         emit(type="meta",commit=args.commit,model=args.model.name,manifest=manifest,
-             dtype=args.dtype,device=torch.cuda.get_device_name() if device.type=="cuda" else "cpu",seed=4096)
+             dtype=args.dtype,device=torch.cuda.get_device_name() if device.type=="cuda" else "cpu",
+             seed=4096, replay_mode="matched" if args.matched else "legacy")
         for length in args.context:
             prompt=[]
             for i in range(1 if args.numerical else 4):
@@ -98,6 +188,10 @@ def run(args):
                 selecteds=[list(range(length//2+i*16,length//2+i*16+w)) for i,w in enumerate(widths)]
                 requests=[(ids[:,:-1],source,positions,identity) for (ids,source,identity),positions
                           in zip(prompt[:batch],selecteds)]
+                if args.matched:
+                    metadata = dict(context=length, batch=batch, style=style, widths=widths)
+                    run_matched(model, requests, widths, metadata, args, device, emit)
+                    continue
                 ref=[replay(model,ids,source,positions,identity,identity)
                      for ids,source,positions,identity in requests]
                 buffer,x=prepare(model,requests)
@@ -148,9 +242,14 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--commit",required=True)
     p.add_argument("--numerical",action="store_true")
+    p.add_argument("--matched",action="store_true",
+                   help="compare singleton, max-width padding and exact-width buckets on the same replay path")
     p.add_argument("--device",choices=("cuda","cpu"),default="cuda")
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--style",choices=("equal","ragged"))
     p.add_argument("--repeats",type=int,default=5)
     p.add_argument("--dtype",choices=("bf16","fp32"),default="bf16")
-    run(p.parse_args())
+    args = p.parse_args()
+    if args.numerical and args.matched:
+        p.error("--matched compares batch paths and cannot be used with --numerical")
+    run(args)

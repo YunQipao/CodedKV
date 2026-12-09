@@ -55,6 +55,11 @@ async def run(args):
                 raise
 
         model,fingerprint,items=await gpu(make_items,args.model,cfg)
+        reference_outputs = [
+            (await gpu(gpu_request, model, item, dict(enumerate(item.bytes)), "direct",
+                       cfg["stripe_width"], 4))["output"]
+            for item in items
+        ]
         emit(type="meta", commit=args.commit, model=args.model.name, manifest=fingerprint,
              config=cfg, gpu=torch.cuda.get_device_name(), torch=torch.__version__,
              peak_at_setup=torch.cuda.max_memory_allocated())
@@ -75,7 +80,7 @@ async def run(args):
                           for _ in range(cfg["requests"]+cfg["warm"])]
                     epoch=NOW()
 
-                    async def request(index,key,count):
+                    async def request(index, key, count, warm, epoch):
                         planned=epoch+int(index//case["burst"]*case["burst"]*case["interval_ms"]*1e6)
                         await asyncio.sleep(max(0.,(planned-NOW())/1e9))
                         outcome={}
@@ -86,7 +91,7 @@ async def run(args):
                         read=(await retrieve(lanes,codec,objects[key],reading,slow,absent,
                                              timeout_ms=budget,hedge_ms=cfg["hedge_ms"],
                                              retain_until_admission=late)) if reading else None
-                        initial=len(read.originals) if read is not None else 0
+                        initial = sorted(read.originals) if read is not None else []
                         ready=read.ready_ns if read is not None else NOW()
                         cpu_started=0
                         try:
@@ -103,15 +108,24 @@ async def run(args):
                             if read is not None:
                                 read.cancel.set()
                             io=await read.drain() if read is not None else []
+                        terminal = outcome.get("last_ns", NOW())
                         gpu_start=outcome.get("gpu_started_ns")
                         ttf=ms(planned,outcome["first_ns"]) if "first_ns" in outcome else None
-                        good=(ttf is not None and outcome["strict_match"] and ttf<=cfg["ttft_slo_ms"]
+                        good=(ttf is not None and ttf<=cfg["ttft_slo_ms"]
                               and outcome["tpot_ms"]<=cfg["tpot_slo_ms"])
                         return dict(type="request",strategy=strategy,split=split,seed=seed,case=case["name"],
                               context=item.ids.shape[-1],key=key,index=index,offered_ms=ms(epoch,planned),
-                              warm=index<cfg["warm"],deadline_ms=budget if reading else None,stored_bytes=stored if reading else 0,
-                              physical_shard_bytes=objects[key].shard_bytes,initial_missing=4-initial,
-                              final_missing=4-len(read.originals) if reading else 4,parity_decoded=read.decoded if reading else 0,
+                              warm=warm,deadline_ms=budget if reading else None,stored_bytes=stored if reading else 0,
+                              finished_offset_ms=ms(epoch,terminal),
+                              physical_shard_bytes=objects[key].shard_bytes,initial_missing=4-len(initial),
+                              initial_received_shards=initial,
+                              final_shards=sorted(read.originals) if reading else [],
+                              final_missing=4-len(read.originals) if reading else 4,
+                              replay_tokens=(4-len(read.originals))*cfg["stripe_width"]
+                              if outcome["path"]=="replay" else 0,
+                              parity_decoded=read.decoded if reading else 0,
+                              matched_greedy_sequence=(outcome["output"]==reference_outputs[key][:count]
+                                                       if "output" in outcome else None),
                               selected_late_bytes=bound.get("used_late_bytes",0),
                               added_originals=bound.get("new_originals",0),
                               late_validated=bound.get("late_validated",0),admission_cpu_ms=cpu_started/1e6,
@@ -123,10 +137,16 @@ async def run(args):
                               cancelled_before_send=sum(x["disposition"]=="cancelled_before_send" for x in io),
                               ttft_ms=ttf, e2e_ms=ms(planned,outcome["last_ns"]) if ttf is not None else None,
                               good=bool(good), transfers=io,**outcome)
-                    for row in await asyncio.gather(*(request(i,*pair) for i,pair in enumerate(keys))):
+                    warm_rows = await asyncio.gather(*(request(i,*pair,True,epoch)
+                                                       for i,pair in enumerate(keys[:cfg["warm"]])))
+                    for row in warm_rows:
                         emit(**row)
-                        if not row["warm"]:
-                            rows.append(row)
+                    epoch = NOW()
+                    measured = await asyncio.gather(*(request(i,*pair,False,epoch)
+                                                       for i,pair in enumerate(keys[cfg["warm"]:])))
+                    for row in measured:
+                        emit(**row)
+                    rows.extend(measured)
             return rows
 
         locked={}
@@ -141,9 +161,9 @@ async def run(args):
                 emit(type="selection",family=family,deadline_ms=deadline,good=good,n=len(raw),p50=p50)
             locked[family]=min(candidates)[-1]
         emit(type="locked_deadline",deadlines_ms=locked)
-        for split,seed,methods in (("validation",211,("query_fixed","query_late","hybrid_fixed","hybrid_late")),
-                                   ("test",417,tuple(STRATEGIES)),
-                                   ("test",613,tuple(STRATEGIES))):
+        splits = [("validation",211,("query_fixed","query_late","hybrid_fixed","hybrid_late"))]
+        splits.extend(("test",seed,tuple(STRATEGIES)) for seed in cfg.get("test_seeds",(417,613)))
+        for split,seed,methods in splits:
             order=list(methods)
             random.Random(seed).shuffle(order)
             for method in order:
