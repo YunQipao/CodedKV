@@ -91,3 +91,7 @@ Mooncake 官方 Store 的三个尺寸均逐字节一致，软件自动启用了�
 ## Phase 2.5 扩展
 
 Phase 2 第一次循环的失败/成功及原始数字均继续保留。新增 V1 HF Query-Hole 工作区、packed Cake Inspired，先按匹配 Decode 验证再计时。增加一致完整性检查下的 k-first、k+1、Delayed Hedge、负载感知、Any-k、同预算热复制与三复制，并连接 BF16 真实 stripe 和模型解码。新增数据与判定见 [PHASE2_5_REPORT.md](PHASE2_5_REPORT.md)。ECPrefix、Holemiss 官方端到端状态仍为 BLOCKED，实体组合标为代理。
+
+## Phase 3A 追加对照
+
+原始 Phase 2 / 2.5 的结果与失败门禁均保留。新增可运行的回放基准比较同一发送计划下的固定与 admission 封闭，也保留无 EC 两个版本；详见 [恢复路径](LATE_BINDING.md)。B/C 数值对照以同样 BF16 输入、相同因果上下文和原串行 replay 为准。公开实验表由 raw 自动生成至 `results/phase3a/processed/`。Cake 仍为 Adapted/Inspired 代理路径，实际官方 Holemiss CUDA 和 ECPrefix 的 BLOCKED 状态持续有效。

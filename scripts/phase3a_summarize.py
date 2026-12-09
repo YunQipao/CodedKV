@@ -46,8 +46,8 @@ def clean_batch(rows):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for name in ("history","reference","numeric","cascade","trace","batch","output"):
-        p.add_argument("--"+name,type=Path,required=name!="batch")
+    for name in ("history","reference","numeric","cascade","trace","batch","ragged","output"):
+        p.add_argument("--"+name,type=Path,required=name not in {"batch","ragged"})
     args=p.parse_args()
     inputs = {name:path for name,path in vars(args).items() if name!="output" and path is not None}
     report=dict(inputs={name:dict(file=path.name,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
@@ -60,6 +60,8 @@ def main():
                 prefix_trace=json.loads(args.trace.read_text()))
     if args.batch is not None:
         report["cpu_qwen3_batch"]=clean_batch(read_lines(args.batch))
+    if args.ragged is not None:
+        report["cpu_qwen3_ragged"]=clean_batch(read_lines(args.ragged))
     args.output.write_text(json.dumps(report,allow_nan=False,indent=2)+"\n")
 
 

@@ -102,3 +102,26 @@ R=results/phase2_5/raw
 ```
 
 定向补跑可用 configs/phase25_e2e_resume.json。它固定测试布局 417 和原阈值，保留原模型、代码和统一工作负载，仅保留待执行的两个方法。命令增加 --config configs/phase25_e2e_resume.json，输出改为 e2e-resume.jsonl。
+
+## Phase 3A
+
+在项目目录和现有隔离环境执行，原始文件由操作者选择保存位置。依赖用 Phase 2.5 同一 Torch/Transformers 和 ISA-L。历史输入使用 `e2e-assembled.jsonl`；运行命令需指定当前源码或归档对应提交。原始 JSONL、失败日志和模型清单留在本地与实验机的研究目录。
+
+```bash
+export PYTHONPATH=.
+python -m scripts.phase3a_opportunities --source "$HISTORY" --output "$RUN/history.jsonl" --commit "$CODE_SHA"
+python -m scripts.phase3a_prefix_trace --commit "$CODE_SHA" --output "$RUN/prefix.json" "$CHAT_TRACE" "$TOOL_TRACE"
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 python -m scripts.phase3a_reference --library "$ISAL" --output "$RUN/reference.jsonl" --commit "$CODE_SHA"
+CUDA_VISIBLE_DEVICES= python -m scripts.phase3a_replay_bench --model "$QWEN17" --device cpu --threads 2 --context 256 --numerical --output "$RUN/numeric.jsonl" --commit "$CODE_SHA"
+CUDA_VISIBLE_DEVICES= python -m scripts.phase3a_replay_bench --model "$QWEN17" --device cpu --threads 2 --context 512 --output "$RUN/batch.jsonl" --commit "$CODE_SHA"
+CUDA_VISIBLE_DEVICES= python -m scripts.phase3a_replay_bench --model "$QWEN17" --device cpu --threads 2 --context 256 --style ragged --repeats 3 --output "$RUN/ragged.jsonl" --commit "$CODE_SHA"
+CUDA_VISIBLE_DEVICES= python -m scripts.phase3a_cascade_check --output "$RUN/cascade.json" --commit "$CODE_SHA"
+python -m scripts.phase3a_summarize --history "$RUN/history.jsonl" --reference "$RUN/reference.jsonl" --numeric "$RUN/numeric.jsonl" --cascade "$RUN/cascade.json" --trace "$RUN/prefix.json" --batch "$RUN/batch.jsonl" --ragged "$RUN/ragged.jsonl" --output "$RUN/summary.json"
+```
+
+仅在空闲独占 GPU 上先做 8K/16K 物理 pilot，再跑扩大后的配对样本。相同方法族的固定/延迟版本共用校准锁定的阈值。若缺某次运行，从汇总命令省略可选项 `--batch` 或 `--ragged`。以下为 GPU 路径。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 900 python -m scripts.phase3a_live --config configs/phase3a_live.json --library "$ISAL" --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/live.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 360 python -m scripts.phase3a_replay_bench --model "$QWEN17" --context 8192 --context 16384 --output "$RUN/replay.jsonl" --commit "$CODE_SHA"
+```
