@@ -88,7 +88,8 @@ class Slot:
         self.generation = 0
         self.owner = None
         self.cancelled = False
-        self.pending = 0
+        self.pending = set()
+        self.next_transfer = 0
 
     def reserve(self, owner):
         if self.owner is not None:
@@ -100,17 +101,19 @@ class Slot:
     def begin(self, ticket):
         if ticket != (self.owner, self.generation) or self.cancelled:
             raise ValueError("invalid transfer ticket")
-        self.pending += 1
+        self.next_transfer += 1
+        self.pending.add(self.next_transfer)
+        return self.next_transfer
 
     def cancel(self, ticket):
         if ticket != (self.owner, self.generation):
             raise ValueError("invalid cancellation ticket")
         self.cancelled = True
 
-    def complete(self, ticket):
-        if ticket != (self.owner, self.generation) or not self.pending:
+    def complete(self, ticket, transfer):
+        if ticket != (self.owner, self.generation) or transfer not in self.pending:
             return False
-        self.pending -= 1
+        self.pending.remove(transfer)
         return not self.cancelled
 
     def release(self, ticket):
