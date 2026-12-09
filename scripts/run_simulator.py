@@ -135,7 +135,7 @@ def replay_trace(path, cfg, costs, emit, bandwidth, common):
     test = trace_requests(path, cfg, costs, "test", common)
     if not calibration or not test:
         return
-    cases = cfg["cases"][:4]
+    cases = cfg["cases"]
     thresholds = (4., 8., 16., 24., 45.)
     chosen = {}
     for method in ("fixed_timeout_ec_replay", "query_hole_only"):
