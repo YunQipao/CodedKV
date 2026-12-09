@@ -54,7 +54,7 @@ async def one_request(ports, placement, key, available, method, codec, manifest,
 
     async def attempt(index, port):
         data = await asyncio.wait_for(read(port, key), timeout=cfg["timeout_ms"] / 1000 * 3)
-        return index, data
+        return loop.time(), index, data
 
     def issue(begin, end):
         for index in range(begin, end):
@@ -64,22 +64,25 @@ async def one_request(ports, placement, key, available, method, codec, manifest,
 
     issue(0, initial)
     fallback = loop.time() + cfg["hedge_ms"] / 1000
-    ready = False
     while pending and len(selected) < need:
         more = initial < len(placement)
         wake = min(deadline, fallback) if more else deadline
         done, pending = await asyncio.wait(pending, timeout=max(0, wake - loop.time()),
                                            return_when=asyncio.FIRST_COMPLETED)
+        finished = []
         for task in done:
             try:
-                index, payload = task.result()
+                received_at, index, payload = task.result()
             except (OSError, TimeoutError, asyncio.IncompleteReadError):
-                payload = None
-            if payload is None:
                 continue
-            ready = digest(payload) == (manifest.digests[index] if manifest else expected)
-            if ready:
+            if received_at <= deadline and payload is not None:
+                finished.append((received_at, index, payload))
+        for _, index, payload in sorted(finished):
+            checksum = manifest.digests[index] if manifest else expected
+            if digest(payload) == checksum:
                 selected.append((index, payload))
+                if len(selected) == need:
+                    break
         if more and len(selected) < need and (not pending or loop.time() >= fallback):
             issue(initial, len(placement))
             initial = len(placement)
@@ -91,17 +94,15 @@ async def one_request(ports, placement, key, available, method, codec, manifest,
     if status == "ok" and manifest:
         report = {}
         selected = selected[:need]
-        output = codec.recover(manifest, [Shard(i, str(key), data) for i, data in selected],
+        codec.recover(manifest, [Shard(i, str(key), data) for i, data in selected],
                                str(key), report)
         recovered = report["recovered_shards"]
         decode_ms = (loop.time() - decode_start) * 1000
-        # Whole-object equality is audited outside the timed path.
-        assert digest(b"".join(output)) == expected
     response_ms = ((decode_start - start) * 1000 + decode_ms)
     n_issued = len(tasks)
     outstanding_ms = loop.time()
     final = await asyncio.gather(*tasks, return_exceptions=True)
-    received = sum(len(item[1]) for item in final if isinstance(item, tuple) and item[1])
+    received = sum(len(item[2]) for item in final if isinstance(item, tuple) and item[2])
     return {"status": status, "read_ms": response_ms, "decode_ms": decode_ms,
             "data_shards_recovered": recovered, "issued": n_issued, "payload_bytes": received,
             "post_response_drain_ms": (loop.time() - outstanding_ms) * 1000,

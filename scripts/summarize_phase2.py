@@ -86,7 +86,9 @@ def gpu_summary(raw, output):
 
 
 def storage_summary(raw, output):
-    path = raw / "smoke-storage.jsonl"
+    path = raw / "smoke-storage-r2.jsonl"
+    if not path.exists():
+        path = raw / "smoke-storage.jsonl"
     if not path.exists():
         return []
     data = jsonrows(path)
@@ -121,13 +123,29 @@ def other_summaries(raw, output):
                    extra_buffer_bytes=group[0]["extra_buffer_bytes"], peak_rss_kib=max(
                        int(r["peak_rss_kib"]) for r in group))
               for key, group in grouped(rows, ("n", "k", "mode", "shard_bytes", "method"))])
-    quality = raw / "smoke-longbench.jsonl"
-    if quality.exists():
-        rows = [row for row in jsonrows(quality) if row["type"] == "task"]
+    quality_records = []
+    for quality in sorted(raw.glob("smoke-longbench*.jsonl")):
+        quality_records.extend(dict(run=quality.stem, **row) for row in jsonrows(quality)
+                               if row["type"] == "task")
+    if quality_records:
+        rows = quality_records
         save(output / "longbench.csv",
              [dict(**key, samples=len(group), average_score=statistics.mean(r["score"] for r in group),
                    matches=sum(r["generation_exact"] for r in group))
-              for key, group in grouped(rows, ("task", "method"))])
+              for key, group in grouped(rows, ("run", "task", "method"))])
+    local = raw / "smoke-local-io.jsonl"
+    if local.exists():
+        save(output / "local-io.csv",
+             [dict(**key, samples=len(values), **distribution(values, "read_us"))
+              for key, rows in grouped(jsonrows(local), ("tier", "mode", "bytes"))
+              for values in [[t for row in rows for t in row["samples_us"]]]])
+    moon = raw / "smoke-mooncake.jsonl"
+    if moon.exists():
+        gets = [row for row in jsonrows(moon) if row["type"] == "get" and not row["warmup"]]
+        save(output / "mooncake.csv",
+             [dict(**key, samples=len(rows), all_byte_exact=all(r["byte_exact"] for r in rows),
+                   **distribution([r["latency_us"] for r in rows], "read_us"))
+              for key, rows in grouped(gets, ("bytes",))])
     sim = raw / "phase2-simulator.jsonl"
     if sim.exists():
         data = jsonrows(sim)
