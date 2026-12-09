@@ -57,6 +57,8 @@ async def socket_checks(codec, payloads, decode, emit):
                          parity_decoded=read.decoded,bind=bind,transfers=receipts)
                     if retain:
                         assert len(snapshot) == expected, (case, method, len(snapshot), expected)
+                        if case == "original_before_admission":
+                            assert read.decoded == 0, "late raw should supersede provisional parity"
 
 
 def model_checks(emit):

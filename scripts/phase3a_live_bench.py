@@ -18,6 +18,7 @@ from src.storage.read_policy import layout, retrieve
 
 
 STRATEGIES = {
+    "no_cache": (None, "no_cache", False),
     "direct": ("direct", "direct", False),
     "replica": ("replica", "replica", False),
     "any_k": ("any_k", "any_k", False),
@@ -56,7 +57,7 @@ async def run(args):
 
         async def trial(seed, split, strategy, deadline, scenarios):
             reading, executing, late=STRATEGIES[strategy]
-            storage, objects, stored=layout(codec,data,reading,seed,fingerprint)
+            storage, objects, stored=layout(codec,data,reading or "direct",seed,fingerprint)
             rows=[]
             async with persistent_nodes(storage) as lanes:
                 for case in scenarios:
@@ -76,10 +77,11 @@ async def run(args):
                         item=items[key]
                         is_replay=executing in {"query_hole","hybrid_any"}
                         budget=deadline if is_replay else cfg["timeout_ms"]
-                        read=await retrieve(lanes,codec,objects[key],reading,slow,absent,
-                                            timeout_ms=budget,hedge_ms=cfg["hedge_ms"],
-                                            retain_until_admission=late)
-                        initial=len(read.originals)
+                        read=(await retrieve(lanes,codec,objects[key],reading,slow,absent,
+                                             timeout_ms=budget,hedge_ms=cfg["hedge_ms"],
+                                             retain_until_admission=late)) if reading else None
+                        initial=len(read.originals) if read is not None else 0
+                        ready=read.ready_ns if read is not None else NOW()
                         cpu_started=0
                         try:
                             async with lock:
@@ -87,27 +89,28 @@ async def run(args):
                                 if late:
                                     bound=read.bind_at_admission()
                                     cpu_started=NOW()-admitted
-                                outcome=await gpu(gpu_request,model,item,read.originals,
+                                outcome=await gpu(gpu_request,model,item,read.originals if read is not None else {},
                                                   executing,cfg["stripe_width"],count)
                         except (RuntimeError,ValueError) as error:
                             outcome={"path":"failed","strict_match":False,"error":str(error)}
                         finally:
-                            read.cancel.set()
-                        io=await read.drain()
+                            if read is not None:
+                                read.cancel.set()
+                        io=await read.drain() if read is not None else []
                         gpu_start=outcome.get("gpu_started_ns")
                         ttf=ms(planned,outcome["first_ns"]) if "first_ns" in outcome else None
                         good=(ttf is not None and outcome["strict_match"] and ttf<=cfg["ttft_slo_ms"]
                               and outcome["tpot_ms"]<=cfg["tpot_slo_ms"])
                         return dict(type="request",strategy=strategy,split=split,seed=seed,case=case["name"],
                               context=item.ids.shape[-1],key=key,index=index,offered_ms=ms(epoch,planned),
-                              warm=index<cfg["warm"],deadline_ms=budget,stored_bytes=stored,
+                              warm=index<cfg["warm"],deadline_ms=budget if reading else None,stored_bytes=stored if reading else 0,
                               physical_shard_bytes=objects[key].shard_bytes,initial_missing=4-initial,
-                              final_missing=4-len(read.originals),parity_decoded=read.decoded,
+                              final_missing=4-len(read.originals) if reading else 4,parity_decoded=read.decoded if reading else 0,
                               selected_late_bytes=bound.get("used_late_bytes",0),
                               added_originals=bound.get("new_originals",0),
                               late_validated=bound.get("late_validated",0),admission_cpu_ms=cpu_started/1e6,
-                              gpu_queue_ms=ms(read.ready_ns,gpu_start) if gpu_start is not None else None,
-                              read_ms=ms(read.begun_ns,read.ready_ns),
+                              gpu_queue_ms=ms(ready,gpu_start) if gpu_start is not None else None,
+                              read_ms=ms(read.begun_ns,ready) if reading else 0,
                               received_bytes=sum(x["bytes"] for x in io),
                               after_provisional_bytes=sum(x["bytes"] for x in io if x["late"]),
                               excess_completed_bytes=sum(x["bytes"] for x in io if not x["chosen"]),
@@ -120,22 +123,25 @@ async def run(args):
                             rows.append(row)
             return rows
 
-        candidates=[]
-        for deadline in cfg["deadline_candidates_ms"]:
-            raw=await trial(101,"calibration","hybrid_fixed",deadline,cfg["cases"][:2])
-            good=sum(r["good"] for r in raw)
-            p50=median(r["ttft_ms"] for r in raw if r["ttft_ms"] is not None)
-            candidates.append((-good,p50,deadline))
-            emit(type="selection",deadline_ms=deadline,good=good,n=len(raw),p50=p50)
-        deadline=min(candidates)[-1]
-        emit(type="locked_deadline",deadline_ms=deadline)
-        for split,seed,methods in (("validation",211,("hybrid_fixed","hybrid_late","query_late")),
+        locked={}
+        for family in ("query", "hybrid"):
+            candidates=[]
+            for deadline in cfg["deadline_candidates_ms"]:
+                raw=await trial(101,"calibration",family+"_fixed",deadline,cfg["cases"][:2])
+                good=sum(r["good"] for r in raw)
+                times=[r["ttft_ms"] for r in raw if r["ttft_ms"] is not None]
+                p50=median(times) if times else None
+                candidates.append((-good,p50 if p50 is not None else float("inf"),deadline))
+                emit(type="selection",family=family,deadline_ms=deadline,good=good,n=len(raw),p50=p50)
+            locked[family]=min(candidates)[-1]
+        emit(type="locked_deadline",deadlines_ms=locked)
+        for split,seed,methods in (("validation",211,("query_fixed","query_late","hybrid_fixed","hybrid_late")),
                                    ("test",417,tuple(STRATEGIES)),
                                    ("test",613,tuple(STRATEGIES))):
             order=list(methods)
             random.Random(seed).shuffle(order)
             for method in order:
-                await trial(seed,split,method,deadline,cfg["cases"])
+                await trial(seed,split,method,locked.get(method.split("_")[0]),cfg["cases"])
         emit(type="end",wall_s=ms(launch,NOW())/1000,
              peak_gpu=torch.cuda.max_memory_allocated(),rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 

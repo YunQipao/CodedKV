@@ -80,7 +80,7 @@ class ReadResult:
         completed = [(i,task,task.result()) for i,_,task in self.transfers
                      if task.done() and not task.cancelled()]
         checked = 0
-        available = {}
+        available = {i: task for i, _, task in self.transfers if task in self.chosen}
         for i, task, receipt in sorted(completed, key=lambda row: row[-1].received_ns):
             if receipt.received_ns > cutoff or receipt.payload is None or i in self.accepted:
                 continue
@@ -101,10 +101,10 @@ class ReadResult:
             self.originals = originals
             used = set(originals)
         chosen_now = used - first
-        self.chosen.update(available[i] for i in chosen_now)
+        self.chosen = {available[i] for i in used}
+        chosen_updates = {available[i] for i in chosen_now}
         late_bytes = sum(len(receipt.payload) for _, task, receipt in completed
-                         if task in {available[i] for i in chosen_now}
-                         and receipt.received_ns > self.decided_ns)
+                         if task in chosen_updates and receipt.received_ns > self.decided_ns)
         return dict(bind_ns=cutoff, used_late_bytes=late_bytes,
                     new_originals=max(0,len(originals)-before),late_validated=checked)
 
@@ -214,7 +214,7 @@ async def retrieve(lanes, codec, obj, method, slow, absent, *, timeout_ms, hedge
         cancel.set()
     originals = {i: payload for i, payload in accepted.items() if i < codec.k}
     decoded = 0
-    if validated is not None and len(validated) >= codec.k and not defer_recovery:
+    if validated is not None and len(validated) >= codec.k and not (defer_recovery or retain_until_admission):
         decoded = codec.k - len(originals)
         originals = validated.recover()
     timing = dict(validated.time_ns) if validated is not None else {"input_sha": checked_ns}
