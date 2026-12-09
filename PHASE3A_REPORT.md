@@ -1,30 +1,38 @@
 # CodedKV-Read Phase 3A
 
-**状态 PARTIAL。原 CodedKV-Read 为 CONDITIONAL GO。** 完成历史分片回放、CPU + 真实 TCP 机制验证、已保存权重的 Qwen3-1.7B CPU 批量与数值诊断、分层因果验证、公共 Trace 共享前缀筛查与文献复核。主服务器唯一 A100 有其他任务，本轮 GPU 占用 0，8K/16K 在线性能暂无结果。
+**阶段状态 PARTIAL。建议优先投入生产可比的批量 Query-Hole 验证。** 单张 A100 的两轮真实 BF16 KV 试验表明，延迟绑定能用迟到原片消除重算。当前带 Parity 的组合多收数据，在续跑的七个场景中 Goodput 均低于纯原片延迟绑定。稀疏批量缩短了独立回放，分层预取也缩短了局部恢复。
 
-## 结果
+## 主机制
 
-| 问题 | 当前证据 |
+Phase 2.5 的正常 Hybrid 有 175 MiB 迟到候选在 worker admission 前收齐。按独立分片去重并假设校验通过，115.5 MiB 具备使用价值，原片 112 MiB。原片即可消除 15/18 次完整回放，Parity 额外至多 1 次。单慢突发原片可消除 4/18 次，额外 Parity 为零，三节点缺失无可用分片。这些是固定历史的反事实机会。
+
+用 A100 Qwen3-1.7B、8K/16K、相同 64-token 未命中后缀做实体对照。首轮 576 条测试请求用于诊断。续跑按三布局配对，单独结束预热，并交叉负载及故障。1,512 次测试请求全部完成，817 次达联合 SLO，匹配 Full Hit 的 2–4-token Greedy 序列一致 1,512/1,512。946 条精确路径的首步 logits 逐位相同。
+
+| 续跑对照 | 固定 → 延迟 replay token | 避免完整 replay | 联合 SLO |
+|---|---:|---:|---:|
+| 无编码 Query-Hole | 3,536 → 1,072 | 53，均由原片 | 110 → 114 / 168 |
+| RS(6,4) Hybrid | 4,816 → 1,120 | 64，63 用原片，1 借助 Parity | 105 → 99 / 168 |
+
+Hybrid late 的 789.25 MiB 决策后接收量中，395.50 MiB 被采用，均为原片。纯 late 采用 250.25/250.25 MiB。Hybrid 的 28 次解码使用已于临时决策前到达的 Parity，较纯 late 没增加精确完成，接收流量多 54.4%。单慢高负载的 Goodput 为纯 late 3.52、Hybrid late 1.97、同空间热点复制 1.02 请求/s。三节点缺失时纯固定与 late Query-Hole 为 2.54 和 2.53，请求仍需要回放。正常低负载 Direct、两种 Query 与 Hybrid 的 Goodput 都约 6.2。完整表含 TTFT、TPOT、联合 SLO、流量分布及探索性 seed bootstrap。 [在线方法](LATE_BINDING.md) · [首轮汇总](results/phase3a/processed/a100-initial.json) · [配对续跑汇总](results/phase3a/processed/a100-paired.json)
+
+## 独立研究方向
+
+| 方向 | 证据和决策 |
 |---|---|
-| 迟到原片有多少用处 | 历史正常 Hybrid 的 175 MiB 迟到数据在 GPU 执行前收齐。假设候选通过校验，可用字节约 115.5 MiB，其中 112 MiB 是原片；原片即可消除 15/18 次回放，Parity 最多再消除 1 次。慢突发为 4/18 与额外 0 次；三节点缺失为 0/18。 |
-| 延迟绑定是否可实现 | CPU 用真实 TCP 和 Qwen 生成的 BF16 KV。纯原读迟到用例从缺 1 片到齐 4 片，省 4 个实际 replay token；双缺用例只有打开 EC 迟到路径才从 2 片增至 4 片，省 8 个 replay token，同 Decode 结果逐位一致。损坏片拒收，三个缺失或超时晚到时保守保留重算。 |
-| 端到端联合收益 | 真实长上下文 GPU 的 TTFT、TPOT、Goodput、实际利用率和同预算复制胜负仍未知。此前 12 ms 与 45 ms 决策时限不同；新增 pilot 为 pure/hybrid 分别锁参并保留同族严格配对，测试集种子独立。 |
-| 稀疏批量 | 512-token，Qwen3-1.7B BF16，CPU 上 2/4 路等长批量相对串行降低约 14.9%/22.9% 中位延迟，选中 KV 与串行一致，其他 KV 未触碰。256-token 异长填充批量相对串行慢约 51.4%，数值门禁仍通过。GPU 效率和混合运行尚未知。 |
-| 共享历史 | 两份公共 Trace 的 100 ms 标称窗口中，输入 ≥8K 且可见 ≥4K 共同前缀的比例为聊天 0/5,412、工具 218/5,121。时间戳按约 3 秒成桶，只能据此筛选工具类候选。CPU split-softmax 正确性通过，HBM 利用量尚未测。 |
-| 渐进分层 | 连续隐藏状态下，1/2/4 层按需供给对照与一次加载参考的 KV 逐字节一致。已有 Cake、CachedAttention 和 AsymCache 的不同覆盖；并行收益、RPC 成本及独立贡献仍待测。 |
-| 数值漂移 | 一条 1.7B BF16 合成样本的 16–128 宽度填充没有改变 8/8 输出或 KL，CPU 中位时延从 1.02 s 升至 6.90 s。旧 14B 严格门禁失败仍在。新预注册质量门禁未运行。 |
-| 正式对照与仿真 | ECPrefix 正文与官方代码仍未获得；Holemiss 补丁已归档，CUDA 复现仍未完成。保持历史仿真门槛，未用旧仿真外推系统级性能。 |
+| A 原 CodedKV-Read | **CONDITIONAL GO**。保留原片 late 和真实 Parity 增量的窄验证。当前编码策略相对最强无编码对照的联合收益假设在实体先导运行中不成立。 |
+| B 分层渐进 | **EXPLORE**。8K 双洞 4 层组 65.67 → 41.14 ms，8 层组 65.65 → 44.00 ms。与匹配 replay 的 KV 及首步 logits 逐位一致。CacheFlow、Cake 已覆盖重叠机制，独立价值取决于分层消费时间与编码解码的额外作用。 |
+| C 高效 Query-Hole | **CONDITIONAL GO**。同一准备与计算路径上，16K 四条等宽 192.33 → 85.99 ms，异宽 197.98 → 91.43 ms，独立回放快约 54%–55%。8K 四条等宽 120.38 → 50.49 ms。逐行保留 KV 不变。仍需成熟 paged replay 与混跑普通 Decode 的 TPOT。 |
+| D 低开销编码读 | **EXPLORE**。高负载下 Hybrid 可胜同预算热点复制，纯回放更强。容量受限、同可靠性及真正网络传输未形成正式对照。 |
+| E 数值稳定 | **EXPLORE**。8K 合成形状对照 8/8，2K 的两个填充宽度出现高逐层 KV 相对误差。旧 14B 自由生成失败继续保留。 |
 
-## 决策与可证伪的下一步
+共享前缀的数学合并通过 CPU 对照。公共 Trace 上输入 ≥8K 且同一标称窗口所见 ≥4K 前缀只有工具 218/5,121、聊天 0/5,412。时间戳约按三秒成桶，缺恢复就绪、KV 驻留和 HBM 实测。ECPrefix 官方全文和代码、Holemiss CUDA 仍 **BLOCKED**。vLLM 的 Holemiss 混批草案有 B300 实验，CacheFlow v2 已覆盖 token、层与 GPU 的批感知 I/O 协同。历史仿真未达到门槛，保留原 15% 误差和 80% 排序一致性准入条件。 [稀疏回放](REPLAY_OPTIMIZATION.md) · [渐进机制](MECHANISM_ANALYSIS.md) · [数值门禁](NUMERICAL_STABILITY.md) · [研究分支](BRANCH_EVALUATION.md) · [CacheFlow v2](https://arxiv.org/html/2604.25080v2) · [Holemiss 草案](https://github.com/vllm-project/vllm/pull/70627)
 
-先做 A 的低/中/高 GPU 排队和单慢/双慢/超容错配对试验。若无编码 late 复现大多数收益，优先保留为推理恢复策略，编码创新须在同存储及故障保证比较中单独证明增量。C 是次优先，成熟 paged/cascade、普通批量和正常请求 TPOT 一起测。B–E 均为 **EXPLORE**，细节、资源与竞争工作见 [研究分支](BRANCH_EVALUATION.md)。
+Phase 2.5 对去 clone、持久 TCP 和旧固定 Hybrid 的实现级负面结论仍有效。把它推广至全部批量回放和延迟绑定过早。优先在同一 paged 路径测 C 的混跑收益，A 只保留能识别 Parity 作用的窄验证。
 
-Phase 2.5 对旧固定 Hybrid、去拷贝和持久 TCP 类优化的负面或有限结论仍有效。把它推广到所有延迟绑定、所有稀疏回放或所有数值稳定机制会超出现有证据。仅靠普通 Hedge、单独去 clone、只展示 near-tie 都缺乏独立立项依据。共享 Prefix、层级重叠和 GPU 延迟绑定很可能需要不同的反事实对照。当前不启动独立公开仓库或论文系统开发。
+## 质量与实测资源
 
-## 文件与资源
+独立历史之外的三个真实文本开发任务各跑三组，1.7B、14B 共 18 个文档组模型配对。Query-Hole 相对匹配 Full Hit 整段一致分别为 5/9、7/9，Qasper、检索小样本得分与同模型参考持平，QMSum 得分有差异。QMSum 分组不足以满足封存测试规模，质量非劣效仍未验证。2K 形状异常在两个后端均可重现，切换 dummy 位置不会改变误差，FP32 让最大误差降至约 1.3e−4，但 width 128 的恢复中位耗时从 24.02 ms 增至 42.25 ms。相较独立单请求回放的误差和保留 KV 一致性均已核对。具体归约或投影的归因与低开销在线缓解仍待验证。 [数值与质量汇总](results/phase3a/processed/a100-controls.json)
 
-[恢复方式](LATE_BINDING.md) · [历史机制分析](MECHANISM_ANALYSIS.md) · [稀疏回放](REPLAY_OPTIMIZATION.md) · [数值稳定性](NUMERICAL_STABILITY.md) · [研究分支](BRANCH_EVALUATION.md) · [复现命令](REPRODUCE.md) · [自动汇总和输入哈希](results/phase3a/processed/summary.json)
+单 A100 串行运行 10 个完成的 GPU 进程，启动器墙钟合计 1,178.057 s（19 分 38 秒），其中首轮 244.54 s、配对续跑 526.72 s、匹配批量 36.76 s。CUDA allocator 的最大实测峰值为 14B 质量运行 29.42 GiB。启动器墙钟包含初始化、CPU、等待和 GPU 工作。批量及分层各自报告 CUDA Event，整轮未汇总 GPU 活跃核时。启动器失败一次（127，缺少外部 time），更换到 Bash time 后保留并完成后续十次运行。末次回归复跑 10/10 通过。
 
-主实验机上的 CPU+TCP 终版 16.83 s，真实 checkpoint 数值诊断 101.60 s、进程 RSS 峰值约 4.19 GiB。512-token 批量运行触发 210 s 上限；其已完成的 20 条统计样本与 8 条 Warm-up 记录保留。缩小后的 256-token 异长组完成，脚本墙钟 164.01 s，RSS 峰值约 3.90 GiB。10 项单元和传输测试通过。GPU 未运行，未修改其它任务或服务器全局依赖。可公开汇总随源码传输，原始时间戳、失败日志和历史数据保存于本地结果目录及实验机的项目私有目录。
-
-代码与主要证据的短提交为 `5213957`（终版 CPU 回放与历史字节归因）、`c758737`（取消/drain 回归）、`c9770b1`（真实权重形状对照）、`ef9dac9`（Ragged 独立补跑）、`90375b8`（Attention 合并）与 `381de90`（公共 Trace）。公开工作分支为 `phase3a`。
+实验代码分别固定在 `b9d555b`、`08de3c6`、`c9b9aee` 和 `5cd70d2`。本地和实验机保存原始 JSONL、完整命令、日志、PID、随机种子和退出状态。公开工作分支 `phase3a` 仅发布源码、汇总和数据哈希。历史 `phase2` 和 `phase2.5` 的归档及失败样本保留。 [原始哈希清单](results/phase3a/a100-raw.sha256) · [复现](REPRODUCE.md) · [批量图](results/phase3a/figures/a100-replay.png)

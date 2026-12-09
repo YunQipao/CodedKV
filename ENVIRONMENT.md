@@ -14,3 +14,7 @@
 ## Phase 2.5
 
 在同一 40 GB A100、同一 Torch/Transformers 和 ISA-L 上复跑。服务器将工作副本置于项目项下的隔离子目录，历史分支和原始数据保持独立。CPU 持久连接测试限定在 CPU 96–103，GPU 任务按串行队列运行，启动前查询其他 CUDA 进程。网络间歇出现 SSH connect timeout，一次成功连接后使用有期限的 SSH multiplex，未修改全局环境或其他任务。Qwen3 权重、Tokenizer 和配置继续用文件 SHA-256 内容身份。源模型文件只读复用。未安装 vLLM 或更改系统 CUDA。
+
+## Phase 3A A100
+
+先完成 CPU 与公共 Trace 对照。随后确认主实验机唯一 A100 空闲，在同一张 A100-SXM4-40GB 串行执行 8K/16K 的实体 loopback、匹配批量回放及分层和数值对照。使用独立工作副本和已有 Python 3.12 环境，PyTorch 为 `2.7.0a0+7c8ec84dab.nv25.03`（CUDA 12.8），Transformers 4.57.3，ISA-L v2.31.1。核验 FlashAttention 2.7.3 可导入，本轮模型执行选用 PyTorch SDPA。FlashInfer、vLLM、LMCache 在该隔离环境中不存在。Qwen3-8B 共享目录仍缺权重分片。Qwen3-1.7B 使用已锁定的真实 checkpoint，模型内容身份为 `f31ac250cc2c427f65250bf2785235a57cb3000fb2bf3193b669913d37f90bf4`。质量诊断的 ROUGE wheel 只解包到项目私有的运行依赖，未修改系统包或已有虚拟环境。

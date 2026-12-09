@@ -125,3 +125,44 @@ python -m scripts.phase3a_summarize --history "$RUN/history.jsonl" --reference "
 CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 900 python -m scripts.phase3a_live --config configs/phase3a_live.json --library "$ISAL" --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/live.jsonl"
 CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 360 python -m scripts.phase3a_replay_bench --model "$QWEN17" --context 8192 --context 16384 --output "$RUN/replay.jsonl" --commit "$CODE_SHA"
 ```
+
+### A100 续跑与汇总
+
+首轮使用原 `phase3a_live.json`，代码为 `b9d555b`。配对续跑用 `08de3c6` 与 `phase3a_paired.json`，每种负载单独结束预热，三颗测试布局种子互相独立。相同方法族共享独立校准后的阈值。两种执行须分别汇总。单卡依次执行，与其他作业共享的 GPU 不用于计时。保留退出状态，CUDA Event 和墙钟以各自口径记录。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 900 python -m scripts.phase3a_live --config configs/phase3a_paired.json --library "$ISAL" --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/paired.jsonl"
+python -m scripts.phase3a_live_summary --source "$RUN/paired.jsonl" --output "$RUN/paired-by-seed.json"
+python -m scripts.phase3a_gpu_report --source "$RUN/paired.jsonl" --output "$RUN/paired-aggregate.json"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 360 python -m scripts.phase3a_replay_bench --model "$QWEN17" --context 8192 --context 16384 --matched --repeats 3 --commit "$CODE_SHA" --output "$RUN/replay-matched.jsonl"
+python -m scripts.phase3a_replay_stats --source "$RUN/replay-matched.jsonl" --output "$RUN/replay-matched.json" --figure "$RUN/replay-matched.png"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 240 python -m scripts.phase3a_progressive_bench --model "$QWEN17" --context 8192 --hole 64 --group 4 --group 8 --repeats 3 --commit "$CODE_SHA" --output "$RUN/progressive.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 360 python -m scripts.phase3a_replay_bench --model "$QWEN17" --context 2048 --context 8192 --numerical --commit "$CODE_SHA" --output "$RUN/numeric-gpu.jsonl"
+```
+
+真实文本只跑预注册开发集中的 3 个独立组 / 任务。LongBench 的 QMSum scorer 使用 `rouge==1.0.1`，wheel SHA-256 为 `28d118536e8c774dc47d1d15ec266479b4dd0914c4672ce117d4002789bdc644`。其余依赖复用隔离环境，绘图另需 Matplotlib。质量命令里的四个历史结果文件分别指向 Phase 2 与 2.5 各模型归档，路径由操作者指定。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 330 python -m scripts.phase3a_quality_dev \
+  --model "$QWEN17" --dataset "$QASPER" --dataset "$PASSAGE" --dataset "$QMSUM" \
+  --templates "$LONG_BENCH_TEMPLATES" \
+  --history "$PHASE2_QWEN17" --history "$PHASE2_MODEL2" \
+  --history "$PHASE25_QWEN17" --history "$PHASE25_QWEN14" \
+  --commit "$CODE_SHA" --output "$RUN/quality-dev.jsonl"
+```
+
+遇到 2K 填充误差，保持相同 seed 6144、输入和 16-token 中洞，对照不同注意力实现及 dummy Query 位置。数值定位产生每层 K/V 和误差坐标的原始数据。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 240 python -m scripts.phase3a_shape_diagnose --model "$QWEN17" --context 2048 --repeats 3 --commit "$CODE_SHA" --output "$RUN/shape-2k.jsonl"
+python -m scripts.phase3a_control_stats --progressive "$RUN/progressive.jsonl" --numeric "$RUN/numeric-gpu.jsonl" --quality "$RUN/quality-dev.jsonl" --output "$RUN/control-stats.json"
+```
+
+同权重 FP32 与 BF16 Math 的目标对照可在空闲 A100 上分别运行。正式开发集比较的第二个模型用 `QWEN14` 替换 `QWEN17`，其余参数保持一致。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 120 python -m scripts.phase3a_shape_diagnose --model "$QWEN17" --context 2048 --width 16 --width 32 --width 128 --repeats 2 --dtype fp32 --backend sdpa --commit "$CODE_SHA" --output "$RUN/shape-fp32.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 120 python -m scripts.phase3a_shape_diagnose --model "$QWEN17" --context 2048 --width 16 --width 32 --width 128 --repeats 2 --backend sdpa_math --commit "$CODE_SHA" --output "$RUN/shape-math.jsonl"
+```
+
+对照汇总可接收多个 `--quality` 或 `--shape`。可按 `results/phase3a/a100-raw.sha256` 检查私有归档的原始文件内容。

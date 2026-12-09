@@ -95,3 +95,7 @@ Phase 2 第一次循环的失败/成功及原始数字均继续保留。新增 V
 ## Phase 3A 追加对照
 
 原始 Phase 2 / 2.5 的结果与失败门禁均保留。新增可运行的回放基准比较同一发送计划下的固定与 admission 封闭，也保留无 EC 两个版本；详见 [恢复路径](LATE_BINDING.md)。B/C 数值对照以同样 BF16 输入、相同因果上下文和原串行 replay 为准。公开实验表由 raw 自动生成至 `results/phase3a/processed/`。Cake 仍为 Adapted/Inspired 代理路径，实际官方 Holemiss CUDA 和 ECPrefix 的 BLOCKED 状态持续有效。
+
+## Phase 3A 匹配增强基线
+
+用同一个真实 A100 Qwen3 BF16 执行器和持久 TCP 比较 Direct、同空间热点复制、Any-k、Delayed Hedge、固定及延迟 Query-Hole、固定及延迟 Hybrid。储存主对比中 RS 与热点复制均采用 50% 冗余；同故障保证的三复制只保留既有基线，Phase 3A 在线 pilot 未执行它。冷启动、初始化、独立校准、验证、正式 offered 请求及传输 drain 均分开记账。共享权重的密集匹配批处理另外作为重算基线；其结果不能与 Holemiss B300 生产路径速度直接比较。 [在线方法](LATE_BINDING.md) · [批量重算](REPLAY_OPTIMIZATION.md)

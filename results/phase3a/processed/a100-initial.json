@@ -1,0 +1,6524 @@
+{
+  "raw_sha256": "11691a11774c2e4ad242b6a18635471adf5d2a719d13c670a20591611b731194",
+  "meta": {
+    "type": "meta",
+    "commit": "b9d555bba33e00f8bd139659137dccecbda1e301",
+    "model": "Qwen3-1.7B",
+    "manifest": "f31ac250cc2c427f65250bf2785235a57cb3000fb2bf3193b669913d37f90bf4",
+    "config": {
+      "seed": 4096,
+      "contexts": [
+        8192,
+        16384
+      ],
+      "stripe_width": 16,
+      "prefix_suffix": 64,
+      "models": "one A100 per run",
+      "warm": 2,
+      "requests": 8,
+      "hedge_ms": 2,
+      "timeout_ms": 70,
+      "deadline_candidates_ms": [
+        6,
+        16,
+        42
+      ],
+      "ttft_slo_ms": 400,
+      "tpot_slo_ms": 75,
+      "cases": [
+        {
+          "name": "normal_low",
+          "interval_ms": 165,
+          "burst": 1,
+          "slow": 0,
+          "absent": 0
+        },
+        {
+          "name": "single_medium",
+          "interval_ms": 105,
+          "burst": 2,
+          "slow": 1,
+          "absent": 0
+        },
+        {
+          "name": "correlated_high",
+          "interval_ms": 65,
+          "burst": 4,
+          "slow": 2,
+          "absent": 0
+        },
+        {
+          "name": "over_budget",
+          "interval_ms": 115,
+          "burst": 2,
+          "slow": 0,
+          "absent": 3
+        }
+      ]
+    },
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "torch": "2.7.0a0+7c8ec84dab.nv25.03",
+    "peak_at_setup": 16608338432
+  },
+  "end": {
+    "type": "end",
+    "wall_s": 234.91551351700002,
+    "peak_gpu": 17604396032,
+    "rss_kib": 4277556
+  },
+  "deadline": {
+    "query": 42,
+    "hybrid": 42
+  },
+  "goodput_window": "First offer to last terminal per seed and scenario; pooled by observed duration.",
+  "cases": {
+    "normal_low": {
+      "load": {
+        "name": "normal_low",
+        "interval_ms": 165,
+        "burst": 1,
+        "slow": 0,
+        "absent": 0
+      },
+      "methods": {
+        "any_k": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 99.137407625,
+              "p50": 104.75332399999999,
+              "p95_exploratory": 114.547988
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.96630490625,
+              "p50": 19.9046025,
+              "p95_exploratory": 25.122079166666666
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 149.5944769375,
+              "p50": 147.037911,
+              "p95_exploratory": 186.51565649999998
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.183751,
+              "p50": 0.16257549999999998,
+              "p95_exploratory": 0.3100355
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 32.611720625,
+              "p50": 31.366220499999997,
+              "p95_exploratory": 38.78457125
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 11.822353125,
+              "p50": 13.210127,
+              "p95_exploratory": 13.9820715
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 3,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.150459691815349,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "delayed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 98.171507875,
+              "p50": 103.0998965,
+              "p95_exploratory": 108.72827824999999
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 19.995409322916668,
+              "p50": 19.810624,
+              "p95_exploratory": 20.810078416666666
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 145.7407545625,
+              "p50": 147.0926225,
+              "p95_exploratory": 171.01750600000003
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.1709615625,
+              "p50": 0.15927049999999998,
+              "p95_exploratory": 0.24869875
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 29.683482375,
+              "p50": 29.4099315,
+              "p95_exploratory": 31.37946225
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 12.8236778125,
+              "p50": 14.042627,
+              "p95_exploratory": 15.103870749999999
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 58720256,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.165403080984707,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "direct": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 95.7897410625,
+              "p50": 100.2093285,
+              "p95_exploratory": 108.79754374999999
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 19.92550996875,
+              "p50": 19.89329083333333,
+              "p95_exploratory": 20.143742125
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 143.116375625,
+              "p50": 144.308134,
+              "p95_exploratory": 166.2378595
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.1528851875,
+              "p50": 0.146938,
+              "p95_exploratory": 0.20168724999999998
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 29.5256598125,
+              "p50": 29.083602,
+              "p95_exploratory": 32.752616
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 11.375789625,
+              "p50": 12.790624999999999,
+              "p95_exploratory": 14.22226425
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.1779677890883615,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 98.9632691875,
+              "p50": 105.091582,
+              "p95_exploratory": 110.95130325
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.62608915625,
+              "p50": 19.924885,
+              "p95_exploratory": 23.898741083333334
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 148.3402935,
+              "p50": 147.6183565,
+              "p95_exploratory": 182.444216
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.4133195625,
+              "p50": 0.17905549999999998,
+              "p95_exploratory": 1.64217075
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 30.7397968125,
+              "p50": 30.853209,
+              "p95_exploratory": 31.81360525
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 12.89598775,
+              "p50": 14.335034499999999,
+              "p95_exploratory": 15.091414
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 58720256,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.154670564866776,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 98.9797235625,
+              "p50": 104.1949455,
+              "p95_exploratory": 112.42347099999999
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.106318854166666,
+              "p50": 20.4217905,
+              "p95_exploratory": 23.624198166666666
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 149.311348125,
+              "p50": 148.830943,
+              "p95_exploratory": 180.48697249999998
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.3422236875,
+              "p50": 0.2133985,
+              "p95_exploratory": 0.88773575
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 30.6704234375,
+              "p50": 30.608826,
+              "p95_exploratory": 33.18607075
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 12.8264051875,
+              "p50": 14.257479,
+              "p95_exploratory": 16.0659365
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0053035,
+              "p50": 0.0050895,
+              "p95_exploratory": 0.00644025
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 58720256,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.1584970958573475,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "no_cache": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "no_cache": 16
+          },
+          "transfer_dispositions": {},
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 1671.3624540625,
+              "p50": 1490.1110815000002,
+              "p95_exploratory": 2649.3318765
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.229306854166666,
+              "p50": 20.126898083333334,
+              "p95_exploratory": 21.067096375
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 1719.3082803749999,
+              "p50": 1531.3222504999999,
+              "p95_exploratory": 2700.313952
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1286.663219875,
+              "p50": 1123.608021,
+              "p95_exploratory": 2141.4895930000002
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.119140625,
+              "p50": 0.125,
+              "p95_exploratory": 0.125
+            }
+          },
+          "initial_missing": {
+            "4": 16
+          },
+          "final_missing": {
+            "4": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 0,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 0
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 96.508279375,
+              "p50": 101.15413649999999,
+              "p95_exploratory": 108.89672425
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.039673541666666,
+              "p50": 20.207148833333335,
+              "p95_exploratory": 25.304709583333334
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 147.010842625,
+              "p50": 142.659987,
+              "p95_exploratory": 184.810853
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.7437445,
+              "p50": 0.1515085,
+              "p95_exploratory": 2.56002475
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 29.1119651875,
+              "p50": 28.0421295,
+              "p95_exploratory": 34.13889325
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 11.9625918125,
+              "p50": 13.22384,
+              "p95_exploratory": 15.05186825
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.166280016372984,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 96.123723625,
+              "p50": 98.0509675,
+              "p95_exploratory": 109.33468775
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.369780333333335,
+              "p50": 20.058954749999998,
+              "p95_exploratory": 21.670583125
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 144.3741499375,
+              "p50": 146.369869,
+              "p95_exploratory": 166.207812
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.1751085625,
+              "p50": 0.1570955,
+              "p95_exploratory": 0.25739775
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 29.3792784375,
+              "p50": 28.9908,
+              "p95_exploratory": 33.93788975
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 11.2136914375,
+              "p50": 11.828123000000001,
+              "p95_exploratory": 15.9725135
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0049405000000000004,
+              "p50": 0.0047125,
+              "p95_exploratory": 0.0068007499999999995
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.183226498921122,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "replica": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 115,
+            "cancelled_before_send": 5
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 101.166159875,
+              "p50": 107.7252515,
+              "p95_exploratory": 114.437221
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.444877833333333,
+              "p50": 20.03083625,
+              "p95_exploratory": 25.619466000000003
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 152.9232525,
+              "p50": 145.9860395,
+              "p95_exploratory": 190.42860275
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.7029754375,
+              "p50": 0.204011,
+              "p95_exploratory": 2.5524364999999998
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 32.09283975,
+              "p50": 32.221044,
+              "p95_exploratory": 35.7246695
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 13.750865875,
+              "p50": 15.300547,
+              "p95_exploratory": 16.8262275
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 13189120,
+              "p50": 14680064.0,
+              "p95_exploratory": 14680064.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 5849088,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 5849088,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0.3125,
+              "p50": 0.0,
+              "p95_exploratory": 1.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 211025920,
+            "after_provisional_bytes": 93585408,
+            "excess_completed_bytes": 93585408,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.129029275846924,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        }
+      },
+      "paired": {
+        "query_late_minus_query_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 0,
+          "joint_slo_losses": 0,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 0
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": -0.38455574999999875,
+              "p50": -0.4622720000000058,
+              "p95_exploratory": 9.725536000000005
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": -0.6698932083333335,
+              "p50": 0.33763575000000046,
+              "p95_exploratory": 1.7489635000000021
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": -0.5686359375000001,
+              "p50": 0.016044499999999996,
+              "p95_exploratory": 0.1283285
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0049405000000000004,
+              "p50": 0.0047125,
+              "p95_exploratory": 0.0068007499999999995
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 1.516302375000004,
+              "slo_delta_count": 0
+            },
+            "613": {
+              "ttft_mean_delta_ms": -2.2854138750000015,
+              "slo_delta_count": 0
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_hybrid_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 0,
+          "joint_slo_losses": 0,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 0
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 0.016454374999998578,
+              "p50": -0.6768140000000002,
+              "p95_exploratory": 6.1168510000000005
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 0.4802296979166669,
+              "p50": 0.11263583333333393,
+              "p95_exploratory": 2.736543375000002
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": -0.07109587499999999,
+              "p50": 0.0188705,
+              "p95_exploratory": 0.59563175
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0053035,
+              "p50": 0.0050895,
+              "p95_exploratory": 0.00644025
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 1.2655261249999974,
+              "slo_delta_count": 0
+            },
+            "613": {
+              "ttft_mean_delta_ms": -1.2326173750000002,
+              "slo_delta_count": 0
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_query_late": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 0,
+          "joint_slo_losses": 0,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 0
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 2.855999937500001,
+              "p50": 3.0740890000000007,
+              "p95_exploratory": 7.693342749999996
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 0.736538520833333,
+              "p50": 0.30952175000000004,
+              "p95_exploratory": 3.8807789166666655
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 0.167115125,
+              "p50": 0.05501499999999998,
+              "p95_exploratory": 0.76719125
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0003629999999999999,
+              "p50": 0.0009134999999999998,
+              "p95_exploratory": 0.00148475
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 3.626627124999999,
+              "slo_delta_count": 0
+            },
+            "613": {
+              "ttft_mean_delta_ms": 2.085372750000003,
+              "slo_delta_count": 0
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        }
+      }
+    },
+    "single_medium": {
+      "load": {
+        "name": "single_medium",
+        "interval_ms": 105,
+        "burst": 2,
+        "slow": 1,
+        "absent": 0
+      },
+      "methods": {
+        "any_k": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 198.349925125,
+              "p50": 213.1850915,
+              "p95_exploratory": 309.32993825
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 23.545973114583333,
+              "p50": 19.846538000000002,
+              "p95_exploratory": 32.969577375
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 254.0857373125,
+              "p50": 265.7941035,
+              "p95_exploratory": 368.56913199999997
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 94.8227508125,
+              "p50": 90.654012,
+              "p95_exploratory": 197.6080365
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 43.8883154375,
+              "p50": 43.9311735,
+              "p95_exploratory": 54.35669575
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.9109653125,
+              "p50": 4.7121285,
+              "p95_exploratory": 10.31727875
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 1835008,
+              "p50": 1835008.0,
+              "p95_exploratory": 1835008.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 15,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 29360128,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 8.184748944167131,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "delayed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 199.7416645,
+              "p50": 204.012494,
+              "p95_exploratory": 283.266256
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 22.5453003125,
+              "p50": 20.740753249999997,
+              "p95_exploratory": 29.364701625
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 252.9672714375,
+              "p50": 255.033398,
+              "p95_exploratory": 343.3647955
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 93.252360375,
+              "p50": 89.25903500000001,
+              "p95_exploratory": 161.72300325
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 46.06298475,
+              "p50": 46.517328000000006,
+              "p95_exploratory": 54.05379875
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.80487125,
+              "p50": 5.0923145000000005,
+              "p95_exploratory": 8.646393250000001
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 2179072,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 16,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 34865152,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 8.201636890277076,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "direct": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 172.456646125,
+              "p50": 175.5377145,
+              "p95_exploratory": 268.05510625
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.8969730625,
+              "p50": 20.006170333333333,
+              "p95_exploratory": 28.842714875
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 224.2459239375,
+              "p50": 230.0660265,
+              "p95_exploratory": 317.63850725000003
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 71.9733760625,
+              "p50": 77.857148,
+              "p95_exploratory": 167.73742475
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 41.52676975,
+              "p50": 41.401033999999996,
+              "p95_exploratory": 47.82732575
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.5819953125,
+              "p50": 4.587554,
+              "p95_exploratory": 11.53225125
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 8.473189625625954,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 14,
+          "joint_slo_fraction_observed": 0.875,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 9,
+            "exact": 7
+          },
+          "transfer_dispositions": {
+            "received": 91,
+            "cancelled_before_send": 5
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 273.001599125,
+              "p50": 283.29449050000005,
+              "p95_exploratory": 453.38300174999995
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.855041322916666,
+              "p50": 19.837578,
+              "p95_exploratory": 25.020543625
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 322.29775875,
+              "p50": 323.041781,
+              "p95_exploratory": 512.4706995
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 149.4078806875,
+              "p50": 139.151306,
+              "p95_exploratory": 329.5506995
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 24.805906625,
+              "p50": 36.4718395,
+              "p95_exploratory": 47.43012925
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 41.9835750625,
+              "p50": 42.543037,
+              "p95_exploratory": 45.639412
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 3.690732,
+              "p50": 4.4890065,
+              "p95_exploratory": 6.77578975
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 10436608,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3784704,
+              "p50": 2752512.0,
+              "p95_exploratory": 7798784.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 5275648,
+              "p50": 4587520.0,
+              "p95_exploratory": 9633792.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 4472832,
+              "p50": 5505024.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0.3125,
+              "p50": 0.0,
+              "p95_exploratory": 1.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.08837890625,
+              "p50": 0.109375,
+              "p95_exploratory": 0.203125
+            }
+          },
+          "initial_missing": {
+            "3": 5,
+            "0": 7,
+            "4": 2,
+            "1": 2
+          },
+          "final_missing": {
+            "3": 5,
+            "0": 7,
+            "4": 2,
+            "1": 2
+          },
+          "parity_recovery_requests": 7,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 166985728,
+            "after_provisional_bytes": 60555264,
+            "excess_completed_bytes": 84410368,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 71565312
+          },
+          "goodput_rps": 6.214014255072981,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 14,
+          "joint_slo_fraction_observed": 0.875,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 277.6185203125,
+              "p50": 272.790082,
+              "p95_exploratory": 425.8573025
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.975774177083334,
+              "p50": 20.002066166666665,
+              "p95_exploratory": 28.074744250000002
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 329.54330025,
+              "p50": 325.1220275,
+              "p95_exploratory": 475.07804225
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 175.201800875,
+              "p50": 158.65216700000002,
+              "p95_exploratory": 320.52771275
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 40.9581875,
+              "p50": 43.5486065,
+              "p95_exploratory": 45.97837575
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 7.5532596875,
+              "p50": 6.0488254999999995,
+              "p95_exploratory": 16.86873275
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 14.209066625,
+              "p50": 14.89013,
+              "p95_exploratory": 23.049191
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 1835008.0,
+              "p95_exploratory": 7340032.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 2637824,
+              "p50": 1835008.0,
+              "p95_exploratory": 5505024.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 1.5,
+              "p50": 1.0,
+              "p95_exploratory": 3.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 2.9375,
+              "p50": 3.0,
+              "p95_exploratory": 5.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "3": 4,
+            "1": 12
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 24,
+          "selected_late_bytes_by_kind": {
+            "original": 42205184,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 58720256,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 42205184,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 6.297122908458921,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "no_cache": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "no_cache": 16
+          },
+          "transfer_dispositions": {},
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 2034.72163725,
+              "p50": 1860.983548,
+              "p95_exploratory": 3297.8559825
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.649971604166666,
+              "p50": 20.27908625,
+              "p95_exploratory": 22.7394945
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 2083.8006010625,
+              "p50": 1915.169296,
+              "p95_exploratory": 3349.2522185
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1649.7671166875,
+              "p50": 1634.9824899999999,
+              "p95_exploratory": 2788.7466990000003
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.119140625,
+              "p50": 0.125,
+              "p95_exploratory": 0.125
+            }
+          },
+          "initial_missing": {
+            "4": 16
+          },
+          "final_missing": {
+            "4": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 0,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 0
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 15,
+          "joint_slo_fraction_observed": 0.9375,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 7,
+            "exact": 9
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 252.028677125,
+              "p50": 259.9749755,
+              "p95_exploratory": 409.57919175
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.007185020833333,
+              "p50": 19.858246166666667,
+              "p95_exploratory": 26.325241291666668
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 302.326344125,
+              "p50": 310.6943415,
+              "p95_exploratory": 469.472966
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 132.408874,
+              "p50": 110.089724,
+              "p95_exploratory": 253.49260025
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 19.8106774375,
+              "p50": 0.0,
+              "p95_exploratory": 48.11767375
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 41.3488193125,
+              "p50": 42.2294605,
+              "p95_exploratory": 46.25275525
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.1816080625,
+              "p50": 4.482398,
+              "p95_exploratory": 11.88434525
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 802816,
+              "p50": 0.0,
+              "p95_exploratory": 1835008.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 917504,
+              "p50": 0.0,
+              "p95_exploratory": 2293760.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 6422528,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.076171875,
+              "p50": 0.0,
+              "p95_exploratory": 0.203125
+            }
+          },
+          "initial_missing": {
+            "1": 6,
+            "0": 9,
+            "2": 1
+          },
+          "final_missing": {
+            "1": 6,
+            "0": 9,
+            "2": 1
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 12845056,
+            "excess_completed_bytes": 14680064,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 102760448
+          },
+          "goodput_rps": 6.803794230379952,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 193.0986998125,
+              "p50": 205.46649050000002,
+              "p95_exploratory": 317.98916675
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 22.253927041666667,
+              "p50": 20.2660945,
+              "p95_exploratory": 29.658629875
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 245.70406575,
+              "p50": 255.8473445,
+              "p95_exploratory": 377.18101724999997
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 92.4351770625,
+              "p50": 98.446889,
+              "p95_exploratory": 200.9711605
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 40.915401,
+              "p50": 42.3497395,
+              "p95_exploratory": 44.4786345
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.66897125,
+              "p50": 4.6545505,
+              "p95_exploratory": 12.093518249999999
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 2.963304,
+              "p50": 1.7419515,
+              "p95_exploratory": 6.405118
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 802816,
+              "p50": 0.0,
+              "p95_exploratory": 1835008.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 802816,
+              "p50": 0.0,
+              "p95_exploratory": 1835008.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0.5,
+              "p50": 0.5,
+              "p95_exploratory": 1.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0.5,
+              "p50": 0.5,
+              "p95_exploratory": 1.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "1": 8,
+            "0": 8
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 8,
+          "selected_late_bytes_by_kind": {
+            "original": 12845056,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 12845056,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 12845056,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 8.093704741188688,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "replica": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 16,
+          "joint_slo_fraction_observed": 1.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 116,
+            "cancelled_before_send": 4
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 203.70468937500002,
+              "p50": 207.263647,
+              "p95_exploratory": 336.271336
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 23.777106364583332,
+              "p50": 19.89555216666667,
+              "p95_exploratory": 35.50028974999999
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 260.424327625,
+              "p50": 277.714702,
+              "p95_exploratory": 395.646975
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 98.8225816875,
+              "p50": 97.11578850000001,
+              "p95_exploratory": 222.71725924999998
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 45.2217285625,
+              "p50": 44.730382500000005,
+              "p95_exploratory": 54.07121625
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.279394375,
+              "p50": 4.568391,
+              "p95_exploratory": 7.8219765
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 13303808,
+              "p50": 14680064.0,
+              "p95_exploratory": 14680064.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 2752512,
+              "p50": 3670016.0,
+              "p95_exploratory": 4128768.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 5963776,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0.25,
+              "p50": 0.0,
+              "p95_exploratory": 1.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "0": 16
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 212860928,
+            "after_provisional_bytes": 44040192,
+            "excess_completed_bytes": 95420416,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 8.043822180170014,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        }
+      },
+      "paired": {
+        "query_late_minus_query_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 1,
+          "joint_slo_losses": 0,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 7,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 8
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": -58.92997731250001,
+              "p50": -47.434105999999986,
+              "p95_exploratory": 7.901086249999995
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 1.2467420208333333,
+              "p50": 0.29171449999999766,
+              "p95_exploratory": 9.883647624999998
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": -39.9736969375,
+              "p50": -34.98375599999999,
+              "p95_exploratory": 9.474742999999998
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": -19.8106774375,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 2.963304,
+              "p50": 1.7419515,
+              "p95_exploratory": 6.405118
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 458752.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": -917504,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 802816,
+              "p50": 0.0,
+              "p95_exploratory": 1835008.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": -0.5,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": -65.811284625,
+              "slo_delta_count": 0
+            },
+            "613": {
+              "ttft_mean_delta_ms": -52.04867000000001,
+              "slo_delta_count": 1
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_hybrid_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 2,
+          "joint_slo_losses": 2,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 9,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 24
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 4.616921187500001,
+              "p50": -5.858921999999993,
+              "p95_exploratory": 193.83381199999997
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 1.120732854166667,
+              "p50": 0.12281424999999935,
+              "p95_exploratory": 8.092343125000001
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 25.7939201875,
+              "p50": 5.790130500000004,
+              "p95_exploratory": 188.72915875
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": -24.805906625,
+              "p50": -36.4718395,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 14.209066625,
+              "p50": 14.89013,
+              "p95_exploratory": 23.049191
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 573440,
+              "p50": 0.0,
+              "p95_exploratory": 1835008.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": -114688,
+              "p50": 0.0,
+              "p95_exploratory": 4128768.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": -1605632,
+              "p50": -917504.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 2637824,
+              "p50": 1835008.0,
+              "p95_exploratory": 5505024.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": -1.5625,
+              "p50": -1.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 32.827365249999986,
+              "slo_delta_count": -1
+            },
+            "613": {
+              "ttft_mean_delta_ms": -23.593522874999987,
+              "slo_delta_count": 1
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_query_late": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 0,
+          "joint_slo_losses": 2,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 24
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 84.51982050000001,
+              "p50": 56.64155800000002,
+              "p95_exploratory": 246.68990775
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": -0.2781528645833329,
+              "p50": -0.3751865833333312,
+              "p95_exploratory": 7.534150874999999
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 82.7666238125,
+              "p50": 48.12144550000001,
+              "p95_exploratory": 240.02158825
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 11.245762625,
+              "p50": 12.3316655,
+              "p95_exploratory": 18.76903725
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 2867200,
+              "p50": 1835008.0,
+              "p95_exploratory": 7340032.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 1835008,
+              "p50": 1835008.0,
+              "p95_exploratory": 5505024.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 104.23996625,
+              "slo_delta_count": -1
+            },
+            "613": {
+              "ttft_mean_delta_ms": 64.79967475000001,
+              "slo_delta_count": -1
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        }
+      }
+    },
+    "correlated_high": {
+      "load": {
+        "name": "correlated_high",
+        "interval_ms": 65,
+        "burst": 4,
+        "slow": 2,
+        "absent": 0
+      },
+      "methods": {
+        "any_k": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 1,
+          "joint_slo_fraction_observed": 0.0625,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 11,
+            "prefix_fallback": 5
+          },
+          "transfer_dispositions": {
+            "received": 87,
+            "cancelled_before_send": 9
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 1128.056292,
+              "p50": 1067.130565,
+              "p95_exploratory": 1882.4929475
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.528601177083335,
+              "p50": 19.972157000000003,
+              "p95_exploratory": 22.64611825
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 1176.5672011875,
+              "p50": 1117.7061065,
+              "p95_exploratory": 1912.66966275
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 895.6166571875,
+              "p50": 830.903472,
+              "p95_exploratory": 1663.33743175
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 60.484843624999996,
+              "p50": 68.140389,
+              "p95_exploratory": 73.51928699999999
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 3.311288875,
+              "p50": 4.486231,
+              "p95_exploratory": 4.706986000000001
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 9977856,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 4128768,
+              "p50": 3670016.0,
+              "p95_exploratory": 11010048.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 4587520,
+              "p50": 3670016.0,
+              "p95_exploratory": 11010048.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 5275648,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0.5625,
+              "p50": 0.0,
+              "p95_exploratory": 2.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0390625,
+              "p50": 0.0,
+              "p95_exploratory": 0.125
+            }
+          },
+          "initial_missing": {
+            "0": 11,
+            "4": 4,
+            "2": 1
+          },
+          "final_missing": {
+            "0": 11,
+            "4": 4,
+            "2": 1
+          },
+          "parity_recovery_requests": 10,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 159645696,
+            "after_provisional_bytes": 66060288,
+            "excess_completed_bytes": 73400320,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 84410368
+          },
+          "goodput_rps": 0.24911972374751115,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "delayed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "prefix_fallback": 7,
+            "exact": 9
+          },
+          "transfer_dispositions": {
+            "received": 87,
+            "cancelled_before_send": 9
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 1605.0806421875,
+              "p50": 1425.7245235,
+              "p95_exploratory": 2654.985108
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.501579395833332,
+              "p50": 20.424643,
+              "p95_exploratory": 21.76028475
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 1653.6504990625,
+              "p50": 1482.6403865,
+              "p95_exploratory": 2714.30539375
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1287.4628531875,
+              "p50": 1206.131041,
+              "p95_exploratory": 2463.3669295
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 60.9765544375,
+              "p50": 68.79328050000001,
+              "p95_exploratory": 72.27114975
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 3.7137926875,
+              "p50": 4.563895,
+              "p95_exploratory": 5.89466125
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 9977856,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 5963776.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3899392,
+              "p50": 3670016.0,
+              "p95_exploratory": 5963776.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 5046272,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0.5625,
+              "p50": 0.0,
+              "p95_exploratory": 2.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.056640625,
+              "p50": 0.0,
+              "p95_exploratory": 0.1328125
+            }
+          },
+          "initial_missing": {
+            "2": 2,
+            "3": 4,
+            "4": 1,
+            "0": 9
+          },
+          "final_missing": {
+            "2": 2,
+            "3": 4,
+            "4": 1,
+            "0": 9
+          },
+          "parity_recovery_requests": 8,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 159645696,
+            "after_provisional_bytes": 58720256,
+            "excess_completed_bytes": 62390272,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 80740352
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "direct": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 3,
+          "joint_slo_fraction_observed": 0.1875,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 12,
+            "prefix_fallback": 4
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 678.2250083125,
+              "p50": 655.4633,
+              "p95_exploratory": 1010.61694475
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.572388145833333,
+              "p50": 19.97920625,
+              "p95_exploratory": 23.921859333333334
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 727.1531578125,
+              "p50": 695.5378665000001,
+              "p95_exploratory": 1064.9815807500001
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 503.8316419375,
+              "p50": 489.6921285,
+              "p95_exploratory": 847.2145664999999
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 57.0754190625,
+              "p50": 61.9700085,
+              "p95_exploratory": 70.847472
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 4.257668375,
+              "p50": 4.5256595,
+              "p95_exploratory": 4.756692
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 573440,
+              "p50": 0.0,
+              "p95_exploratory": 2293760.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 573440,
+              "p50": 0.0,
+              "p95_exploratory": 2293760.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 6766592,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.02734375,
+              "p50": 0.0,
+              "p95_exploratory": 0.125
+            }
+          },
+          "initial_missing": {
+            "0": 12,
+            "2": 1,
+            "1": 3
+          },
+          "final_missing": {
+            "0": 12,
+            "2": 1,
+            "1": 3
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 9175040,
+            "excess_completed_bytes": 9175040,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 108265472
+          },
+          "goodput_rps": 0.9629607119174707,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 2,
+          "joint_slo_fraction_observed": 0.125,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 12,
+            "exact": 4
+          },
+          "transfer_dispositions": {
+            "received": 57,
+            "cancelled_before_send": 39
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 579.171381125,
+              "p50": 573.461033,
+              "p95_exploratory": 804.8820235000001
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.608955291666668,
+              "p50": 19.775456666666663,
+              "p95_exploratory": 24.766962874999997
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 628.38443775,
+              "p50": 626.2256984999999,
+              "p95_exploratory": 864.8966825
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 449.715614625,
+              "p50": 456.4010755,
+              "p95_exploratory": 658.2310542499999
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 28.2772546875,
+              "p50": 30.3129525,
+              "p95_exploratory": 48.45511825
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 46.251463375,
+              "p50": 45.748892,
+              "p95_exploratory": 52.0811535
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.4798234375000001,
+              "p50": 0.0209435,
+              "p95_exploratory": 5.17093925
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 6537216,
+              "p50": 6422528.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 3670016.0,
+              "p95_exploratory": 5505024.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 3670016.0,
+              "p95_exploratory": 5505024.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2179072,
+              "p50": 0.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 2.4375,
+              "p50": 2.5,
+              "p95_exploratory": 4.25
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.09814453125,
+              "p50": 0.109375,
+              "p95_exploratory": 0.1640625
+            }
+          },
+          "initial_missing": {
+            "4": 9,
+            "0": 4,
+            "3": 3
+          },
+          "final_missing": {
+            "4": 9,
+            "0": 4,
+            "3": 3
+          },
+          "parity_recovery_requests": 4,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 104595456,
+            "after_provisional_bytes": 55050240,
+            "excess_completed_bytes": 55050240,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 34865152
+          },
+          "goodput_rps": 0.7334311582834343,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 2,
+          "joint_slo_fraction_observed": 0.125,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 96
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 584.17082175,
+              "p50": 572.0826910000001,
+              "p95_exploratory": 836.1531615
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.359529302083335,
+              "p50": 19.861508,
+              "p95_exploratory": 28.452231208333334
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 635.112113625,
+              "p50": 635.8982275,
+              "p95_exploratory": 891.03730025
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 480.4057493125,
+              "p50": 475.181324,
+              "p95_exploratory": 719.8057725
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 43.4543044375,
+              "p50": 45.162629,
+              "p95_exploratory": 46.93789125
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 6.6871809375,
+              "p50": 6.527779,
+              "p95_exploratory": 9.383901
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 20.1497035,
+              "p50": 21.9955285,
+              "p95_exploratory": 28.677991249999998
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 11010048,
+              "p50": 11010048.0,
+              "p95_exploratory": 11010048.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 7798784,
+              "p50": 8257536.0,
+              "p95_exploratory": 11010048.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 5390336,
+              "p50": 5505024.0,
+              "p95_exploratory": 7340032.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 3,
+              "p50": 3.0,
+              "p95_exploratory": 4.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 4.3125,
+              "p50": 4.5,
+              "p95_exploratory": 6.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "4": 7,
+            "1": 1,
+            "2": 5,
+            "3": 3
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 48,
+          "selected_late_bytes_by_kind": {
+            "original": 86245376,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 176160768,
+            "after_provisional_bytes": 124780544,
+            "excess_completed_bytes": 58720256,
+            "selected_late_bytes": 86245376,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 0.7311345210563179,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "no_cache": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "no_cache": 16
+          },
+          "transfer_dispositions": {},
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 2367.0827455625,
+              "p50": 2275.875177,
+              "p95_exploratory": 3600.45961875
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 19.939700947916666,
+              "p50": 19.9391885,
+              "p95_exploratory": 20.347627
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 2414.3876543125,
+              "p50": 2325.9761715000004,
+              "p95_exploratory": 3660.453146
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1982.1056438125,
+              "p50": 2049.327939,
+              "p95_exploratory": 3092.69725725
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.119140625,
+              "p50": 0.125,
+              "p95_exploratory": 0.125
+            }
+          },
+          "initial_missing": {
+            "4": 16
+          },
+          "final_missing": {
+            "4": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 0,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 0
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 4,
+          "joint_slo_fraction_observed": 0.25,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 12,
+            "exact": 4
+          },
+          "transfer_dispositions": {
+            "received": 46,
+            "cancelled_before_send": 18
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 533.9699588125,
+              "p50": 526.444382,
+              "p95_exploratory": 769.07369475
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.735030010416665,
+              "p50": 19.89088,
+              "p95_exploratory": 24.9268625
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 583.0995791875,
+              "p50": 581.7730670000001,
+              "p95_exploratory": 829.306503
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 408.343718375,
+              "p50": 405.39782,
+              "p95_exploratory": 626.0516325
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 28.62062675,
+              "p50": 30.0003975,
+              "p95_exploratory": 47.34050525
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 41.6668214375,
+              "p50": 42.2396215,
+              "p95_exploratory": 44.85739425
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 2.2723204375,
+              "p50": 1.7942005,
+              "p95_exploratory": 5.02014275
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 5275648,
+              "p50": 6422528.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 1835008,
+              "p50": 1835008.0,
+              "p95_exploratory": 5505024.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 1835008,
+              "p50": 1835008.0,
+              "p95_exploratory": 5505024.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 2752512.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 1.125,
+              "p50": 0.5,
+              "p95_exploratory": 3.25
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.10205078125,
+              "p50": 0.125,
+              "p95_exploratory": 0.169921875
+            }
+          },
+          "initial_missing": {
+            "3": 5,
+            "4": 3,
+            "1": 1,
+            "0": 4,
+            "2": 3
+          },
+          "final_missing": {
+            "3": 5,
+            "4": 3,
+            "1": 1,
+            "0": 4,
+            "2": 3
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 84410368,
+            "after_provisional_bytes": 29360128,
+            "excess_completed_bytes": 29360128,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 55050240
+          },
+          "goodput_rps": 1.5063585204544505,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 4,
+          "joint_slo_fraction_observed": 0.25,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 16
+          },
+          "transfer_dispositions": {
+            "received": 64
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 497.433470625,
+              "p50": 515.936775,
+              "p95_exploratory": 704.51918925
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 22.047960958333334,
+              "p50": 20.336899083333332,
+              "p95_exploratory": 31.41236875
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 549.554710875,
+              "p50": 577.0957625,
+              "p95_exploratory": 753.32704375
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 396.380657375,
+              "p50": 419.475258,
+              "p95_exploratory": 597.48141775
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 42.461220125,
+              "p50": 43.329813,
+              "p95_exploratory": 44.59534025000001
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 5.6336401875,
+              "p50": 5.4992730000000005,
+              "p95_exploratory": 6.9724685
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 11.9079461875,
+              "p50": 14.5006085,
+              "p95_exploratory": 21.707701999999998
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 4014080,
+              "p50": 4587520.0,
+              "p95_exploratory": 7340032.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 4014080,
+              "p50": 4587520.0,
+              "p95_exploratory": 7340032.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 7340032,
+              "p50": 7340032.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 2.1875,
+              "p50": 2.5,
+              "p95_exploratory": 4.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 2.1875,
+              "p50": 2.5,
+              "p95_exploratory": 4.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "initial_missing": {
+            "2": 3,
+            "3": 4,
+            "4": 4,
+            "1": 1,
+            "0": 4
+          },
+          "final_missing": {
+            "0": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 35,
+          "selected_late_bytes_by_kind": {
+            "original": 64225280,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 117440512,
+            "after_provisional_bytes": 64225280,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 64225280,
+            "transferred_h2d_bytes": 117440512
+          },
+          "goodput_rps": 1.6134628215554359,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "replica": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "prefix_fallback": 8,
+            "exact": 8
+          },
+          "transfer_dispositions": {
+            "received": 106,
+            "cancelled_before_send": 14
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 1299.787531125,
+              "p50": 1355.0345969999998,
+              "p95_exploratory": 1848.66051375
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.9315136875,
+              "p50": 20.003359250000003,
+              "p95_exploratory": 24.440798625
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 1349.25565925,
+              "p50": 1395.5032230000002,
+              "p95_exploratory": 1903.1572035
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1036.000964375,
+              "p50": 1021.7540935,
+              "p95_exploratory": 1703.02432475
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 61.097564875,
+              "p50": 65.30142699999999,
+              "p95_exploratory": 72.58246975
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 4.36455775,
+              "p50": 4.538833,
+              "p95_exploratory": 6.594111
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 12156928,
+              "p50": 12845056.0,
+              "p95_exploratory": 14680064.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 4128768,
+              "p50": 4587520.0,
+              "p95_exploratory": 7340032.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 6078464,
+              "p50": 7340032.0,
+              "p95_exploratory": 9175040.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 6078464,
+              "p50": 6422528.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0.875,
+              "p50": 0.5,
+              "p95_exploratory": 3.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.076171875,
+              "p50": 0.0625,
+              "p95_exploratory": 0.1875
+            }
+          },
+          "initial_missing": {
+            "1": 5,
+            "2": 3,
+            "0": 8
+          },
+          "final_missing": {
+            "1": 5,
+            "2": 3,
+            "0": 8
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 194510848,
+            "after_provisional_bytes": 66060288,
+            "excess_completed_bytes": 97255424,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 97255424
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        }
+      },
+      "paired": {
+        "query_late_minus_query_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 1,
+          "joint_slo_losses": 1,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 12,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 35
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": -36.53648818749999,
+              "p50": -30.524091999999968,
+              "p95_exploratory": 87.76180475
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 1.312930947916667,
+              "p50": 0.5429274999999993,
+              "p95_exploratory": 7.260684250000001
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": -11.963060999999993,
+              "p50": 1.0978979999999865,
+              "p95_exploratory": 111.06258549999998
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": -28.62062675,
+              "p50": -30.0003975,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 11.9079461875,
+              "p50": 14.5006085,
+              "p95_exploratory": 21.707701999999998
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 917504.0,
+              "p95_exploratory": 5963776.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 2179072,
+              "p50": 1835008.0,
+              "p95_exploratory": 5963776.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": -1835008,
+              "p50": -1835008.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 4014080,
+              "p50": 4587520.0,
+              "p95_exploratory": 7340032.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": -2.125,
+              "p50": -2.5,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 8.287704249999997,
+              "slo_delta_count": 0
+            },
+            "613": {
+              "ttft_mean_delta_ms": -81.36068062499999,
+              "slo_delta_count": 0
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_hybrid_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 1,
+          "joint_slo_losses": 1,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 12,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 48
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 4.999440625000009,
+              "p50": 10.147970000000015,
+              "p95_exploratory": 197.67825850000003
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 0.7505740104166674,
+              "p50": 0.10438458333333323,
+              "p95_exploratory": 4.721160750000001
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 30.690134687500002,
+              "p50": 37.3989015,
+              "p95_exploratory": 233.2137955
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": -28.2772546875,
+              "p50": -30.3129525,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 20.1497035,
+              "p50": 21.9955285,
+              "p95_exploratory": 28.677991249999998
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 4472832,
+              "p50": 4587520.0,
+              "p95_exploratory": 7798784.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 4358144,
+              "p50": 5505024.0,
+              "p95_exploratory": 7798784.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 229376,
+              "p50": 0.0,
+              "p95_exploratory": 2293760.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 5390336,
+              "p50": 5505024.0,
+              "p95_exploratory": 7340032.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": -2.8125,
+              "p50": -4.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": -12.74763162499999,
+              "slo_delta_count": 1
+            },
+            "613": {
+              "ttft_mean_delta_ms": 22.746512875000008,
+              "slo_delta_count": -1
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_query_late": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 2,
+          "joint_slo_losses": 4,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 48
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 86.737351125,
+              "p50": 49.036891999999966,
+              "p95_exploratory": 306.97595525
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": -0.6884316562499999,
+              "p50": -0.4241704999999989,
+              "p95_exploratory": 5.2520342499999995
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 84.0250919375,
+              "p50": 54.429981999999995,
+              "p95_exploratory": 298.68874825000006
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 8.2417573125,
+              "p50": 6.677565000000001,
+              "p95_exploratory": 21.545146
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 3784704,
+              "p50": 3670016.0,
+              "p95_exploratory": 7340032.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3670016,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 1376256,
+              "p50": 917504.0,
+              "p95_exploratory": 3670016.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 48.941173375000005,
+              "slo_delta_count": -1
+            },
+            "613": {
+              "ttft_mean_delta_ms": 124.533528875,
+              "slo_delta_count": -1
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        }
+      }
+    },
+    "over_budget": {
+      "load": {
+        "name": "over_budget",
+        "interval_ms": 115,
+        "burst": 2,
+        "slow": 0,
+        "absent": 3
+      },
+      "methods": {
+        "any_k": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "prefix_fallback": 16
+          },
+          "transfer_dispositions": {
+            "received": 48,
+            "missing": 48
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 3138.7447715625,
+              "p50": 3092.47957,
+              "p95_exploratory": 5305.37742575
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.104920791666668,
+              "p50": 20.076064333333335,
+              "p95_exploratory": 20.4045585
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 3186.4338536875002,
+              "p50": 3133.03327,
+              "p95_exploratory": 5335.85656725
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 2534.380133,
+              "p50": 2474.459775,
+              "p95_exploratory": 4402.5506669999995
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 31.1490355,
+              "p50": 30.588100999999998,
+              "p95_exploratory": 38.5775225
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.71772275,
+              "p50": 1.5140959999999999,
+              "p95_exploratory": 2.82038925
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 5505024,
+              "p50": 5505024.0,
+              "p95_exploratory": 5505024.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.130859375,
+              "p50": 0.125,
+              "p95_exploratory": 0.15625
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 88080384,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "delayed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "prefix_fallback": 16
+          },
+          "transfer_dispositions": {
+            "received": 48,
+            "missing": 48
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 3126.3998500000002,
+              "p50": 2824.2774085,
+              "p95_exploratory": 5321.325825
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 21.297889572916667,
+              "p50": 20.5001075,
+              "p95_exploratory": 24.7213735
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 3176.7812976875002,
+              "p50": 2877.3475365,
+              "p95_exploratory": 5372.75824275
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 2519.073674875,
+              "p50": 2198.9251535000003,
+              "p95_exploratory": 4417.80749425
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 34.369522062499996,
+              "p50": 35.860659999999996,
+              "p95_exploratory": 39.23961425
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.7493799374999999,
+              "p50": 1.588471,
+              "p95_exploratory": 2.72846025
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 5505024,
+              "p50": 5505024.0,
+              "p95_exploratory": 5505024.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.130859375,
+              "p50": 0.125,
+              "p95_exploratory": 0.15625
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 88080384,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "direct": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "prefix_fallback": 16
+          },
+          "transfer_dispositions": {
+            "received": 18,
+            "missing": 46
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 3079.31796975,
+              "p50": 2780.0006000000003,
+              "p95_exploratory": 5265.80747
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.26284805208333,
+              "p50": 20.245245166666667,
+              "p95_exploratory": 20.7262
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 3127.4372624375,
+              "p50": 2830.402182,
+              "p95_exploratory": 5297.274443
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 2488.32139475,
+              "p50": 2169.377979,
+              "p95_exploratory": 4377.278342
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 17.5557935,
+              "p50": 17.786379,
+              "p95_exploratory": 24.42141025
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.8333059375,
+              "p50": 1.681632,
+              "p95_exploratory": 3.37820725
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.130859375,
+              "p50": 0.125,
+              "p95_exploratory": 0.15625
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 33030144,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 13,
+          "joint_slo_fraction_observed": 0.8125,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 16
+          },
+          "transfer_dispositions": {
+            "received": 48,
+            "missing": 48
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 290.9130325625,
+              "p50": 295.7190065,
+              "p95_exploratory": 472.44665
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.241656604166668,
+              "p50": 19.74436025,
+              "p95_exploratory": 22.04649158333333
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 339.25314325,
+              "p50": 344.9333085,
+              "p95_exploratory": 521.79258725
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 159.695748375,
+              "p50": 161.579258,
+              "p95_exploratory": 318.62369525
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 41.594531124999996,
+              "p50": 46.942907,
+              "p95_exploratory": 53.65448775
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 35.1768375625,
+              "p50": 35.4907735,
+              "p95_exploratory": 40.47683275
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.5728541249999999,
+              "p50": 1.256355,
+              "p95_exploratory": 2.94189525
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 5505024,
+              "p50": 5505024.0,
+              "p95_exploratory": 5505024.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.1484375,
+              "p50": 0.140625,
+              "p95_exploratory": 0.1875
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 88080384,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 5.331825654906884,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "hybrid_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 12,
+          "joint_slo_fraction_observed": 0.75,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 16
+          },
+          "transfer_dispositions": {
+            "received": 48,
+            "missing": 48
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 331.6210268125,
+              "p50": 342.0096575,
+              "p95_exploratory": 518.740062
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 22.369721156249998,
+              "p50": 19.831966666666666,
+              "p95_exploratory": 34.8865245
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 383.8156543125,
+              "p50": 401.352076,
+              "p95_exploratory": 554.242693
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 202.520888875,
+              "p50": 204.6820535,
+              "p95_exploratory": 366.79575950000003
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 39.2983734375,
+              "p50": 46.3374905,
+              "p95_exploratory": 47.05661325
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 34.9519234375,
+              "p50": 35.097967,
+              "p95_exploratory": 40.30738075
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.4570130000000001,
+              "p50": 1.2753700000000001,
+              "p95_exploratory": 2.4916062500000002
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.4244659375,
+              "p50": 0.0482155,
+              "p95_exploratory": 1.5766985
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 5505024,
+              "p50": 5505024.0,
+              "p95_exploratory": 5505024.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0.0625,
+              "p50": 0.0,
+              "p95_exploratory": 0.25
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.1484375,
+              "p50": 0.140625,
+              "p95_exploratory": 0.1875
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 88080384,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 55050240,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 4.795188783777231,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "no_cache": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "no_cache": 16
+          },
+          "transfer_dispositions": {},
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 1960.013253,
+              "p50": 1809.775787,
+              "p95_exploratory": 3203.88128675
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.0488658125,
+              "p50": 19.932927083333333,
+              "p95_exploratory": 20.655385
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 2007.5806725625,
+              "p50": 1858.864724,
+              "p95_exploratory": 3264.15612625
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1574.8274569999999,
+              "p50": 1583.317376,
+              "p95_exploratory": 2694.48136625
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.119140625,
+              "p50": 0.125,
+              "p95_exploratory": 0.125
+            }
+          },
+          "initial_missing": {
+            "4": 16
+          },
+          "final_missing": {
+            "4": 16
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 0,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 0
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_fixed": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 15,
+          "joint_slo_fraction_observed": 0.9375,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 16
+          },
+          "transfer_dispositions": {
+            "received": 18,
+            "missing": 46
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 272.89987425,
+              "p50": 272.565623,
+              "p95_exploratory": 428.98831125000004
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.51909246875,
+              "p50": 20.028298083333333,
+              "p95_exploratory": 22.477152125000003
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 321.48598025,
+              "p50": 314.66409799999997,
+              "p95_exploratory": 480.79717074999996
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 162.0930123125,
+              "p50": 155.338162,
+              "p95_exploratory": 330.739938
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 39.8880724375,
+              "p50": 46.353007500000004,
+              "p95_exploratory": 49.2835105
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 16.0298688125,
+              "p50": 15.6313425,
+              "p95_exploratory": 24.841935999999997
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.5566965625,
+              "p50": 1.2649564999999998,
+              "p95_exploratory": 2.7896125
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.1484375,
+              "p50": 0.140625,
+              "p95_exploratory": 0.1875
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 33030144,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 6.3162536132755145,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "query_late": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 14,
+          "joint_slo_fraction_observed": 0.875,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "replay": 16
+          },
+          "transfer_dispositions": {
+            "received": 18,
+            "missing": 46
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 262.9790779375,
+              "p50": 262.988843,
+              "p95_exploratory": 425.80286275000003
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.18839440625,
+              "p50": 20.23811825,
+              "p95_exploratory": 20.682368375000003
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 310.9126825,
+              "p50": 312.8906355,
+              "p95_exploratory": 486.229763
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 151.8527669375,
+              "p50": 136.062157,
+              "p95_exploratory": 295.0848085
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 39.895808875,
+              "p50": 46.460798,
+              "p95_exploratory": 47.17966525
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 16.9255295625,
+              "p50": 16.7134125,
+              "p95_exploratory": 23.639064
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 1.53391725,
+              "p50": 1.2937530000000002,
+              "p95_exploratory": 2.85437325
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0456979375,
+              "p50": 0.046156,
+              "p95_exploratory": 0.053731
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 2064384,
+              "p50": 1835008.0,
+              "p95_exploratory": 3670016.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.1484375,
+              "p50": 0.140625,
+              "p95_exploratory": 0.1875
+            }
+          },
+          "initial_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "final_missing": {
+            "3": 14,
+            "2": 2
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 33030144,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 0,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 33030144
+          },
+          "goodput_rps": 5.9111862772303745,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        },
+        "replica": {
+          "offered": 16,
+          "completed": 16,
+          "failed": 0,
+          "completion_fraction_observed": 1.0,
+          "joint_slo_passing": 0,
+          "joint_slo_fraction_observed": 0.0,
+          "first_top1_matches": 16,
+          "first_top1_compared": 16,
+          "greedy_sequence_matches": 0,
+          "greedy_sequence_compared": 0,
+          "paths": {
+            "exact": 3,
+            "prefix_fallback": 13
+          },
+          "transfer_dispositions": {
+            "received": 49,
+            "missing": 71
+          },
+          "request_metrics": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 1301.6247431250001,
+              "p50": 1180.7788915,
+              "p95_exploratory": 2196.791915
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 20.69546625,
+              "p50": 20.072689,
+              "p95_exploratory": 23.060877750000003
+            },
+            "e2e_ms": {
+              "n": 16,
+              "mean": 1350.421595875,
+              "p50": 1239.8075600000002,
+              "p95_exploratory": 2241.9393455
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 1018.534467375,
+              "p50": 891.6625389999999,
+              "p95_exploratory": 1999.0019134999998
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "read_ms": {
+              "n": 16,
+              "mean": 35.2461669375,
+              "p50": 36.553053000000006,
+              "p95_exploratory": 44.082614750000005
+            },
+            "h2d_ms": {
+              "n": 16,
+              "mean": 3.324624875,
+              "p50": 3.3572525,
+              "p95_exploratory": 4.76011025
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 5619712,
+              "p50": 5505024.0,
+              "p95_exploratory": 7340032.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 688128,
+              "p50": 0.0,
+              "p95_exploratory": 1835008.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "transferred_h2d_bytes": {
+              "n": 16,
+              "mean": 4931584,
+              "p50": 4587520.0,
+              "p95_exploratory": 7340032.0
+            },
+            "added_originals": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "late_validated": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "cancelled_before_send": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "first_logit_inf": {
+              "n": 16,
+              "mean": 0.142578125,
+              "p50": 0.125,
+              "p95_exploratory": 0.28125
+            }
+          },
+          "initial_missing": {
+            "0": 3,
+            "2": 8,
+            "1": 5
+          },
+          "final_missing": {
+            "0": 3,
+            "2": 8,
+            "1": 5
+          },
+          "parity_recovery_requests": 0,
+          "additional_originals": 0,
+          "selected_late_bytes_by_kind": {
+            "original": 0,
+            "parity": 0
+          },
+          "bytes": {
+            "received_bytes": 89915392,
+            "after_provisional_bytes": 0,
+            "excess_completed_bytes": 11010048,
+            "selected_late_bytes": 0,
+            "transferred_h2d_bytes": 78905344
+          },
+          "goodput_rps": 0.0,
+          "context_counts": {
+            "8192": 7,
+            "16384": 9
+          }
+        }
+      },
+      "paired": {
+        "query_late_minus_query_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 1,
+          "joint_slo_losses": 2,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 0
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": -9.920796312499995,
+              "p50": 8.745775500000015,
+              "p95_exploratory": 110.61618325
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": -0.3306980625,
+              "p50": 0.3837930000000007,
+              "p95_exploratory": 1.0072641250000025
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": -10.240245375,
+              "p50": 7.245023999999997,
+              "p95_exploratory": 106.8891675
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": 0.007736437500000193,
+              "p50": 0.030327499999996732,
+              "p95_exploratory": 2.816946250000001
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.0456979375,
+              "p50": 0.046156,
+              "p95_exploratory": 0.053731
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 12.040998250000003,
+              "slo_delta_count": -1
+            },
+            "613": {
+              "ttft_mean_delta_ms": -31.882590874999995,
+              "slo_delta_count": 0
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_hybrid_fixed": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 2,
+          "joint_slo_losses": 3,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 0
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 40.70799425,
+              "p50": 16.847753500000024,
+              "p95_exploratory": 231.58521875000002
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 2.128064552083333,
+              "p50": 0.07720566666666784,
+              "p95_exploratory": 14.875858124999997
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 42.825140499999996,
+              "p50": 15.7842385,
+              "p95_exploratory": 221.8235755
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": -2.296157687499999,
+              "p50": -0.034769499999999454,
+              "p95_exploratory": 0.047643250000005466
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.4244659375,
+              "p50": 0.0482155,
+              "p95_exploratory": 1.5766985
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 66.681381375,
+              "slo_delta_count": -1
+            },
+            "613": {
+              "ttft_mean_delta_ms": 14.734607125000004,
+              "slo_delta_count": 0
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        },
+        "hybrid_late_minus_query_late": {
+          "paired_offered": 16,
+          "both_completed": 16,
+          "completion_gains": 0,
+          "completion_losses": 0,
+          "joint_slo_gains": 2,
+          "joint_slo_losses": 4,
+          "replay_changes": {
+            "replay_to_exact_from_originals": 0,
+            "replay_to_exact_using_parity": 0,
+            "replay_retained_with_fewer_missing_shards": 0,
+            "late_increases_missing_shards": 0,
+            "late_original_shards_added": 0
+          },
+          "paired_late_minus_fixed": {
+            "ttft_ms": {
+              "n": 16,
+              "mean": 68.641948875,
+              "p50": 36.26578599999999,
+              "p95_exploratory": 263.175377
+            },
+            "tpot_ms": {
+              "n": 16,
+              "mean": 2.1813267499999998,
+              "p50": -0.08967883333333582,
+              "p95_exploratory": 14.611384375
+            },
+            "gpu_queue_ms": {
+              "n": 16,
+              "mean": 50.668121937500004,
+              "p50": 19.77165999999999,
+              "p95_exploratory": 234.66019475000002
+            },
+            "replay_ms": {
+              "n": 16,
+              "mean": -0.5974354374999999,
+              "p50": -0.07019799999999776,
+              "p95_exploratory": 0.07320600000000166
+            },
+            "admission_cpu_ms": {
+              "n": 16,
+              "mean": 0.378768,
+              "p50": 0.0011524999999999973,
+              "p95_exploratory": 1.5307695
+            },
+            "received_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "after_provisional_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "excess_completed_bytes": {
+              "n": 16,
+              "mean": 3440640,
+              "p50": 3670016.0,
+              "p95_exploratory": 3670016.0
+            },
+            "selected_late_bytes": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            },
+            "final_missing": {
+              "n": 16,
+              "mean": 0,
+              "p50": 0.0,
+              "p95_exploratory": 0.0
+            }
+          },
+          "by_seed": {
+            "417": {
+              "ttft_mean_delta_ms": 102.243751375,
+              "slo_delta_count": -1
+            },
+            "613": {
+              "ttft_mean_delta_ms": 35.040146375,
+              "slo_delta_count": -1
+            }
+          },
+          "ttft_mean_delta_seed_bootstrap_95_exploratory_ms": null
+        }
+      }
+    }
+  }
+}
