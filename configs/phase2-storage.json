@@ -1,0 +1,23 @@
+{
+  "seed": 4096,
+  "nodes": 6,
+  "data_shards": 4,
+  "shard_bytes": 65536,
+  "objects": 24,
+  "requests": 80,
+  "repeat": 5,
+  "warmup": 8,
+  "arrival_interval_ms": 2,
+  "burst_size": 8,
+  "zipf_exponent": 1.2,
+  "hedge_ms": 2.0,
+  "timeout_ms": 45,
+  "slow_ms": 8,
+  "cases": [
+    {"name": "normal", "pattern": "uniform", "slow": [], "missing": []},
+    {"name": "single_slow", "pattern": "zipf", "slow": [0], "missing": []},
+    {"name": "correlated_slow", "pattern": "zipf", "slow": [0, 1], "missing": []},
+    {"name": "one_missing", "pattern": "zipf", "slow": [], "missing": [0]},
+    {"name": "three_missing", "pattern": "zipf", "slow": [], "missing": [0, 1, 2]}
+  ]
+}
