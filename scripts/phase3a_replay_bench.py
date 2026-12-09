@@ -93,6 +93,8 @@ def run(args):
                 continue
             for batch,widths,style in ((2,(16,16),"equal"),(4,(16,16,16,16),"equal"),
                                        (4,(16,32,64,32),"ragged")):
+                if args.style and style != args.style:
+                    continue
                 selecteds=[list(range(length//2+i*16,length//2+i*16+w)) for i,w in enumerate(widths)]
                 requests=[(ids[:,:-1],source,positions,identity) for (ids,source,identity),positions
                           in zip(prompt[:batch],selecteds)]
@@ -115,7 +117,7 @@ def run(args):
                 del ref,batch_output,buffer
                 if not valid:
                     continue
-                for i in range(-2,5):
+                for i in range(-2,args.repeats):
                     for kind in (("serial","batched") if i%2==0 else ("batched","serial")):
                         sync(device)
                         start=time.perf_counter()
@@ -148,5 +150,7 @@ if __name__=="__main__":
     p.add_argument("--numerical",action="store_true")
     p.add_argument("--device",choices=("cuda","cpu"),default="cuda")
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--style",choices=("equal","ragged"))
+    p.add_argument("--repeats",type=int,default=5)
     p.add_argument("--dtype",choices=("bf16","fp32"),default="bf16")
     run(p.parse_args())
