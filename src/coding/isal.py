@@ -2,6 +2,7 @@
 import ctypes as c
 from dataclasses import dataclass
 import hashlib
+import time
 
 Byte = c.c_uint8
 Pointer = c.POINTER(Byte)
@@ -54,6 +55,7 @@ class Codec:
         else:
             lib.gf_gen_cauchy1_matrix(self.matrix, n, k)
         self.encode_tables = self.tables(self.matrix[k * k:], n - k)
+        self.decode_tables = {}
 
     def tables(self, rows, count):
         tables = (Byte * (32 * self.k * count))()
@@ -68,9 +70,12 @@ class Codec:
             raise ValueError("invalid ISA-L input length")
         if any(len(payload) != length for payload in (*inputs, *outputs)):
             raise ValueError("shards must have equal length")
-        views = [(Byte * length).from_buffer(payload) for payload in (*inputs, *outputs)]
-        left = (Pointer * self.k)(*(c.cast(view, Pointer) for view in views[:self.k]))
-        right = (Pointer * count)(*(c.cast(view, Pointer) for view in views[self.k:]))
+        # ISA-L's input vectors are read-only; bytes remain alive for this synchronous call.
+        sources = [c.c_char_p(payload) if isinstance(payload, bytes)
+                   else (Byte * length).from_buffer(payload) for payload in inputs]
+        targets = [(Byte * length).from_buffer(payload) for payload in outputs]
+        left = (Pointer * self.k)(*(c.cast(view, Pointer) for view in sources))
+        right = (Pointer * count)(*(c.cast(view, Pointer) for view in targets))
         self.lib.ec_encode_data(length, self.k, count, tables, left, right)
 
     def encode(self, identity, data):
@@ -120,3 +125,72 @@ class Codec:
         if detail is not None:
             detail["recovered_shards"] = len(missing)
         return [good[i] for i in range(self.k)]
+
+
+class VerifiedStripe:
+    """Hold immutable, once-validated inputs for one pinned manifest and read."""
+
+    def __init__(self, codec, manifest, expected_identity):
+        if (manifest.identity, manifest.n, manifest.k, manifest.mode) != (
+            expected_identity, codec.n, codec.k, codec.mode
+        ):
+            raise ValueError("manifest layout or identity mismatch")
+        self.codec, self.manifest = codec, manifest
+        self._good = {}
+        self.time_ns = {}
+
+    def __len__(self):
+        return len(self._good)
+
+    def _record(self, label, started):
+        self.time_ns[label] = self.time_ns.get(label, 0) + time.perf_counter_ns() - started
+
+    def accept(self, index, payload):
+        if not isinstance(payload, bytes):
+            raise TypeError("receipt must be immutable bytes")
+        if not 0 <= index < self.manifest.n or len(payload) != self.manifest.shard_bytes:
+            return False
+        if index in self._good:
+            return False
+        start = time.perf_counter_ns()
+        valid = digest(payload) == self.manifest.digests[index]
+        self._record("input_sha", start)
+        if valid:
+            self._good[index] = payload
+        return valid
+
+    def originals(self):
+        return {index: data for index, data in self._good.items() if index < self.codec.k}
+
+    def recover(self, buffers=None):
+        k = self.codec.k
+        if len(self) < k:
+            raise ValueError("need k independent validated shards")
+        good = self.originals()
+        missing = tuple(i for i in range(k) if i not in good)
+        if missing:
+            inputs = tuple(sorted(self._good)[:k])
+            table_key = inputs, missing
+            start = time.perf_counter_ns()
+            tables = self.codec.decode_tables.get(table_key)
+            if tables is None:
+                tables = self.codec.recovery_tables(inputs, missing)
+                if len(self.codec.decode_tables) >= 128:
+                    self.codec.decode_tables.pop(next(iter(self.codec.decode_tables)), None)
+                self.codec.decode_tables[table_key] = tables
+            self._record("matrix_tables", start)
+            start = time.perf_counter_ns()
+            result = ([bytearray(self.manifest.shard_bytes) for _ in missing]
+                      if buffers is None else list(buffers[:len(missing)]))
+            if len(result) != len(missing):
+                raise ValueError("not enough decode buffers")
+            self._record("allocate", start)
+            start = time.perf_counter_ns()
+            self.codec.apply([self._good[i] for i in inputs], result, tables)
+            self._record("kernel", start)
+            start = time.perf_counter_ns()
+            if any(digest(data) != self.manifest.digests[i] for i, data in zip(missing, result)):
+                raise ValueError("decoded contents disagree with trusted manifest")
+            self._record("output_sha", start)
+            good.update(zip(missing, result))
+        return good

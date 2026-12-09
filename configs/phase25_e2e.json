@@ -1,0 +1,21 @@
+{
+  "seed": 4096,
+  "layout_seeds": [101, 211, 417],
+  "partitions": ["calibration", "validation", "test"],
+  "methods": ["no_cache", "direct", "replica", "delayed", "any_k", "cake", "query_hole", "hybrid_any"],
+  "contexts": [1024, 4096],
+  "warm": 2,
+  "requests": 18,
+  "stripe_width": 16,
+  "prefix_suffix": 64,
+  "hedge_ms": 2,
+  "timeout_ms": 45,
+  "local_replay_deadline_ms": 12,
+  "ttft_slo_ms": 180,
+  "tpot_slo_ms": 45,
+  "cases": [
+    {"name": "normal", "interval_ms": 170, "burst": 1, "slow": 0, "absent": 0},
+    {"name": "slow_burst", "interval_ms": 150, "burst": 3, "slow": 1, "absent": 0},
+    {"name": "above_parity", "interval_ms": 170, "burst": 1, "slow": 0, "absent": 3}
+  ]
+}
