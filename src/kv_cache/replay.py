@@ -49,7 +49,7 @@ class ReplayCache(DynamicCache):
 
 
 def replay(model, tokens, pairs, positions, expected, actual, fault=None):
-    if expected != actual:
+    if expected != actual or CacheIdentity.of(expected.revision, tokens, model.dtype) != expected:
         raise ValueError("cache identity mismatch")
     if tokens.shape[0] != 1 or model.config.model_type not in {"qwen2", "qwen3"}:
         raise ValueError("reference supports batch-one Qwen full attention")

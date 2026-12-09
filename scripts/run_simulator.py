@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from src.simulator.engine import Costs, ReadSimulator, Request
-from src.workloads.mooncake import load
+from src.workloads.mooncake import common_prefixes, load
 
 READ_METHODS = ("direct", "selective_replication", "uniform_ec", "ec_cache_any_k")
 
@@ -82,13 +82,13 @@ def bucket(group, cfg):
     return value % cfg["objects"]
 
 
-def trace_requests(path, cfg, costs, split):
-    raw = [row for row in load(path, cfg["seed"]) if row["partition"] == split
+def trace_requests(path, cfg, costs, split, common):
+    raw = [row for row in load(path, cfg["seed"], common) if row["partition"] == split
            and 1024 <= row["input_tokens"] <= 4096]
     raw.sort(key=lambda row: (row["arrival_ms"], row["index"]))
     if not raw:
         return []
-    counts = Counter(bucket(row["group"], cfg) for row in load(path, cfg["seed"])
+    counts = Counter(bucket(row["group"], cfg) for row in load(path, cfg["seed"], common)
                      if row["partition"] == "calibration")
     ordered = sorted(range(cfg["objects"]), key=lambda key: (-counts[key], key))
     hot_rank = {key: rank for rank, key in enumerate(ordered)}
@@ -130,9 +130,9 @@ def run_requests(cfg, costs, method, case, requests, bandwidth, threshold):
     return sim.rows.values()
 
 
-def replay_trace(path, cfg, costs, emit, bandwidth):
-    calibration = trace_requests(path, cfg, costs, "calibration")
-    test = trace_requests(path, cfg, costs, "test")
+def replay_trace(path, cfg, costs, emit, bandwidth, common):
+    calibration = trace_requests(path, cfg, costs, "calibration", common)
+    test = trace_requests(path, cfg, costs, "test", common)
     if not calibration or not test:
         return
     cases = cfg["cases"][:4]
@@ -165,6 +165,7 @@ if __name__ == "__main__":
     p.add_argument("--model", type=Path, required=True)
     p.add_argument("--trace", type=Path, action="append", default=[])
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--commit", default="unknown")
     p.add_argument("--bandwidth", type=float, default=100.)
     args = p.parse_args()
     raw = records(args.storage)
@@ -173,9 +174,10 @@ if __name__ == "__main__":
     with args.output.open("w") as f:
         def emit(row):
             f.write(json.dumps(row, allow_nan=False) + "\n")
-        emit(dict(type="metadata", config=cfg, measured_storage_costs=vars(costs),
+        common = common_prefixes(args.trace)
+        emit(dict(type="metadata", config=cfg, code_commit=args.commit, measured_storage_costs=vars(costs),
                   bandwidth_gbps=args.bandwidth,
                   model_caveat="one remote 64-token stripe; GPU timings use measured 1K bucket"))
         validate(raw, cfg, costs, emit)
         for trace in args.trace:
-            replay_trace(trace, cfg, model_costs(costs, args.model), emit, args.bandwidth)
+            replay_trace(trace, cfg, model_costs(costs, args.model), emit, args.bandwidth, common)

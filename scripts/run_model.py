@@ -230,6 +230,14 @@ def main(args):
                     rejected = False
                 record({"type": "identity_test", **case_fields, "fault": fault, "pass": rejected})
                 all_passed &= rejected
+            try:
+                replay(model, prefix.roll(1, dims=1), original, positions, identity, identity)
+            except ValueError as error:
+                rejected = str(error) == "cache identity mismatch"
+            else:
+                rejected = False
+            record({"type": "identity_test", **case_fields, "fault": "mismatched_tokens", "pass": rejected})
+            all_passed &= rejected
             if not all_passed:
                 raise RuntimeError("model correctness gate failed before timing")
             methods = ["no_cache", "full_hit", "direct_read_h2d", "prefix_only", "query_hole"]

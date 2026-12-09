@@ -146,7 +146,11 @@ def other_summaries(raw, output):
              [dict(**key, samples=len(rows), all_byte_exact=all(r["byte_exact"] for r in rows),
                    **distribution([r["latency_us"] for r in rows], "read_us"))
               for key, rows in grouped(gets, ("bytes",))])
-    sim = raw / "phase2-simulator.jsonl"
+    sim = raw / "phase2-simulator-r3.jsonl"
+    if not sim.exists():
+        sim = raw / "phase2-simulator-r2.jsonl"
+    if not sim.exists():
+        sim = raw / "phase2-simulator.jsonl"
     if sim.exists():
         data = jsonrows(sim)
         calibration = [row for row in data if row["type"] == "paired_validation"]
