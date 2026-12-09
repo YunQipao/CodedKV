@@ -27,7 +27,7 @@ printf '%s\n' "$$" > "$log_dir/pid"
 printf '%s\n' "$CUDA_VISIBLE_DEVICES" > "$log_dir/device"
 date -u +%FT%TZ > "$log_dir/start"
 set +e
-/usr/bin/time -v -o "$log_dir/resources.txt" "${command[@]}" > "$log_dir/console.txt" 2>&1
+{ time "${command[@]}" > "$log_dir/console.txt" 2>&1; } 2> "$log_dir/resources.txt"
 result_code=$?
 set -e
 printf '%s\n' "$result_code" > "$log_dir/exit"

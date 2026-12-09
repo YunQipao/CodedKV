@@ -147,9 +147,9 @@ def main(args):
     load_start = time.perf_counter()
     tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, local_files_only=True, dtype=torch.bfloat16, device_map={"": "cuda:0"},
+        args.model, local_files_only=True, dtype=torch.bfloat16,
         attn_implementation="sdpa",
-    ).eval()
+    ).eval().to("cuda")
     sync()
     record({"type": "load", "manifest_sha256": identity_digest, "files": file_hashes,
             "fingerprint_ms": fingerprint_ms, "model_and_tokenizer_load_ms": elapsed_ms(load_start),
