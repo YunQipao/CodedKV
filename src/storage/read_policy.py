@@ -58,6 +58,55 @@ class ReadResult:
     transfers: list
     initial: int
     chosen: set
+    cancel: asyncio.Event
+    verified: object
+    accepted: dict
+    object: Object
+    data_shards: int
+    admission_open: bool
+
+    def bind_at_admission(self):
+        """Take one immutable receipt snapshot before GPU work is admitted."""
+        if not self.admission_open:
+            raise RuntimeError("admission is closed for this request")
+        self.admission_open = False
+        obj, k = self.object, self.data_shards
+        cutoff = time.monotonic_ns()
+        self.cancel.set()
+        if len(self.originals) == k:
+            return {"bind_ns": cutoff, "used_late_bytes": 0, "new_originals": 0, "late_validated": 0}
+        before = len(self.originals)
+        first = set(self.accepted)
+        completed = [(i,task,task.result()) for i,_,task in self.transfers
+                     if task.done() and not task.cancelled()]
+        checked = 0
+        available = {}
+        for i, task, receipt in sorted(completed, key=lambda row: row[-1].received_ns):
+            if receipt.received_ns > cutoff or receipt.payload is None or i in self.accepted:
+                continue
+            if len(receipt.payload) != obj.shard_bytes:
+                continue
+            valid = (self.verified.accept(i,receipt.payload) if self.verified is not None
+                     else digest(receipt.payload) == obj.checksums[i])
+            checked += 1
+            if valid:
+                self.accepted[i] = receipt.payload
+                available[i] = task
+        originals = {i: b for i,b in self.accepted.items() if i < k}
+        if self.verified is not None and len(self.verified) >= k and len(originals) < k:
+            self.decoded = k - len(originals)
+            self.originals = self.verified.recover()
+            used = set(sorted(self.accepted)[:k])
+        else:
+            self.originals = originals
+            used = set(originals)
+        chosen_now = used - first
+        self.chosen.update(available[i] for i in chosen_now)
+        late_bytes = sum(len(receipt.payload) for _, task, receipt in completed
+                         if task in {available[i] for i in chosen_now}
+                         and receipt.received_ns > self.decided_ns)
+        return dict(bind_ns=cutoff, used_late_bytes=late_bytes,
+                    new_originals=max(0,len(originals)-before),late_validated=checked)
 
     async def drain(self):
         receipts = await asyncio.gather(*(t for _, _, t in self.transfers))
@@ -79,7 +128,7 @@ class ReadResult:
 
 
 async def retrieve(lanes, codec, obj, method, slow, absent, *, timeout_ms, hedge_ms,
-                   defer_recovery=False):
+                   defer_recovery=False, retain_until_admission=False):
     """Start a fixed policy, snapshot accepted reads at the decision, drain separately."""
     start = time.monotonic_ns()
     deadline = start + int(timeout_ms * 1e6)
@@ -161,7 +210,8 @@ async def retrieve(lanes, codec, obj, method, slow, absent, *, timeout_ms, hedge
                 if len(accepted) == codec.k:
                     break
     decided = time.monotonic_ns()
-    cancel.set()
+    if not retain_until_admission:
+        cancel.set()
     originals = {i: payload for i, payload in accepted.items() if i < codec.k}
     decoded = 0
     if validated is not None and len(validated) >= codec.k and not defer_recovery:
@@ -169,4 +219,5 @@ async def retrieve(lanes, codec, obj, method, slow, absent, *, timeout_ms, hedge
         originals = validated.recover()
     timing = dict(validated.time_ns) if validated is not None else {"input_sha": checked_ns}
     return ReadResult(originals, decoded, start, decided, time.monotonic_ns(), timing,
-                      sent, first, chosen)
+                      sent, first, chosen, cancel, validated, accepted, obj, codec.k,
+                      retain_until_admission)

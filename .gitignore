@@ -25,3 +25,5 @@ data/
 results/raw/smoke-storage*.jsonl
 results/phase2_5/raw/
 results/phase2_5/logs/
+results/phase3a/raw/
+results/phase3a/logs/
