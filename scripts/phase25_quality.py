@@ -95,7 +95,7 @@ def run(args):
                     cmp_matched=comparison(reference,matched_aligned,matched,forced,free)
                     response=tokenizer.decode(free,skip_special_tokens=True).strip().splitlines()
                     prediction=response[0] if response else ""
-                    evaluator=rouge_l if task=="samsum" else lambda a,b:score(task,a,b)
+                    evaluator=rouge_l if task in {"samsum","qmsum"} else lambda a,b:score(task,a,b)
                     points=max(evaluator(prediction,answer) for answer in row["answers"])
                     emit(type="sample",dataset=task,document=document,record_id=row["_id"],method=method,
                          context=len(tokens),original_context=raw_tokens,score=points,
