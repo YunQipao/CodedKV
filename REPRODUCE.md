@@ -57,3 +57,48 @@ bash scripts/launch_model.sh smoke-qwen14 "$MODEL_14" local-sha256 "$COMMIT"
 ```
 
 本次 simulator-r4 实际使用早期已通过的 1K 测量 smoke-qwen17-r2.jsonl。模拟实验复核时应以实际输入版本重跑。图由 matplotlib 3.10.1 生成。processed CSV 从 raw 生成；公开 Git 分支保留代码、研究文档、精简 raw 和汇总。大批次 raw、日志与数据留在本地和实验服务器。
+
+## Phase 2.5
+
+使用 phase2.5 分支及各运行记录中的 commit。本阶段输出目录是 results/phase2_5，原始实验批次与 Phase 2 隔离。以下命令需在支持 Python 3.12、PyTorch 2.7 CUDA、Transformers 4.57.3 的项目环境执行。MODEL_17、MODEL_14 为已有 Qwen3 权重目录，PY 为项目 Python，CODEDKV_ISAL 为本机 ISA-L v2.31.1 libisal.so，COMMIT 为本次代码 SHA。GPU 实验使用同一张卡时应串行运行。每次产生唯一输出名，保留原命令的退出码、开始/结束时间与 stdout/stderr。
+
+```bash
+mkdir -p results/phase2_5/raw results/phase2_5/logs
+export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2
+R=results/phase2_5/raw
+"$PY" -m unittest discover -s tests -v
+"$PY" -m scripts.phase25_drift --model "$MODEL_14" --backend sdpa --dtype bf16 \
+  --commit "$COMMIT" --output "$R/drift-14-sdpa.jsonl" --logits "$R/drift-14-sdpa-logits.npz"
+"$PY" -m scripts.phase25_drift --model "$MODEL_14" --backend eager --dtype bf16 \
+  --commit "$COMMIT" --output "$R/drift-14-eager.jsonl"
+"$PY" -m scripts.phase25_drift --model "$MODEL_17" --backend sdpa --dtype fp32 \
+  --commit "$COMMIT" --output "$R/drift-17-fp32.jsonl"
+"$PY" -m scripts.phase25_gpu --model "$MODEL_17" --profile --commit "$COMMIT" --output "$R/gpu.jsonl"
+"$PY" -m scripts.phase25_storage --library "$CODEDKV_ISAL" --commit "$COMMIT" --output "$R/storage.jsonl"
+"$PY" -m scripts.phase25_e2e --model "$MODEL_17" --library "$CODEDKV_ISAL" \
+  --commit "$COMMIT" --output "$R/e2e.jsonl"
+"$PY" -m scripts.phase25_sim --storage "$R/storage.jsonl" --commit "$COMMIT" --output "$R/sim.jsonl"
+"$PY" -m scripts.phase25_summary --figure results/phase2_5/figures/performance.png
+```
+
+自然文本的 Qasper、Passage Retrieval EN 和 QMSum 从前述固定 LongBench ZIP 提取。第三项 SHA-256 为 e992f5157679b0c1ca281d0da19d1a8b3496117630ae639c9683ed3dab029113。对两个模型分别运行：
+
+```bash
+"$PY" -m scripts.phase25_quality --model "$MODEL" --templates data/longbench-prompts.json \
+  --dataset data/qasper.jsonl --dataset data/passage_retrieval_en.jsonl --dataset data/qmsum.jsonl \
+  --commit "$COMMIT" --output "$R/quality-$(basename "$MODEL").jsonl"
+```
+
+大批 JSONL、完整 logits NPZ 和运行日志均为私有实验留档，公开分支提供摘要、导出文件和完整性清单。后续复刻以每个 raw 文件顶部的 commit 和模型 manifest 为准。
+
+
+端到端原批次 18 分钟超时，补跑相同 test layout 的末两种策略，使用相同代码与配置，仅筛选布局和方法，生成独立 e2e-resume.jsonl。合并脚本验证模型身份、代码、故障场景、每格样本数和唯一键。原始超时记录保持原样。
+
+```bash
+"$PY" -m scripts.phase25_merge --input "$R/e2e.jsonl" --input "$R/e2e-resume.jsonl" \
+  --output "$R/e2e-assembled.jsonl"
+"$PY" -m scripts.phase25_gpu_sim --storage "$R/storage.jsonl" --e2e "$R/e2e-assembled.jsonl" \
+  --commit "$COMMIT" --output "$R/gpu-sim.jsonl"
+```
+
+定向补跑可用 configs/phase25_e2e_resume.json。它固定测试布局 417 和原阈值，保留原模型、代码和统一工作负载，仅保留待执行的两个方法。命令增加 --config configs/phase25_e2e_resume.json，输出改为 e2e-resume.jsonl。

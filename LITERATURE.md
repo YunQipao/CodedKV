@@ -286,3 +286,17 @@
 - **CacheSched**，ATC 2026。集群路由与 worker 批处理依据 GPU 执行窗口约束 host 预取，覆盖分层 KV 的通信和推理调度。 [作者 PDF](https://kyleshu.github.io/assets/pdf/atc26_CacheSched_paper.pdf)
 - **KVC-TierSim**，HotStorage 2026 artifact，作为离散事件模拟分层缓存与 TTFT/SLO 成本的参考。 [作者仓库](https://github.com/sbu-fsl/KVC-TierSim)
 - 在已核验全文及 PR 中未确认有完全重合的正常读路径。ECPrefix 全文仍是主要证据缺口。GhostServe 保留为 TP 故障 checkpoint 和恢复对照，端到端比较须对齐其 8 卡故障场景。 [GhostServe 作者正文](https://arxiv.org/html/2605.00831v1)
+
+## Phase 2.5 复核 — 2026-12-09
+
+| 直接邻近工作 | 核验要点与本项目边界 |
+|---|---|
+| EC-Cache、ECPrefix | EC-Cache 的对象级编码、late binding 与同预算复制是必须对比的经典机制。ECPrefix 会议与机构资料只公开机制级描述。本轮再次检查会议材料、作者书目与公开 GitHub 名称搜索，未发现全文镜像或 artifact。ACM 落地页返回 403。原法复现保持 BLOCKED。 [EC-Cache 正文](https://files.usenix.org/s3fs-public/cdn/osdi16-rashmi.pdf) · [DAC](https://doi.org/10.1145/3770743.3804204) · [作者机构](https://storage.hust.edu.cn/info/1014/2001.htm) |
+| Cake、CacheBlend | 前者从前向计算、反向加载并竞争会合，后者处理重新组合文本造成的上下文变化。本项目只复用同原始上下文下未受污染的 KV，比较使用实际 I/O 与正常的后缀重算。 [Cake](https://proceedings.mlr.press/v267/jin25d.html) · [CacheBlend](https://arxiv.org/abs/2405.16444) |
+| SAFE-KV，AACL Findings 2026 | 非前缀 RAG 组合会引入后续 KV 因果污染。论文对同题全文 Prefill 验证，并展示高保真后缀修复的成本。它建立因果合法性与最低成本回退的强约束；本文的中间缺失仍来自同一次正确的原始计算。 [ACL Anthology](https://aclanthology.org/2026.findings-aacl.155/) |
+| Holemiss、Mooncake、GhostServe | 2026-12-09 再查 #68377 Open、#70627 Draft、#71827 Open，均未合并，头提交分别为 2611ddf、5c77adf、338f650。未找到能在当前 PyTorch 2.7/Transformers 4.57 CUDA 栈直接运行参考补丁的证据。Mooncake 的生产层次和 GhostServe 的故障恢复不能由本地读代理替代。 [Holemiss RFC](https://github.com/vllm-project/vllm/issues/65172) · [Mooncake](https://github.com/kvcache-ai/Mooncake) · [GhostServe](https://arxiv.org/abs/2605.00831) |
+| Thinking Machines、LLM-42 | 已有 batch invariance 同配置内对照和 decode–verify–rollback。LLM-42 正文讨论 Prefill/Decode 使用不同归约策略的限制。本文必须量化无缓存、匹配缓存 Decode 和选择性重算之间的独立差异。 [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) · [LLM-42 正文](https://arxiv.org/html/2601.17768v2) |
+| Vosti、CoRun、BlockLock | Vosti 将确定性扩展到 batch、分块、Prefill/Decode 和 KV 复用，说明 batch-invariant 模式未必覆盖跨阶段误差。CoRun 隔离 Prefill 并固定 Decode 形状。BlockLock 采用固定几何，已公开 Qwen3-14B 和 A100 相关证据。描述性误差或相同形状控制本身不足以立项，潜在差异在同上下文、原位部分丢失恢复的合法性和成本。 [Vosti](https://arxiv.org/html/2609.38981) · [CoRun](https://arxiv.org/abs/2608.14376) · [BlockLock](https://arxiv.org/html/2611.06977) |
+| vLLM Batch Invariance | 官方页给出 NVIDIA CC≥8.0，A100 满足硬件范围。已列 Qwen3-1.7B/4B/8B，当前页列举的测试型号未明确涵盖 Qwen3-14B 或 Holemiss 回放。功能支持与 KV 位级等价应分别验证。 [vLLM Batch Invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/) |
+| Vidur | 算子级实测输入运行时 lookup，再由分层调度器驱动离散事件。在 CodedKV 中需要独立校准 persistent TCP、CPU 完整性、GPU 的恢复形状及队列。 [Vidur 正文](https://arxiv.org/html/2405.05465) |
+| PriorityFEC、RISK-KV、CacheSched、ReKV | 分别覆盖有截止时间的 KV-FEC、带质量约束的跨层修复、缓存 I/O 调度、量化传输与后缀重算。若要提出原课题贡献，仍需同时证明真实等预算收益、部分失败时的路径互补性和区别于这些工作的调度机制。 [PriorityFEC](https://arxiv.org/html/2610.21390v4) · [RISK-KV](https://arxiv.org/html/2610.29544v1) · [CacheSched](https://kyleshu.github.io/assets/pdf/atc26_CacheSched_paper.pdf) · [ReKV](https://arxiv.org/html/2611.08770) |

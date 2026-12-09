@@ -87,3 +87,7 @@ Mooncake 官方 Store 的三个尺寸均逐字节一致，软件自动启用了�
 - Trace 有 584 条独立对话和 1000 条独立 tool/agent 适用请求进入回放，保留数据来源和筛选流水。在三节点缺失的 tool/agent trace 仿真中，固定阈值组合完成 653 次局部恢复与 344 次完整 fallback，仍考虑未命中请求；P95 441.22 ms，纯 Query-Hole 的 P95 371.15 ms。校准所选 45 ms 阈值在该 held-out 场景偏慢，保留负结果。ECPrefix 全系统基准和端到端组合性能依旧缺失。 [阈值校准](results/processed/sim-thresholds.csv) · [真实 Trace 仿真](results/processed/sim-traces.csv)
 - 最终无背景 1.7B GPU 程序内 wall 55.48 s、峰值 GPU allocated 4.56 GiB / reserved 10.59 GiB、CPU 峰值 RSS 约 4.16 GiB。争用测量程序 56.35 s，竞争进程持续 65.54 s、峰值 104 MiB，和测量重叠。14B 合成 probe 从 Shell 启动至失败 89.57 s。两个 LongBench 校验程序内 wall 14.96/38.23 s，分别峰值 GPU allocated 5.84/31.27 GiB。所有 GPU launcher（含失败和重复、剔除未能启动的命令）累计进程 wall 约 418 s；该口径不是 GPU 活跃时长。 [GPU 资源](results/processed/gpu-resources.csv)
 - 适用边界为单卡短上下文、合成注入、同一引擎和本地缓存。正式阶段还缺用于上线的异步传输/ownership 端到端验证、重复 GPU 并发、跨机实测与校准、完整模型质量样本和 ECPrefix 对齐。代码和结果可复查，阶段整体 **PARTIAL**。
+
+## Phase 2.5 扩展
+
+Phase 2 第一次循环的失败/成功及原始数字均继续保留。新增 V1 HF Query-Hole 工作区、packed Cake Inspired，先按匹配 Decode 验证再计时。增加一致完整性检查下的 k-first、k+1、Delayed Hedge、负载感知、Any-k、同预算热复制与三复制，并连接 BF16 真实 stripe 和模型解码。新增数据与判定见 [PHASE2_5_REPORT.md](PHASE2_5_REPORT.md)。ECPrefix、Holemiss 官方端到端状态仍为 BLOCKED，实体组合标为代理。

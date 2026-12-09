@@ -43,3 +43,16 @@
 - 复核上游 PR/API、下载并检查 Holemiss 归档，服务器未合入。ECPrefix 四个 ACM 入口返回 403，官方实现仍未取得。独立取得并实际运行官方 Mooncake Store 0.3.14。
 - 阶段结论 PARTIAL。现有结果和原始 run 元数据可审计。阻断官方 ECPrefix/Holemiss 与多规模统一 GPU 性能的事实见 BASELINES.md。
 - 本地原目录的 .git 创建受工作区保护，使用独立 Git 元数据目录和指定工作树。公开 phase2 分支；服务器同步采用 git bundle，实验数据文件另行以 SHA-256 校对。公开提交保留代码、小体量科研记录和处理后表格，原始大批次与私有日志保存在项目目录和实验服务器。
+
+## 2026-12-09 · Phase 2.5
+
+- 核对 0770247、本地、GitHub 与服务器历史状态；读取 20 个历史原始对象并核对文件哈希。切出独立分支，远端实验目录独立于历史工作树。
+- A100 可用后启动串行的 14B/1.7B 数值与性能测量，另外在固定 CPU 核组运行持久 TCP/ISA-L 批次。曾有连续 SSH connect timeout，保留控制和数据回收记录。未修改 CUDA、依赖、模型或宿主机其他作业。
+- ECPrefix 仍仅有摘要证据，Holemiss 关键 PR 未合入。新增 SAFE-KV、Vosti、LLM-42、CoRun、BlockLock 与 Vidur 的边界比较。
+- 固定旧门限，采用第二条同原始 KV 的匹配 Decode 参考。以同历史检查 m > 2ε 是否出现不可能的 Top-1 反转。真实文本覆盖 Qasper、Passage Retrieval、QMSum。
+- 实现 V1 私有工作区、packed reverse H2D Cake、一次验证 SHA-256 的读取封装和持久 TCP 独立 lane。此前的原始失败保留于 Phase 2。
+
+- 主结果回收后验证 14B 固定 seed 的对齐 logits：匹配正常缓存保留首选 ID 198，SDPA 局部重算切换至 871，候选 logit 差符合 near-tie 界限。保留旧 0/8 失败。
+- 完成三种布局的持久读压力测试。仿真独立测试等待与排名误差不通过。重复仿真启动因输出路径已存在返回 1，完整第一份 sim.jsonl 仍保留。保留任何超时或质量问题。
+- E2E 首次运行 18 分钟超时，记录 exit 124。末两种相同测试布局的策略以 111.84 秒完成补跑，两份原始 JSONL 独立保留；合并 1,440 请求及 24 个布局记录。两个模型真实文本检查成功，QMSum 输入从已固定 LongBench archive 取得。
+- 研究停在 Phase 2.5 审查门禁。固定组合实测相对最佳对照退化，现有仿真无法为系统级 Oracle 提供可靠尾部能力。独立候选的立项结论记录在 RESEARCH_DECISIONS.md。

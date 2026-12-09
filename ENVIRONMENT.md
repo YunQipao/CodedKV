@@ -10,3 +10,7 @@
 - ISA-L v2.31.1 原生构建成功，使用 gcc 13.3.0 和 NASM；CPU Cauchy RS / XOR 共享库。在没有系统 GNU time 的环境中使用 bash time、/proc 资源统计与 Torch 峰值；没有安装或升级全局依赖。
 - 归档 Holemiss 要求 Torch 2.13 / Transformers 5.10.4+。本机可用 Torch 是 2.7 NVIDIA 构建，未证实新版 vLLM 研究分支、flash/driver、connector 的兼容组合。CUDA 12.6 有 Torch 2.13 wheel，单独存在 wheel 不足以验证该组合。
 - Mooncake Transfer Engine 0.3.14 Linux cp312 官方 wheel 已通过哈希验证，解包到项目 venv 独立路径。固定使用独立的 localhost master 与私有实验端口，正常读为单机，两客户端位于同一 Python 进程。
+
+## Phase 2.5
+
+在同一 40 GB A100、同一 Torch/Transformers 和 ISA-L 上复跑。服务器将工作副本置于项目项下的隔离子目录，历史分支和原始数据保持独立。CPU 持久连接测试限定在 CPU 96–103，GPU 任务按串行队列运行，启动前查询其他 CUDA 进程。网络间歇出现 SSH connect timeout，一次成功连接后使用有期限的 SSH multiplex，未修改全局环境或其他任务。Qwen3 权重、Tokenizer 和配置继续用文件 SHA-256 内容身份。源模型文件只读复用。未安装 vLLM 或更改系统 CUDA。
