@@ -21,11 +21,17 @@ def opportunity(row, width, k):
     feasible_source = originals | {i for i in seen if i < k}
     exact_raw = len(feasible_source) == k
     exact_mds = len(seen) >= k and row["method"] == "hybrid_any"
+    sizes = {t["shard"]:t["bytes"] for t in candidates}
+    parity_needed = max(0,k-len(feasible_source)-sum(i >= k for i in initial))
+    needed_candidate_parity = sorted(i for i in sizes.keys()-initial if i >= k)[:parity_needed]
     return dict(kind="request", phase=row["partition"], case=row["case"], method=row["method"],
                 seed=row["seed"], index=row["index"], context=row["context"],
                 late_bytes=sum(t["bytes"] for t in late),
                 candidate_bytes=sum(t["bytes"] for t in candidates),
                 candidate_parity_bytes=sum(t["bytes"] for t in candidates if t["shard"] >= k),
+                candidate_distinct_original_bytes=sum(sizes[i] for i in feasible_source-originals),
+                candidate_minimum_additional_parity_bytes=(sum(sizes[i] for i in needed_candidate_parity)
+                                                           if exact_mds and not exact_raw else 0),
                 assumed_rank=len(seen), original_fragments_before=len(originals),
                 original_fragments_at_admission=len(feasible_source),
                 exact_from_originals=exact_raw, exact_with_parity=exact_mds,
@@ -57,6 +63,9 @@ def analyze(source, output, commit):
                 late_bytes=sum(r["late_bytes"] for r in rows),
                 candidate_bytes=sum(r["candidate_bytes"] for r in rows),
                 parity_candidate_bytes=sum(r["candidate_parity_bytes"] for r in rows),
+                candidate_distinct_original_bytes=sum(r["candidate_distinct_original_bytes"] for r in rows),
+                candidate_minimum_additional_parity_bytes=sum(
+                    r["candidate_minimum_additional_parity_bytes"] for r in rows),
                 removable_raw=sum(r["exact_from_originals"] for r in rows),
                 parity_increment=sum(r["exact_with_parity"] and not r["exact_from_originals"] for r in rows),
                 tokens_originals=sum(r["removable_tokens_by_originals"] for r in rows),
