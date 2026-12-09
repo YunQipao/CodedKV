@@ -1,0 +1,12 @@
+{
+  "seed": 4096,
+  "context_lengths": [1024, 4096],
+  "generation_tokens": 8,
+  "warmups": 2,
+  "repeats": 5,
+  "hole_cases": [
+    {"name": "middle", "spans": [[0.5, 16]]},
+    {"name": "disjoint", "spans": [[0.25, 16], [0.75, 16]]}
+  ],
+  "gate": {"kv_relative_l2": 0.025, "min_kv_cosine": 0.999, "max_kl": 0.005, "max_abs_delta_nll": 0.15, "min_greedy_agreement": 0.875}
+}
