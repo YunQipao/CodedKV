@@ -14,6 +14,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from src.kv_cache.cake import bidirectional_cache
 from src.kv_cache.replay import CacheIdentity, cache_pairs, dynamic_cache, replay
 
 
@@ -67,6 +68,7 @@ def model_request(model, ids, pairs, method, positions, identity, output_count,
     sequence_start = ids.shape[1] - 1
     recovery_ms = 0.
     transferred_bytes = 0
+    cake_tokens = None
     if method == "no_cache":
         cache = None
         sequence_start = 0
@@ -79,6 +81,10 @@ def model_request(model, ids, pairs, method, positions, identity, output_count,
             pairs = tuple((k.to(ids.device, non_blocking=True), v.to(ids.device, non_blocking=True))
                           for k, v in host_pairs)
             transferred_bytes = sum(t.nbytes for pair in host_pairs for t in pair)
+            sync()
+            recovery_ms = elapsed_ms(start)
+        elif method == "cake_like":
+            pairs, cake_tokens, transferred_bytes = bidirectional_cache(model, ids[:, :-1], host_pairs, 256)
             sync()
             recovery_ms = elapsed_ms(start)
         elif method == "query_hole":
@@ -113,7 +119,7 @@ def model_request(model, ids, pairs, method, positions, identity, output_count,
         "ttft_ms": ttft_ms, "tpot_ms": sum(token_timings) / len(token_timings),
         "token_step_ms": token_timings, "end_to_end_ms": end_to_end_ms,
         "recovery_ms": recovery_ms, "cuda_stream_elapsed_ms": start_event.elapsed_time(end_event),
-        "bytes_read": transferred_bytes,
+        "bytes_read": transferred_bytes, "cake_computed_tokens": cake_tokens,
     }
 
 
@@ -178,6 +184,16 @@ def main(args):
         record({"type": "quality", "case": "full_hit", **common, **hit_quality,
                 "pass": passes(hit_quality, config["gate"])})
         all_passed &= passes(hit_quality, config["gate"])
+        if args.cake:
+            cake_ids, cake_logits, cake_cache, _ = model_request(
+                model, ids, original, "cake_like", [], identity, count, forced_ids=ref_ids,
+                retain_cache=True, host_pairs=host_pairs)
+            cake_quality = metrics(ref_cache, cake_cache, first_domain, ref_logits, cake_logits,
+                                   ref_ids, cake_ids)
+            record({"type": "quality", "case": "cake_like", **common, **cake_quality,
+                    "pass": passes(cake_quality, config["gate"])})
+            all_passed &= passes(cake_quality, config["gate"])
+            del cake_cache
         del ref_cache, full_hit_cache
         for case in config["hole_cases"]:
             positions = [position for fraction, width in case["spans"]
@@ -217,6 +233,8 @@ def main(args):
             if not all_passed:
                 raise RuntimeError("model correctness gate failed before timing")
             methods = ["no_cache", "full_hit", "direct_read_h2d", "prefix_only", "query_hole"]
+            if args.cake:
+                methods.append("cake_like")
             for repetition in range(-config["warmups"], config["repeats"]):
                 randomizer.shuffle(methods)
                 for method in methods:
@@ -258,6 +276,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--code-commit", required=True)
     parser.add_argument("--length", type=int, action="append")
+    parser.add_argument("--cake", action="store_true")
     parser.add_argument("--profile", action="store_true")
     with torch.inference_mode():
         main(parser.parse_args())
