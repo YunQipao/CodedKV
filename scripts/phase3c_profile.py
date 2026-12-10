@@ -27,15 +27,16 @@ def run(a,emit):
                                               torch.profiler.ProfilerActivity.CUDA]) as prof:
             measurement=packed_trial(model,pool,updates,'fa2_paged')
             torch.cuda.synchronize()
-        kernels=[e for e in prof.events() if e.device_type==torch.autograd.DeviceType.CUDA]
+        kernels=[e for e in prof.events() if e.device_type==torch.autograd.DeviceType.CUDA
+                 and not e.name.startswith('packed.')]
         groups={}
         for e in kernels:
             g=groups.setdefault(e.name,dict(count=0,cuda_us=0.))
             g['count']+=1;g['cuda_us']+=e.time_range.elapsed_us()
         operators=[dict(name=e.key,count=e.count,cpu_self_us=e.self_cpu_time_total,
                         cuda_self_us=e.self_device_time_total) for e in prof.key_averages()]
-        emit(type='profile',queries_per_request=q,kernel_count=len(kernels),
-             kernel_sum_ms=sum(e.time_range.elapsed_us() for e in kernels)/1000,
+        emit(type='profile',queries_per_request=q,cuda_activity_count=len(kernels),annotation_ranges_excluded=True,
+             cuda_activity_sum_ms=sum(e.time_range.elapsed_us() for e in kernels)/1000,
              kernels=groups,operators=operators,profiled_measurement=measurement)
     emit(type='end',wall_s=time.perf_counter()-start,allocated=torch.cuda.max_memory_allocated(),
          reserved=torch.cuda.max_memory_reserved())

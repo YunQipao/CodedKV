@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -30,7 +31,7 @@ if __name__=="__main__":
             f.write(json.dumps(dict(type="rejected",reason="memory budget or requested isolation"))+"\n")
             raise SystemExit(75)
         cmd=a.command[1:] if a.command[:1]==["--"] else a.command
-        child=subprocess.Popen(cmd)
+        child=subprocess.Popen(cmd,env={**os.environ,"CUDA_VISIBLE_DEVICES":str(a.device)})
         while child.poll() is None:
             f.write(json.dumps(dict(type="sample",child_pid=child.pid,**snapshot(a.device)))+"\n");f.flush()
             time.sleep(1)

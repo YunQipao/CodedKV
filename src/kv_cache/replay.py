@@ -55,9 +55,12 @@ class ReplayCache(DynamicCache):
 def validate_replay(model, tokens, pairs, positions, expected, actual):
     if expected != actual or CacheIdentity.of(expected.revision, tokens, model.dtype) != expected:
         raise ValueError("cache identity mismatch")
-    if tokens.shape[0] != 1 or model.config.model_type not in {"qwen2", "qwen3"}:
-        raise ValueError("reference supports batch-one Qwen full attention")
-    if set(model.config.layer_types) != {"full_attention"}:
+    if tokens.shape[0] != 1 or model.config.model_type not in {"qwen2", "qwen3", "mistral"}:
+        raise ValueError("reference supports batch-one Qwen/Mistral full attention")
+    if model.config.model_type == "mistral":
+        if getattr(model.config,"sliding_window",None) is not None:
+            raise ValueError("Mistral sliding-window recovery is not validated")
+    elif set(model.config.layer_types) != {"full_attention"}:
         raise ValueError("all layers must use full attention")
     length = tokens.shape[1]
     if not positions or list(positions) != sorted(set(positions)):
