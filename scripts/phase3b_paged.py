@@ -1,6 +1,5 @@
 """Controlled Qwen3 replay comparison with packed queries and COW pages."""
 import argparse
-from contextlib import nullcontext
 import json
 from pathlib import Path
 import resource
@@ -22,9 +21,7 @@ def timeval(start):
     return (time.perf_counter()-start)*1000
 
 
-def attributes(rows, device, preset):
-    if not preset:
-        return nullcontext()
+def profiler(device):
     activities = [torch.profiler.ProfilerActivity.CPU]
     if device.type == "cuda":
         activities.append(torch.profiler.ProfilerActivity.CUDA)
@@ -129,6 +126,8 @@ def run(args,emit):
         for case, placement, mode, shape in [
                 ("wide","middle","wide",sizes),("equal","middle","wide",(16,16,16,16) if args.model else (4,)*4),
                 ("shrunk","middle","short",sizes),("early","early","wide",sizes),("late","late","wide",sizes)]:
+            if args.case and case not in args.case:
+                continue
             selected=widths_at(length,shape,placement,mode)
             active = requests(selected)
             updates=[(i,row[2],row[3]) for i,row in enumerate(active)]
@@ -156,7 +155,7 @@ def run(args,emit):
                     emit(type="timing",context=length,case=case,backend=method,warm=repeat<0,
                          repeat=repeat,widths=widths,**timing)
             if args.profile and case=="wide" and accepted:
-                with attributes(None,device,True) as prof:
+                with profiler(device) as prof:
                     packed_trial(net,pool,updates,accepted[0])
                 events=prof.events()
                 emit(type="profile", context=length,backend=accepted[0],
@@ -176,6 +175,7 @@ if __name__ == "__main__":
     parser.add_argument("--model",type=Path)
     parser.add_argument("--device",choices=("cpu","cuda"),default="cuda")
     parser.add_argument("--context",action="append",type=int)
+    parser.add_argument("--case",action="append",choices=("wide","equal","shrunk","early","late"))
     parser.add_argument("--decode",type=int,default=4)
     parser.add_argument("--seed",type=int,default=4096)
     parser.add_argument("--repeats",type=int,default=3)
