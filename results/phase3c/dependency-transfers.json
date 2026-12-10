@@ -1,0 +1,44 @@
+{
+  "cutlass-v3.9.2.tar.gz": {
+    "sha256": "4b97bd6cece9701664eec3a634a1f2f2061d85bf76d843fa5799e1a692b4db0d",
+    "bytes": 31534258,
+    "remote_verified": true,
+    "used": true
+  },
+  "flashmla.tar.gz": {
+    "sha256": "42ebf11c1a4cd17c4221705de5cff4fcaedf29a9dbdfcb8f2459dc550faf66f7",
+    "bytes": 25902,
+    "remote_verified": true,
+    "used": true
+  },
+  "vllm-fa.tar.gz": {
+    "sha256": "dba13c8f931a4367003caad2b8349e1206dc5957d0bff6f0afc9d270682e0cee",
+    "bytes": 5890649,
+    "remote_verified": true,
+    "used": true
+  },
+  "setuptools-79.0.1-py3-none-any.whl": {
+    "sha256": "e147c0549f27767ba362f9da434eab9c5dc0045d5304feb602a0af001089fc51",
+    "bytes": 1256281,
+    "remote_verified": true,
+    "used": true
+  },
+  "setuptools_scm-8.3.1-py3-none-any.whl": {
+    "sha256": "332ca0d43791b818b841213e76b1971b7711a960761c5bea5fc5cdb5196fbce3",
+    "bytes": 43935,
+    "remote_verified": true,
+    "used": true
+  },
+  "packaging-25.0-py3-none-any.whl": {
+    "sha256": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+    "bytes": 66469,
+    "remote_verified": true,
+    "used": true
+  },
+  "cmake-3.31.6-py3-none-macosx_10_10_universal2.whl": {
+    "sha256": "da9d4fd9abd571fd016ddb27da0428b10277010b23bb21e3678f8b9e96e1686e",
+    "bytes": 47224338,
+    "remote_verified": true,
+    "used": false
+  }
+}

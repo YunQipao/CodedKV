@@ -58,3 +58,14 @@
 - **分层恢复为 EXPLORE。** 将下一次投入限定在有效迟到页、分层消费时限与实际端到端基线同时可测的情况。
 
 高负载开放环实测进一步否证了当前动态预算相对简单 admission 更新提高 Goodput 的假设。普通 TPOT 中位未劣化，普通请求 TTFT 仍扩大。继续优先做真实生产堆栈和基线适配，早层几何干预作为质量支持线，单节点真实缺失与匹配容错预算作为保留 CodedKV 的必要场景。
+
+
+## Phase 3C 决策（2026-12-10）
+
+ReplayStability **EXPLORE**：前/后/随机等层数干预提供受限因果证据，14B与真实文本反例否证“固定前8层是普适修复”的具体假设。回放特有混合轨迹机制尚未验证，数值混沌、ME Layer和LayerCast撞车风险高。保留独立记录和机制论文草稿，不放行正式投稿。
+
+SparseReplay **CONDITIONAL GO**：1–128Query墙钟近似平台可复查，但Profiler显示真实CUDA活动变化，平台不能直接当GPU硬件规律。成熟执行器与CUDA Graph对照是下一关键证伪。未完成官方连续混批，未取得新在线Goodput。简单查表是否足够仍未否定。
+
+CodedKV-Read **CONDITIONAL GO**，仅限合法完整回放消除与容量区间：CPU真实Trace顺序扫描出现同二节点容错的78–121次RS命中增量；没有新Parity GPU/Goodput。暂停复杂全局调度，先测真实最后一片的完整边际路径。ECPrefix完整复现仍BLOCKED。分层方向保留EXPLORE且暂缓投入。
+
+全部结论见PHASE3C_REPORT.md，不升级为整个领域NO-GO。未校准仿真不参与本轮系统收益判定。

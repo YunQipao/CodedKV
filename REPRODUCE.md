@@ -209,3 +209,35 @@ CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 160 python -m scripts.phase3b_a
 ```
 
 多进程发起控制试验时，GPU 启动器应在同一项目锁上用 `flock -n` 保持文件描述符直至子进程退出，然后在持锁内核查其它设备作业。单次命令可以直接串行执行。
+
+## Phase 3C
+
+沿用当前 PyTorch/Transformers/FA2/ISA-L 环境，CODE_SHA 是本轮源提交。预算启动器按实际 GPU 空闲显存及预计峰值和余量准入，默认允许与其他进程共享；显存预算是规划上界而非 CUDA 硬限制。需要精确时间对比时显式指定 --isolated，所有实际样本的并发进程留在资源 JSONL。
+
+```bash
+OMP_NUM_THREADS=2 CUDA_VISIBLE_DEVICES=0 python -m scripts.phase3c_budget --peak-mib 22000 --margin-mib 2048 --log "$RUN/resources.jsonl" -- timeout 240 python -m scripts.phase3c_probe --model "$QWEN17" --mode geometry --commit "$CODE_SHA" --output "$RUN/geometry.jsonl"
+OMP_NUM_THREADS=2 CUDA_VISIBLE_DEVICES=0 python -m scripts.phase3c_budget --peak-mib 22000 --isolated --log "$RUN/cost-resource.jsonl" -- timeout 240 python -m scripts.phase3c_probe --model "$QWEN17" --mode cost --commit "$CODE_SHA" --output "$RUN/cost.jsonl"
+OMP_NUM_THREADS=2 CUDA_VISIBLE_DEVICES=0 python -m scripts.phase3c_packed_geometry --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/packed.jsonl"
+CUDA_VISIBLE_DEVICES= python -m scripts.phase3c_capacity --library "$ISAL" --trace "$MOONCAKE_TOOL_TRACE" --commit "$CODE_SHA" --output "$RUN/capacity.jsonl"
+```
+
+几何 14B 补充组把 QWEN17 改为 QWEN14，峰值计划为 33000 MiB，余量按实际设备可用容量判断。新方法没有在历史封存测试组上调参。当前只完成随机 Token 门禁，真实文本和跨模型家族应有独立后续协议。
+
+Phase 3C 明确取代上一段历史 `flock` 全局设备互斥建议。历史脚本保留用于审计；新任务均通过可配置显存准入，不要求 GPU 完全空闲。--isolated 仅用于短时严格性能窗口，不是所有任务的默认要求。准入检查不保证其它非合作进程之后不会增加显存；资源采样与超时日志用于发现争用。
+
+```bash
+python -m scripts.phase3c_budget --peak-mib 35500 --log "$RUN/text-resource.jsonl" -- timeout 300 python -m scripts.phase3c_text --model "$QWEN14" --source "$QASPER" --history "$PRIVATE_HISTORY" --commit "$CODE_SHA" --output "$RUN/text14.jsonl"
+MPLCONFIGDIR="$RUN/mpl" python -m scripts.phase3c_summary --input "$RUN" --output results/phase3c
+```
+
+新文本诊断选择前未查看输出，以固定 hash 顺序排除已有 quality 记录的文档键，记录输入源 SHA 与具体文档组。它是新增开发诊断，不替代既有六个模型任务组合的封存协议，也不作为新非劣效结论。
+
+
+跨模型家族只适配 full-attention Mistral（sliding_window必须None）；真正packed Paged仍仅支持Qwen3。先执行 tests.test_phase3c_architecture 的小模型数学/负对照再运行GPU。缓存中Mistral的AutoTokenizer因缺慢版SentencePiece材料失败，原失败保留。重跑显式 --tokenizer-impl native-json 使用完整原生tokenizer.json，不修改共享缓存；这是独立开发诊断，不能冒充原官方端到端tokenizer路径。
+
+```bash
+CODEDKV_ISAL="$ISAL" OMP_NUM_THREADS=2 python -m unittest tests.test_coding tests.test_phase25_sim tests.test_phase25_transport tests.test_phase25_workspace tests.test_phase3b_recovery tests.test_slot tests.test_phase3c_architecture -v
+python -m scripts.phase3c_probe --model "$MISTRAL" --mode geometry --commit "$CODE_SHA" --output "$RUN/mistral-geometry.jsonl"
+python -m scripts.phase3c_text --model "$MISTRAL" --tokenizer-impl native-json --source "$QASPER" --history "$PRIVATE_HISTORY" --commit "$CODE_SHA" --output "$RUN/mistral-newtext.jsonl"
+python -m scripts.phase3c_budget --peak-mib 23000 --isolated --log "$RUN/profile-resource.jsonl" -- timeout 150 python -m scripts.phase3c_profile --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/profile.jsonl"
+```

@@ -332,3 +332,21 @@
 - ECPrefix 的作者机构与 DAC 页面可读，已再查 DOI、作者及公开仓库。正文及官方代码仍未能核实；不按摘要推定实现。 [DAC 63 说明](https://63dac.conference-program.com/presentation/?id=RESEARCH1632&sess=sess140) · [作者机构](https://storage.hust.edu.cn/info/1014/2001.htm)
 
 AsymCache 源码的 `vllm/attention/backends/flash_attn.py` 及 `vllm/core/scheduler.py` 可核对 POD 模式。服务器有 CUDA 12.8 编译器与 ninja，现有隔离环境为 Python 3.12 和 NVIDIA Torch 2.7 开发构建。作者构建配置固定 Python 3.10、不同 PyTorch wheel 与 H20，当前未对 A100 跑完独立安装和功能门禁。 [构建说明](https://github.com/PKU-DAIR/AsymCache-Artifact)
+
+## Phase 3C 最接近研究对照
+
+| 方向与工作 | 已有机制及证据 | 当前差异与否定风险 |
+|---|---|---|
+| ReplayStability — Numerical Instability and Chaos | 普通模型早层 avalanche、方向敏感性、跨架构及多精度 | 早层误差放大本身已有。必须区分旧 KV 与新轨迹混合的新增效应。 |
+| ReplayStability — ME Layer | RMSNorm 与 FFN 参数共同产生巨大激活，残差传播与 Attention Sink 的干预 | 第 10 层 V 误差阈值不能直接当作新 ME Layer 发现，需比较激活位置和受控扰动。 |
+| ReplayStability — LayerCast | BF16 存权重、FP32 计算，研究跨 batch/GPU 的数值重现 | 本地早层几何只有在同质量和性能预算下优于成熟精度/几何方案才有方法贡献。 |
+| ReplayStability — Greedy precision invariance | 边界 Logit Margin、局部 FP32 head 和身体误差的适用面 | 大 KV 误差与输出一致不构成反例；更低 KV 误差也不保证输出。 |
+| SparseReplay — AsymCache/Holemiss | 非连续 Attention、成本感知逐块淘汰、adaptive chunk 与混批 | 低 Query 平台可作为新的工作负载证据，成本感知本身已有。 |
+| CodedKV — CacheFlow/EC-Cache | 边际恢复规划与编码读取替代路径 | 消除完整 Forward 的可恢复集合是否带来新增真实系统收益，仍需公平对照。 |
+
+实际阅读了数值混沌的方法章节，论文把方向差分的极限与机器精度范围单独讨论。ME Layer 正文入口与摘要核对，尚未完成全文全部公式的独立审计。LayerCast 作者代码与论文已核对，后续需独立安装其实现。未把“未发现相同题目”当原创性证据。 [数值混沌](https://arxiv.org/html/2604.13206) · [ME Layer](https://proceedings.mlr.press/v306/shi26y.html) · [LayerCast](https://proceedings.neurips.cc/paper_files/paper/2025/hash/f80094a824ba5912d4a2de169c404a40-Abstract-Conference.html) · [Greedy precision](https://arxiv.org/abs/2609.26621)
+
+
+Phase 3C 补读 ME Layer 作者 HTML §3.1、§4.2 与 Appendix B。其研究用归一化权重高幅通道的能量份额、FFN 投影集中度和残差传播分析异常激活；WeMask 从 ME Layer 起改变 Attention 输入中的指定维度，目标是改善模型表示。这与保持原权重、Token 和 Attention 语义的回放一致性控制不同，不能直接借其消除通道作为本项目无损恢复方法。其 Qwen3-4B 案例聚焦首 Token；本项目目前是中洞 Query 的误差，不应把两者未经干预即等同。可借鉴按层观测与受控替换，但未完成作者代码的本地运行。 [作者全文 §§3–4](https://arxiv.org/html/2605.08504) · [作者代码](https://github.com/darkbluee77/ME_Layer)
+
+本轮再次访问 ECPrefix DOI 与作者书目未取得全文，合法获取仍 BLOCKED；保留机制代理标签，不声称已超过原论文。

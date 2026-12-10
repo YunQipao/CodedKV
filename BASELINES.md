@@ -99,3 +99,10 @@ Phase 2 第一次循环的失败/成功及原始数字均继续保留。新增 V
 ## Phase 3A 匹配增强基线
 
 用同一个真实 A100 Qwen3 BF16 执行器和持久 TCP 比较 Direct、同空间热点复制、Any-k、Delayed Hedge、固定及延迟 Query-Hole、固定及延迟 Hybrid。储存主对比中 RS 与热点复制均采用 50% 冗余；同故障保证的三复制只保留既有基线，Phase 3A 在线 pilot 未执行它。冷启动、初始化、独立校准、验证、正式 offered 请求及传输 drain 均分开记账。共享权重的密集匹配批处理另外作为重算基线；其结果不能与 Holemiss B300 生产路径速度直接比较。 [在线方法](LATE_BINDING.md) · [批量重算](REPLAY_OPTIMIZATION.md)
+
+## Phase 3C 对照与限制
+
+本轮固定前层、后层和随机同层数几何，普通 256-token chunk，匹配 singleton Paged，固定页池 Query 扫描和直接跳过 Forward。默认保留相同模型、位置、历史、精度。全部样本和失败入档。AsymCache 官方 commit 在独立环境中尝试 metadata/扩展构建，尚不计 Official 完整复现。成本平台只用于受限区间查表，不视为生产系统收益。详见 PRODUCTION_BASELINES.md。
+
+
+Phase3C补充：几何控制新增同层数前/后/随机对照、两个新真实文档单/双洞；固定页池低Query扫描、显式零Forward、单次CUPTI采集。它们是Reimplemented/Adapted机制先导，不是官方Holemiss。AsymCache固定源构建未等于完整官方运行，不能据此比较吞吐。所有细表和新资源记录见PHASE3C_REPORT、GEOMETRY_CONTROL、EXECUTION_COST和CAPACITY_ANALYSIS。严格Greedy反例与3B封存质量结果保持原判定。

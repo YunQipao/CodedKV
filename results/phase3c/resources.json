@@ -1,0 +1,93 @@
+{
+  "runs": [
+    {
+      "run": "family/geometry.resource.jsonl",
+      "launcher_elapsed_s": 57.57888150215149,
+      "observed_gpu_used_peak_mib": 15543,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 25000
+    },
+    {
+      "run": "family/text.resource.jsonl",
+      "launcher_elapsed_s": 35.25013780593872,
+      "observed_gpu_used_peak_mib": 14381,
+      "multiprocess_samples": 0,
+      "exit_code": 1,
+      "planned_peak_mib": 25000
+    },
+    {
+      "run": "family-text-retry/text.resource.jsonl",
+      "launcher_elapsed_s": 46.38214302062988,
+      "observed_gpu_used_peak_mib": 16321,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 25000
+    },
+    {
+      "run": "packed/resource.jsonl",
+      "launcher_elapsed_s": 17.647581577301025,
+      "observed_gpu_used_peak_mib": 34074,
+      "multiprocess_samples": 2,
+      "exit_code": 1,
+      "planned_peak_mib": 6000
+    },
+    {
+      "run": "packed-retry/resource.jsonl",
+      "launcher_elapsed_s": 17.867838144302368,
+      "observed_gpu_used_peak_mib": 5745,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 6000
+    },
+    {
+      "run": "probes/cost-Qwen3-1.7B.resource.jsonl",
+      "launcher_elapsed_s": 23.719908237457275,
+      "observed_gpu_used_peak_mib": 20747,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 22000
+    },
+    {
+      "run": "probes/geometry-Qwen3-1.7B.resource.jsonl",
+      "launcher_elapsed_s": 29.36441421508789,
+      "observed_gpu_used_peak_mib": 4913,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 22000
+    },
+    {
+      "run": "probes/geometry-Qwen3-14B.resource.jsonl",
+      "launcher_elapsed_s": 66.86808061599731,
+      "observed_gpu_used_peak_mib": 35254,
+      "multiprocess_samples": 3,
+      "exit_code": 0,
+      "planned_peak_mib": 33000
+    },
+    {
+      "run": "profile/resource.jsonl",
+      "launcher_elapsed_s": 21.192543983459473,
+      "observed_gpu_used_peak_mib": 19275,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 23000
+    },
+    {
+      "run": "text/Qwen3-1.7B.resource.jsonl",
+      "launcher_elapsed_s": 36.61472940444946,
+      "observed_gpu_used_peak_mib": 5625,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 8000
+    },
+    {
+      "run": "text/Qwen3-14B.resource.jsonl",
+      "launcher_elapsed_s": 77.84333324432373,
+      "observed_gpu_used_peak_mib": 30993,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 35500
+    }
+  ],
+  "note": "Sampled device totals include concurrent processes. Launcher elapsed and sampled utilization are not GPU active time."
+}
