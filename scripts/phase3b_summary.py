@@ -29,7 +29,7 @@ def mix(rows):
     config=rows[0]
     counts={r["method"]:r["offers"] for r in rows if r["type"]=="trial_end"}
     tests=bins(requests(rows),("method",))
-    fixed={(r["seed"],r["index"]):r["output_sha"] for r in tests[("fixed_batch",)]}
+    fixed={(r["seed"],r["index"]):r["output_sha"] for r in tests.get(("fixed_batch",),[])}
     def hits(r):
         return r["ttft_ms"]<=config["ttft_slo_ms"] and r["tpot_ms"]<=config["tpot_slo_ms"]
     result=[]
@@ -44,7 +44,7 @@ def mix(rows):
                            slo_passing=sum(map(hits,records)),
                            goodput_rps=1000*sum(map(hits,records))/sum(flows.values()),
                            output_tokens_per_s=sum(r["output_tokens"] for r in records)*1000/sum(flows.values()),
-                           matches_fixed=sum(r["output_sha"]==fixed[r["seed"],r["index"]] for r in records),
+                           matches_fixed=sum(r["output_sha"]==fixed.get((r["seed"],r["index"])) for r in records) if fixed else None,
                            classes=[
                                dict(affected=affected,n=len(group),q_before=sum(r["initial_q"] for r in group),
                                     q_issued=sum(r["issued_q"] for r in group),slo_passing=sum(map(hits,group)),
@@ -195,6 +195,7 @@ def plot_replay(summary,path):
             ax.bar(j+(i-1.5)*.19,record["medians_ms"]["elapsed_ms"],width=.18,
                    color=color,label=label)
             label=None
+    ax.margins(y=.16)
     ax.set_ylabel("Median replay wall time (ms)")
     ax.set_xticks(range(len(chosen)),chosen.values())
     ax.set_axisbelow(True)
@@ -207,14 +208,43 @@ def plot_replay(summary,path):
     fig.savefig(path,dpi=160)
 
 
+def plot_mechanism(path,output):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    rows=[json.loads(line) for line in path.read_bytes().splitlines()]
+    fig,axes=plt.subplots(1,2,figsize=(9.4,4),layout="constrained",sharey=True)
+    for ax,width in zip(axes,(32,128)):
+        controls=[r for r in rows if r.get("seed")==6144 and r.get("width")==width and
+                  (r["type"]=="observed" or r.get("layer")==8)]
+        for row,color in zip(controls,("#a24a56","#287b70")):
+            data=[r for r in row["kv_vs_width16"] if r["component"]=="V"]
+            name="Unmodified run" if row["type"]=="observed" else "Offline layer-8 input replacement"
+            ax.plot([r["layer"] for r in data],[max(r["relative_l2"],1e-5) for r in data],
+                    color=color,label=name)
+        ax.axhline(.05,color="#777777",alpha=.5,ls="--")
+        ax.set_xlabel("Layer index (zero-based)")
+        ax.set_title(f"Query tile {width}")
+        ax.set_yscale("log")
+        ax.grid(axis="y",alpha=.20)
+        ax.spines[["top","right"]].set_visible(False)
+    axes[0].set_ylabel("Value relative L2 vs width 16")
+    axes[1].legend(frameon=False,fontsize=8,loc="lower right")
+    fig.suptitle("Qwen3-1.7B BF16, seed 6144 · A100")
+    fig.savefig(output,dpi=160)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input",type=str,action="append",required=True,metavar="TAG=JSONL")
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--figure",type=Path)
     p.add_argument("--replay-figure",type=Path)
+    p.add_argument("--mechanism-figure",type=Path)
     args=p.parse_args()
-    result={tag:summarize(tag,Path(path)) for tag,path in (s.split("=",1) for s in args.input)}
+    sources={tag:Path(path) for tag,path in (s.split("=",1) for s in args.input)}
+    result={tag:summarize(tag,path) for tag,path in sources.items()}
     with args.output.open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
         f.write("\n")
@@ -222,3 +252,5 @@ if __name__=="__main__":
         plot(result,args.figure)
     if args.replay_figure:
         plot_replay(result,args.replay_figure)
+    if args.mechanism_figure:
+        plot_mechanism(sources["gpu-mechanism"],args.mechanism_figure)

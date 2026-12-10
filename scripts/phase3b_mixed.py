@@ -203,7 +203,7 @@ def run(args,emit):
     warm=model(input_ids=inputs[0],use_cache=True,logits_to_keep=1)
     del warm
     for seed in (417,613)[:args.seeds]:
-        order=list(POLICIES)
+        order=list(args.policy or POLICIES)
         random.Random(seed).shuffle(order)
         for policy in order:
             trial(model,pool,inputs,backend,args,policy,seed,emit)
@@ -216,6 +216,7 @@ if __name__=="__main__":
     p.add_argument("--commit",required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--model",type=Path)
+    p.add_argument("--policy",choices=POLICIES,action="append")
     p.add_argument("--context",type=int,default=192)
     p.add_argument("--device",choices=("cuda","cpu"),default="cpu")
     p.add_argument("--offers",type=int,default=16)
