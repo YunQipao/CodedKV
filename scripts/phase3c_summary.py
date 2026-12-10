@@ -36,7 +36,7 @@ for batch in (1,4):
     rs=sorted([r for r in cost if r['context']==16384 and r['batch']==batch and r['queries_per_request']],key=lambda r:r['queries_per_request'])
     ax.plot([r['queries_per_request'] for r in rs],[median(x['elapsed_ms'] for x in r['measurements']) for r in rs],marker='o',label=f'Batch {batch}')
 ax.set(xlabel='Queries per request (fixed 16K context)',ylabel='Replay wall time (ms)',title='Fixed-pool FA2 paged replay on A100')
-ax.legend();ax.grid(alpha=.2);fig.savefig(out/'figures/cost.png',dpi=160)
+ax.set_xscale('log',base=2);ax.legend();ax.grid(alpha=.2);fig.savefig(out/'figures/cost.png',dpi=160)
 hashes=[]
 for p in sorted((out/'raw').glob('*.jsonl')):hashes.append(hashlib.sha256(p.read_bytes()).hexdigest()+'  raw/'+p.name)
 (out/'raw.sha256').write_text('\n'.join(hashes)+'\n')
@@ -77,3 +77,9 @@ for method in sorted({r['method'] for r in trials}):
     ax.plot(budgets,[mean(r['exact_hits']/r['offered'] for r in trials if r['method']==method and r['mib']==m) for m in budgets],marker='o',label=method)
 ax.set(xlabel='Physical cache budget (MiB)',ylabel='Exact hit fraction (all offers)',xscale='log',title='Trace order, synthetic objects, injected 2-node loss')
 ax.grid(alpha=.2);ax.legend();fig.savefig(out/'figures/capacity.png',dpi=160)
+
+original_test=[r for r in test if r['queries_per_request']<=128]
+summary['heldout_model']['original_low_query_mape']=sum(abs(fit-median(x['elapsed_ms'] for x in r['measurements']))/median(x['elapsed_ms'] for x in r['measurements']) for r in original_test)/len(original_test)
+summary['heldout_model']['test']='16K, all nonzero Q including 256/512/1024 extension'
+(out/'processed/summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+print('Extended test MAPE:',summary['heldout_model']['mean_absolute_percentage_error'])

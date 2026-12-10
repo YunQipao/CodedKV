@@ -1,4 +1,344 @@
 {
+  "boundary-result": {
+    "sha256": "9a0461250154f8b8e85b2bfd1037d1521dacaf3cd79ee5f69676a7b165caaaab",
+    "complete": true,
+    "rows": [
+      {
+        "type": "meta",
+        "mode": "cost",
+        "revision": "f31ac250cc2c427f65250bf2785235a57cb3000fb2bf3193b669913d37f90bf4",
+        "model": "Qwen3-1.7B",
+        "commit": "259f665",
+        "torch": "2.7.0a0+7c8ec84dab.nv25.03",
+        "device": "NVIDIA A100-SXM4-40GB",
+        "timing_isolated": true
+      },
+      {
+        "type": "cost",
+        "context": 16384,
+        "batch": 1,
+        "queries_per_request": 256,
+        "measurements": [
+          {
+            "elapsed_ms": 26.4018252491951,
+            "setup_ms": 1.2513594701886177,
+            "forward_ms": 25.15046577900648,
+            "forward_cuda_event_ms": 25.085952758789062,
+            "cow_pages": 1,
+            "effective_q": 256,
+            "issued_q": 256,
+            "segments": 1,
+            "causal_qk_pairs": 2130048
+          },
+          {
+            "elapsed_ms": 26.385746896266937,
+            "setup_ms": 1.220574602484703,
+            "forward_ms": 25.165172293782234,
+            "forward_cuda_event_ms": 25.1013126373291,
+            "cow_pages": 1,
+            "effective_q": 256,
+            "issued_q": 256,
+            "segments": 1,
+            "causal_qk_pairs": 2130048
+          },
+          {
+            "elapsed_ms": 26.466931216418743,
+            "setup_ms": 1.2405002489686012,
+            "forward_ms": 25.226430967450142,
+            "forward_cuda_event_ms": 25.160703659057617,
+            "cow_pages": 1,
+            "effective_q": 256,
+            "issued_q": 256,
+            "segments": 1,
+            "causal_qk_pairs": 2130048
+          },
+          {
+            "elapsed_ms": 26.4753345400095,
+            "setup_ms": 1.223900355398655,
+            "forward_ms": 25.251434184610844,
+            "forward_cuda_event_ms": 25.188352584838867,
+            "cow_pages": 1,
+            "effective_q": 256,
+            "issued_q": 256,
+            "segments": 1,
+            "causal_qk_pairs": 2130048
+          }
+        ],
+        "zero_means_cancelled_forward": false
+      },
+      {
+        "type": "cost",
+        "context": 16384,
+        "batch": 1,
+        "queries_per_request": 512,
+        "measurements": [
+          {
+            "elapsed_ms": 27.248541824519634,
+            "setup_ms": 1.3984981924295425,
+            "forward_ms": 25.85004363209009,
+            "forward_cuda_event_ms": 25.802751541137695,
+            "cow_pages": 2,
+            "effective_q": 512,
+            "issued_q": 512,
+            "segments": 1,
+            "causal_qk_pairs": 4325632
+          },
+          {
+            "elapsed_ms": 27.228585444390774,
+            "setup_ms": 1.3788016512989998,
+            "forward_ms": 25.849783793091774,
+            "forward_cuda_event_ms": 25.801727294921875,
+            "cow_pages": 2,
+            "effective_q": 512,
+            "issued_q": 512,
+            "segments": 1,
+            "causal_qk_pairs": 4325632
+          },
+          {
+            "elapsed_ms": 27.244223281741142,
+            "setup_ms": 1.3720495626330376,
+            "forward_ms": 25.872173719108105,
+            "forward_cuda_event_ms": 25.826303482055664,
+            "cow_pages": 2,
+            "effective_q": 512,
+            "issued_q": 512,
+            "segments": 1,
+            "causal_qk_pairs": 4325632
+          },
+          {
+            "elapsed_ms": 27.230987325310707,
+            "setup_ms": 1.3786563649773598,
+            "forward_ms": 25.852330960333347,
+            "forward_cuda_event_ms": 25.805824279785156,
+            "cow_pages": 2,
+            "effective_q": 512,
+            "issued_q": 512,
+            "segments": 1,
+            "causal_qk_pairs": 4325632
+          }
+        ],
+        "zero_means_cancelled_forward": false
+      },
+      {
+        "type": "cost",
+        "context": 16384,
+        "batch": 1,
+        "queries_per_request": 1024,
+        "measurements": [
+          {
+            "elapsed_ms": 42.90394019335508,
+            "setup_ms": 1.7395708709955215,
+            "forward_ms": 41.16436932235956,
+            "forward_cuda_event_ms": 41.11052703857422,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 1,
+            "causal_qk_pairs": 8913408
+          },
+          {
+            "elapsed_ms": 42.84611530601978,
+            "setup_ms": 1.7125466838479042,
+            "forward_ms": 41.13356862217188,
+            "forward_cuda_event_ms": 41.08390426635742,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 1,
+            "causal_qk_pairs": 8913408
+          },
+          {
+            "elapsed_ms": 42.818388901650906,
+            "setup_ms": 1.6990471631288528,
+            "forward_ms": 41.11934173852205,
+            "forward_cuda_event_ms": 41.06854248046875,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 1,
+            "causal_qk_pairs": 8913408
+          },
+          {
+            "elapsed_ms": 42.88535565137863,
+            "setup_ms": 1.720602624118328,
+            "forward_ms": 41.1647530272603,
+            "forward_cuda_event_ms": 41.11360168457031,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 1,
+            "causal_qk_pairs": 8913408
+          }
+        ],
+        "zero_means_cancelled_forward": false
+      },
+      {
+        "type": "cost",
+        "context": 16384,
+        "batch": 4,
+        "queries_per_request": 256,
+        "measurements": [
+          {
+            "elapsed_ms": 41.905149817466736,
+            "setup_ms": 1.6941148787736893,
+            "forward_ms": 40.21103493869305,
+            "forward_cuda_event_ms": 40.16435241699219,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 4,
+            "causal_qk_pairs": 8520192
+          },
+          {
+            "elapsed_ms": 41.93844459950924,
+            "setup_ms": 1.7071990296244621,
+            "forward_ms": 40.23124556988478,
+            "forward_cuda_event_ms": 40.185855865478516,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 4,
+            "causal_qk_pairs": 8520192
+          },
+          {
+            "elapsed_ms": 41.93146154284477,
+            "setup_ms": 1.7022499814629555,
+            "forward_ms": 40.22921156138182,
+            "forward_cuda_event_ms": 40.18278503417969,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 4,
+            "causal_qk_pairs": 8520192
+          },
+          {
+            "elapsed_ms": 41.91882815212011,
+            "setup_ms": 1.7058122903108597,
+            "forward_ms": 40.213015861809254,
+            "forward_cuda_event_ms": 40.167423248291016,
+            "cow_pages": 4,
+            "effective_q": 1024,
+            "issued_q": 1024,
+            "segments": 4,
+            "causal_qk_pairs": 8520192
+          }
+        ],
+        "zero_means_cancelled_forward": false
+      },
+      {
+        "type": "cost",
+        "context": 16384,
+        "batch": 4,
+        "queries_per_request": 512,
+        "measurements": [
+          {
+            "elapsed_ms": 73.96537531167269,
+            "setup_ms": 2.6588821783661842,
+            "forward_ms": 71.3064931333065,
+            "forward_cuda_event_ms": 71.25606536865234,
+            "cow_pages": 8,
+            "effective_q": 2048,
+            "issued_q": 2048,
+            "segments": 4,
+            "causal_qk_pairs": 17302528
+          },
+          {
+            "elapsed_ms": 73.95758293569088,
+            "setup_ms": 2.6477808132767677,
+            "forward_ms": 71.30980212241411,
+            "forward_cuda_event_ms": 71.26118469238281,
+            "cow_pages": 8,
+            "effective_q": 2048,
+            "issued_q": 2048,
+            "segments": 4,
+            "causal_qk_pairs": 17302528
+          },
+          {
+            "elapsed_ms": 73.95819202065468,
+            "setup_ms": 2.6492103934288025,
+            "forward_ms": 71.30898162722588,
+            "forward_cuda_event_ms": 71.26118469238281,
+            "cow_pages": 8,
+            "effective_q": 2048,
+            "issued_q": 2048,
+            "segments": 4,
+            "causal_qk_pairs": 17302528
+          },
+          {
+            "elapsed_ms": 74.00681357830763,
+            "setup_ms": 2.6581967249512672,
+            "forward_ms": 71.34861685335636,
+            "forward_cuda_event_ms": 71.29804992675781,
+            "cow_pages": 8,
+            "effective_q": 2048,
+            "issued_q": 2048,
+            "segments": 4,
+            "causal_qk_pairs": 17302528
+          }
+        ],
+        "zero_means_cancelled_forward": false
+      },
+      {
+        "type": "cost",
+        "context": 16384,
+        "batch": 4,
+        "queries_per_request": 1024,
+        "measurements": [
+          {
+            "elapsed_ms": 144.77653987705708,
+            "setup_ms": 4.488317295908928,
+            "forward_ms": 140.28822258114815,
+            "forward_cuda_event_ms": 140.23269653320312,
+            "cow_pages": 16,
+            "effective_q": 4096,
+            "issued_q": 4096,
+            "segments": 4,
+            "causal_qk_pairs": 35653632
+          },
+          {
+            "elapsed_ms": 144.75938212126493,
+            "setup_ms": 4.490931518375874,
+            "forward_ms": 140.26845060288906,
+            "forward_cuda_event_ms": 140.2142791748047,
+            "cow_pages": 16,
+            "effective_q": 4096,
+            "issued_q": 4096,
+            "segments": 4,
+            "causal_qk_pairs": 35653632
+          },
+          {
+            "elapsed_ms": 144.75616812705994,
+            "setup_ms": 4.489263519644737,
+            "forward_ms": 140.2669046074152,
+            "forward_cuda_event_ms": 140.21530151367188,
+            "cow_pages": 16,
+            "effective_q": 4096,
+            "issued_q": 4096,
+            "segments": 4,
+            "causal_qk_pairs": 35653632
+          },
+          {
+            "elapsed_ms": 144.7427235543728,
+            "setup_ms": 4.489317536354065,
+            "forward_ms": 140.25340601801872,
+            "forward_cuda_event_ms": 140.20095825195312,
+            "cow_pages": 16,
+            "effective_q": 4096,
+            "issued_q": 4096,
+            "segments": 4,
+            "causal_qk_pairs": 35653632
+          }
+        ],
+        "zero_means_cancelled_forward": false
+      },
+      {
+        "type": "end",
+        "wall_s": 10.673348302952945,
+        "allocated": 19223496192,
+        "reserved": 19656605696
+      }
+    ]
+  },
   "capacity-result": {
     "sha256": "b7a55afbda4e8c01aab8927ae88bb7f626d1dc864b60e5fde3a6d2bf97d4e3de",
     "complete": true,
@@ -37103,9 +37443,10 @@
   },
   "heldout_model": {
     "calibration": "4K and 8K, q=1/16, both batch counts",
-    "test": "16K, all nonzero Q",
+    "test": "16K, all nonzero Q including 256/512/1024 extension",
     "constant_ms": 27.243162039667368,
-    "mean_absolute_percentage_error": 0.022853584047815963
+    "mean_absolute_percentage_error": 0.15109032707393721,
+    "original_low_query_mape": 0.022853584047815963
   },
   "profile_analysis": [
     {

@@ -94,15 +94,15 @@ def run(a,emit):
                      greedy=output==expected)
             del source,reference,result,c
     else:
-        for length in (4096,8192,16384):
+        for length in a.contexts:
             reqs=[]
             for i in range(4):
                 ids=torch.randint(100,32000,(1,length),generator=torch.Generator().manual_seed(7300+i)).cuda()
                 prefix=ids[:,:-1]
                 reqs.append((prefix,prefill(model,prefix),[length//2],CacheIdentity.of(rev,prefix,model.dtype)))
             pool=PagePool(model,reqs,spare_pages=16)
-            for batch in (1,4):
-                for width in (0,1,4,16,64,128):
+            for batch in a.batches:
+                for width in a.widths:
                     updates=[(i,list(range(length//2,length//2+width)),reqs[i][3]) for i in range(batch)]
                     measured=[]
                     for repeat in range(5):
@@ -126,6 +126,9 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--mode",choices=("geometry","cost"),required=True)
     p.add_argument("--commit",required=True)
+    p.add_argument("--contexts",type=int,nargs="+",default=[4096,8192,16384])
+    p.add_argument("--widths",type=int,nargs="+",default=[0,1,4,16,64,128])
+    p.add_argument("--batches",type=int,nargs="+",default=[1,4])
     a=p.parse_args()
     with a.output.open("x") as f:
         def emit(**r):
