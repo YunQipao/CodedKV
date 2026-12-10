@@ -49,7 +49,7 @@ def run(a,emit):
     reference={}
     for update in updates:
         packed_trial(model,pool,[update],"fa2_paged",
-                     lambda tables:reference.update({update[0]:pool.materialize(update[0],tables[update[0]])}))
+                     lambda tables:(reference.update({update[0]:pool.materialize(update[0],tables[update[0]])}) or {}))
     n=len(model.model.layers)
     controls={"none":[],"first8":list(range(8)),"last8":list(range(n-8,n)),
               "random8":random.Random(918).sample(range(n),8)}
