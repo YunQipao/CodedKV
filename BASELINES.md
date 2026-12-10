@@ -106,3 +106,8 @@ Phase 2 第一次循环的失败/成功及原始数字均继续保留。新增 V
 
 
 Phase3C补充：几何控制新增同层数前/后/随机对照、两个新真实文档单/双洞；固定页池低Query扫描、显式零Forward、单次CUPTI采集。它们是Reimplemented/Adapted机制先导，不是官方Holemiss。AsymCache固定源构建未等于完整官方运行，不能据此比较吞吐。所有细表和新资源记录见PHASE3C_REPORT、GEOMETRY_CONTROL、EXECUTION_COST和CAPACITY_ANALYSIS。严格Greedy反例与3B封存质量结果保持原判定。
+
+
+## 独立候选项目：SparseReplay
+
+2026-12-10建立独立worktree，继承Phase3C归档9fa0a58。保留既有历史，不复用封存组调参，不创建新公开仓库。研究范围与决定性缺口见本目录PAPER_PLAN.md，当前并未放行正式投稿。共享模型通过运行参数引用，不复制权重。

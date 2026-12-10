@@ -350,3 +350,8 @@ AsymCache 源码的 `vllm/attention/backends/flash_attn.py` 及 `vllm/core/sched
 Phase 3C 补读 ME Layer 作者 HTML §3.1、§4.2 与 Appendix B。其研究用归一化权重高幅通道的能量份额、FFN 投影集中度和残差传播分析异常激活；WeMask 从 ME Layer 起改变 Attention 输入中的指定维度，目标是改善模型表示。这与保持原权重、Token 和 Attention 语义的回放一致性控制不同，不能直接借其消除通道作为本项目无损恢复方法。其 Qwen3-4B 案例聚焦首 Token；本项目目前是中洞 Query 的误差，不应把两者未经干预即等同。可借鉴按层观测与受控替换，但未完成作者代码的本地运行。 [作者全文 §§3–4](https://arxiv.org/html/2605.08504) · [作者代码](https://github.com/darkbluee77/ME_Layer)
 
 本轮再次访问 ECPrefix DOI 与作者书目未取得全文，合法获取仍 BLOCKED；保留机制代理标签，不声称已超过原论文。
+
+
+## 独立候选项目：SparseReplay
+
+2026-12-10建立独立worktree，继承Phase3C归档9fa0a58。保留既有历史，不复用封存组调参，不创建新公开仓库。研究范围与决定性缺口见本目录PAPER_PLAN.md，当前并未放行正式投稿。共享模型通过运行参数引用，不复制权重。

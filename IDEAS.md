@@ -160,3 +160,8 @@ Benchmark：两种公开 trace 的到达时间/热度重放、synthetic 热点�
 - ECPrefix 的 DOI 已找到，全文与 artifact 未取得。布局、负载均衡和读取细节的研究假设继续待核验。
 - PriorityFEC、RISK-KV、ReKV 和 CacheSched 已覆盖各自的 KV 传输/恢复和计算/I/O 协同。创新边界须分别解释可信原始 KV 的可用条件、编码成立条件与原生 replay 的收益条件。
 - BF16 执行形状变化会影响贪心解码。本阶段保留 Qwen3-14B 的正确性失败，即使 KV 相对 L2 和 logits KL 通过。影响范围需在更多模型和真实文档中核查。
+
+
+## 独立候选项目：SparseReplay
+
+2026-12-10建立独立worktree，继承Phase3C归档9fa0a58。保留既有历史，不复用封存组调参，不创建新公开仓库。研究范围与决定性缺口见本目录PAPER_PLAN.md，当前并未放行正式投稿。共享模型通过运行参数引用，不复制权重。
