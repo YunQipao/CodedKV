@@ -71,3 +71,8 @@ Mistral四seed中，不控制、前8、后8、随机8相对单回放最大误差
 AsymCache在离线依赖补齐后，2个job/6分钟和8个job/15分钟实际编译窗口均124超时。后者保留90条Ninja完成记录，尚无可执行官方系统，不能声称A100不支持。CPU启动器合计约21分钟墙钟不是CPU活跃时间，更不是GPU计算。构建缓存与失败记录保留，所有本阶段创建的实验/构建进程已退出。临时下载的7个本机依赖文件在SHA一致并被构建/安装验证后清理，仅保留哈希与远端合法源码；原模型、数据集与其它项目均未删除。
 
 独立worktree分支replaystability-phase3c、sparsereplay-phase3c已建立候选计划，不启动新公开仓库。它们继承主线结果并各有顶层PAPER_PLAN/EXPERIMENTS和独立研究日志；保持尚未达到投稿门槛的判定。准确三处SHA由交付SYNC_STATUS.json核查。
+
+
+### 双参考最终核查
+
+上述40.68%和约1.3%–1.4%以width16单回放为参考。对真正原始Full Prefill，1.7B不控制/first8为41.53%/1.82%；14B为2.50%/4.21%，Mistral为1.88%/1.95%。后两者否证“更接近单回放就代表更正确”的主张。自动表见results/phase3c/processed/reference_errors.md。Paged二请求1.35%仍仅为单请求Paged参考，不作完整Prefill误差结论。
