@@ -110,6 +110,11 @@ def summarize(tag,path):
         reduce=mix
     elif "mechanism" in tag:
         reduce=mechanism
+    elif "shape-control" in tag:
+        reduce=lambda data:[r for r in data if r["type"] in ("gate","shape_timing")]
+    elif tag.startswith("quality"):
+        reduce=lambda data:dict(runtime=[r for r in data if r["type"]=="runtime"],
+                                selection=data[0]["plans"], measures=data[-1]["measures"])
     elif tag=="capacity":
         reduce=capacity
     elif tag=="parity":
