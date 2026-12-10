@@ -166,3 +166,46 @@ CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 120 python -m scripts.phase3a_s
 ```
 
 对照汇总可接收多个 `--quality` 或 `--shape`。可按 `results/phase3a/a100-raw.sha256` 检查私有归档的原始文件内容。
+
+## Phase 3B
+
+运行前选择空闲设备。CUDA 路径依赖实际验证的 PyTorch CUDA 12.8、Transformers 4.57.3、FlashAttention 2.7.3。CPU fixture 无需 FlashAttention。ISA-L 使用已安装的项目副本。每条命令设置 `CODE_SHA`、`RUN`、模型内容目录、输出文件和独占空闲 GPU，记录种子、进程生命周期与 stdout/stderr。原始文件保存在私有运行目录。
+
+```bash
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 timeout 60 python -m scripts.phase3b_paged --device cpu --commit "$CODE_SHA" --output "$RUN/fixture.jsonl"
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 timeout 300 python -m scripts.phase3b_paged --model "$QWEN17" --device cpu --context 640 --case wide --decode 2 --repeats 2 --commit "$CODE_SHA" --output "$RUN/cpu-paged-real.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 300 python -m scripts.phase3b_paged --model "$QWEN17" --context 8192 --context 16384 --profile --commit "$CODE_SHA" --output "$RUN/gpu-paged.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 240 python -m scripts.phase3b_mechanism --model "$QWEN17" --seed 6144 --seed 6151 --commit "$CODE_SHA" --output "$RUN/gpu-mechanism.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 180 python -m scripts.phase3b_shape_control --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/gpu-shape-control.jsonl"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 300 python -m scripts.phase3b_mixed --model "$QWEN17" --device cuda --context 4096 --offers 16 --interval-ms 60 --commit "$CODE_SHA" --output "$RUN/gpu-mixed.jsonl"
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 timeout 150 python -m scripts.phase3b_parity --library "$ISAL" --commit "$CODE_SHA" --output "$RUN/parity.jsonl"
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 timeout 150 python -m scripts.phase3b_capacity --library "$ISAL" --trace "$MOONCAKE_TOOL_TRACE" --commit "$CODE_SHA" --output "$RUN/capacity.jsonl"
+python -m scripts.phase3b_summary --input "gpu-paged=$RUN/gpu-paged.jsonl" --input "parity=$RUN/parity.jsonl" --output "$RUN/summary.json" --figure "$RUN/parity.png"
+```
+
+`phase3b_quality_split` 校验作者版 MultiNews 两个同版本对齐文件，输出含开发清单及封存哈希。先执行 `--plan-only`，可加 `--task qasper` 等分别运行而不改目标组。1.7B 与 14B 用同样的 40 个封存组，使用 `--backend fa2_paged` 评估页式恢复。结果用同历史 logits 和任务分做配对文档 bootstrap；每个任务的两个参考均须单独通过。ROUGE 按 Phase 3A 的独立依赖路径安装。
+
+```bash
+python -m scripts.phase3b_quality_split --source "$MULTINEWS_SOURCE" --target "$MULTINEWS_TARGET" --output "$RUN/multinews-plan.json"
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 480 python -m scripts.phase3b_quality_eval \
+  --qasper "$QASPER" --passage "$PASSAGE" --news-source "$MULTINEWS_SOURCE" --news-target "$MULTINEWS_TARGET" \
+  --templates "$LONG_BENCH_TEMPLATES" --history "$PHASE2_QWEN17" --history "$PHASE2_MODEL2" \
+  --history "$PHASE25_QWEN17" --history "$PHASE25_QWEN14" --model "$QWEN17" \
+  --split test --task qasper --backend fa2_paged --commit "$CODE_SHA" --output "$RUN/quality17-qasper.jsonl"
+```
+
+`--resume` 可接续同封存选择、同模型内容清单和同后端的私有质量 JSONL。只有已有四臂均完成的文档组会被重用，原始超时和部分输出保留。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 300 python -m scripts.phase3b_coded_e2e --model "$QWEN17" --library "$ISAL" --commit "$CODE_SHA" --output "$RUN/coded-e2e.jsonl"
+```
+
+较低 offered 速率试验用 `--interval-ms 480 --recovery-fraction .125`。无修复配对对照用 `--recovery-fraction 0 --policy fixed_batch`，其余输入种子、到达间隔、请求数及生成长度不变。
+
+固定 Q/K/V 的 FP64 数学对照使用下列命令。Nsight Compute 采集时使用 `--nvtx` 和 `phase3b_fa2_paged/` 或 `phase3b_fa2_gather/` 范围，需拥有性能计数器权限。采集的内核样本与未受 profiler 扰动的性能实验分开。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 timeout 160 python -m scripts.phase3b_attention_probe --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/gpu-attention-probe.jsonl"
+```
+
+多进程发起控制试验时，GPU 启动器应在同一项目锁上用 `flock -n` 保持文件描述符直至子进程退出，然后在持锁内核查其它设备作业。单次命令可以直接串行执行。

@@ -1,0 +1,122 @@
+[
+  {
+    "stage": "capacity",
+    "exit": 0,
+    "launcher_wall_s": 4.421
+  },
+  {
+    "stage": "coded-e2e",
+    "exit": 0,
+    "launcher_wall_s": 68.908
+  },
+  {
+    "stage": "cpu-mechanism",
+    "exit": 0,
+    "launcher_wall_s": 190.162
+  },
+  {
+    "stage": "cpu-mixed",
+    "exit": 0,
+    "launcher_wall_s": 18.009
+  },
+  {
+    "stage": "cpu-mixed-low",
+    "exit": 0,
+    "launcher_wall_s": 19.63
+  },
+  {
+    "stage": "cpu-paged-real",
+    "exit": 0,
+    "launcher_wall_s": 90.276
+  },
+  {
+    "stage": "fixture",
+    "exit": 0,
+    "launcher_wall_s": null
+  },
+  {
+    "stage": "gpu-attention-probe",
+    "exit": 0,
+    "launcher_wall_s": 18.171
+  },
+  {
+    "stage": "gpu-mechanism",
+    "exit": 0,
+    "launcher_wall_s": 22.52
+  },
+  {
+    "stage": "gpu-mixed",
+    "exit": 0,
+    "launcher_wall_s": 127.061
+  },
+  {
+    "stage": "gpu-mixed-low",
+    "exit": 0,
+    "launcher_wall_s": 134.247
+  },
+  {
+    "stage": "gpu-mixed-zero-high",
+    "exit": 0,
+    "launcher_wall_s": 41.492
+  },
+  {
+    "stage": "gpu-mixed-zero-low",
+    "exit": 124,
+    "launcher_wall_s": 150.207
+  },
+  {
+    "stage": "gpu-paged",
+    "exit": 0,
+    "launcher_wall_s": 82.53
+  },
+  {
+    "stage": "gpu-shape-control",
+    "exit": 0,
+    "launcher_wall_s": 21.198
+  },
+  {
+    "stage": "ncu-fa2-paged",
+    "exit": 124,
+    "launcher_wall_s": 160.007
+  },
+  {
+    "stage": "parity",
+    "exit": 0,
+    "launcher_wall_s": 21.131
+  },
+  {
+    "stage": "quality-news14",
+    "exit": 124,
+    "launcher_wall_s": 1501.782
+  },
+  {
+    "stage": "quality-news14-resume",
+    "exit": 0,
+    "launcher_wall_s": 353.661
+  },
+  {
+    "stage": "quality-news17",
+    "exit": 0,
+    "launcher_wall_s": 843.894
+  },
+  {
+    "stage": "quality-retrieval14",
+    "exit": 0,
+    "launcher_wall_s": 190.391
+  },
+  {
+    "stage": "quality-retrieval17",
+    "exit": 0,
+    "launcher_wall_s": 316.724
+  },
+  {
+    "stage": "quality14",
+    "exit": 0,
+    "launcher_wall_s": 291.374
+  },
+  {
+    "stage": "quality17",
+    "exit": 0,
+    "launcher_wall_s": 100.94
+  }
+]

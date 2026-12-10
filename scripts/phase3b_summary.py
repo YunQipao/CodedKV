@@ -59,13 +59,17 @@ def mix(rows):
 
 
 def normal_pairs(zero_path,mixed_path):
-    zero=requests([json.loads(l) for l in zero_path.read_bytes().splitlines()])
+    z_rows=[json.loads(l) for l in zero_path.read_bytes().splitlines()]
+    completed_seeds={r["seed"] for r in z_rows if r["type"]=="trial_end"}
+    zero=requests(z_rows)
     mixed=requests([json.loads(l) for l in mixed_path.read_bytes().splitlines()])
-    lookup={(r["seed"],r["index"],r["key"]):r for r in zero}
+    lookup={(r["seed"],r["index"],r["key"]):r for r in zero if r["seed"] in completed_seeds}
     result=[]
     for (method,), group in sorted(bins([r for r in mixed if not r["affected"]],("method",)).items()):
-        pairs=[(lookup[r["seed"],r["index"],r["key"]],r) for r in group]
-        result.append(dict(method=method,paired=len(pairs),
+        pairs=[(lookup[r["seed"],r["index"],r["key"]],r) for r in group if r["seed"] in completed_seeds]
+        if not pairs:
+            continue
+        result.append(dict(method=method,paired=len(pairs),zero_complete_seeds=sorted(completed_seeds),
            **{metric:{"zero_median":median(a[metric] for a,b in pairs),
                       "mixed_median":median(b[metric] for a,b in pairs),
                       "paired_delta_median":median(b[metric]-a[metric] for a,b in pairs)}
@@ -137,6 +141,25 @@ def binned_replay(rows):
                              bins(timings,("case","backend","context")).items())])
 
 
+def attention_probe(rows):
+    groups=bins([row for row in rows if row["type"]=="probe"],("route","width"))
+    return dict(
+        route_summary=[
+            dict(route=route,width=width,n=len(group),
+                 largest_relative_vs_fp64=max(row["vs_fp64"]["relative_l2"] for row in group),
+                 largest_relative_vs_width16=max(
+                     (row["vs_width16"]["relative_l2"] for row in group if row["vs_width16"] is not None),
+                     default=None))
+            for (route,width),group in sorted(groups.items())
+        ],
+        unsupported=[
+            dict(route=route,width=width,n=len(group))
+            for (route,width),group in sorted(bins(
+                [row for row in rows if row["type"]=="unavailable_route"],("route","width")).items())
+        ],
+    )
+
+
 def mechanism(rows):
     def maximum(r,key):
         return max(r[key],key=lambda d:d["relative_l2"])
@@ -154,12 +177,18 @@ def mechanism(rows):
 def summarize(tag,path):
     raw=path.read_bytes()
     rows=[json.loads(line) for line in raw.splitlines()]
-    if rows[-1]["type"]!="end":
-        raise ValueError(f"{tag} did not finish")
+    complete=rows[-1]["type"]=="end"
+    if not complete:
+        if not tag.startswith("gpu-mixed-zero"):
+            raise ValueError(f"{tag} did not finish")
+        closed={(r["method"],r["seed"]) for r in rows if r["type"]=="trial_end"}
+        rows=[r for r in rows if r["type"]!="request" or (r["method"],r["seed"]) in closed]
     if "mixed" in tag:
         reduce=mix
     elif "mechanism" in tag:
         reduce=mechanism
+    elif "attention-probe" in tag:
+        reduce=attention_probe
     elif "shape-control" in tag:
         reduce=lambda data:[r for r in data if r["type"] in ("gate","shape_timing")]
     elif tag.startswith("quality"):
@@ -172,7 +201,8 @@ def summarize(tag,path):
         reduce=parity
     else:
         reduce=binned_replay
-    return dict(sha256=hashlib.sha256(raw).hexdigest(),meta=rows[0],end=rows[-1],measurements=reduce(rows))
+    return dict(sha256=hashlib.sha256(raw).hexdigest(),meta=rows[0],
+                end=rows[-1] if complete else None,complete=complete,measurements=reduce(rows))
 
 
 def plot(summary,path):
