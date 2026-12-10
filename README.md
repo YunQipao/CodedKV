@@ -14,3 +14,6 @@ Phase 3B 的页式 Ragged、数值机制与 Parity 增量见 [阶段报告](PHAS
 ## Phase 3C
 
 阶段为PARTIAL：新增匹配几何控制、跨模型诊断、固定页池成本、Profiler和容量曲线；未宣称生产Goodput或回放特有误差理论。请先读[阶段报告](PHASE3C_REPORT.md)和[论文准备](PAPER_READINESS.md)。候选项目记录在research/，模型与原始文本不公开。历史分支与封存测试保留。
+
+
+本worktree是ReplayStability候选研究记录，已与CodedKV-Read主工作树隔离。PAPER_PLAN.md规定当前范围；src/configs/results继承相同可审计代码。不是已完成新论文系统。
