@@ -241,3 +241,10 @@ python -m scripts.phase3c_probe --model "$MISTRAL" --mode geometry --commit "$CO
 python -m scripts.phase3c_text --model "$MISTRAL" --tokenizer-impl native-json --source "$QASPER" --history "$PRIVATE_HISTORY" --commit "$CODE_SHA" --output "$RUN/mistral-newtext.jsonl"
 python -m scripts.phase3c_budget --peak-mib 23000 --isolated --log "$RUN/profile-resource.jsonl" -- timeout 150 python -m scripts.phase3c_profile --model "$QWEN17" --commit "$CODE_SHA" --output "$RUN/profile.jsonl"
 ```
+
+
+```bash
+python -m scripts.phase3c_budget --peak-mib 30000 --isolated --log "$RUN/boundary-resource.jsonl" -- timeout 180 python -m scripts.phase3c_probe --model "$QWEN17" --mode cost --contexts 16384 --widths 256 512 1024 --commit "$CODE_SHA" --output "$RUN/boundary.jsonl"
+```
+
+自动summary保留低Query原测试域2.29%与扩展域15.11%两种误差，不得隐去大Query后重新报告全范围模型精度。原模型的校准输入没有变。

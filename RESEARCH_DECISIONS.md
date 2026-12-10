@@ -69,3 +69,6 @@ SparseReplay **CONDITIONAL GO**：1–128Query墙钟近似平台可复查，但P
 CodedKV-Read **CONDITIONAL GO**，仅限合法完整回放消除与容量区间：CPU真实Trace顺序扫描出现同二节点容错的78–121次RS命中增量；没有新Parity GPU/Goodput。暂停复杂全局调度，先测真实最后一片的完整边际路径。ECPrefix完整复现仍BLOCKED。分层方向保留EXPLORE且暂缓投入。
 
 全部结论见PHASE3C_REPORT.md，不升级为整个领域NO-GO。未校准仿真不参与本轮系统收益判定。
+
+
+Phase3C跨页补充：常数成本模型扩展至每请求1024Query后MAPE15.11%，否证其全形状可用的假设，不否证低Query局部平台。真正优化需先通过成熟执行器和简单分段查表比较，不能直接提出复杂在线规划。AsymCache当前是限定窗口构建PARTIAL，非A100能力NO-GO。

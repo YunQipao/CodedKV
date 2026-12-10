@@ -1,6 +1,14 @@
 {
   "runs": [
     {
+      "run": "boundary/resource.jsonl",
+      "launcher_elapsed_s": 21.17138361930847,
+      "observed_gpu_used_peak_mib": 19265,
+      "multiprocess_samples": 0,
+      "exit_code": 0,
+      "planned_peak_mib": 30000
+    },
+    {
       "run": "family/geometry.resource.jsonl",
       "launcher_elapsed_s": 57.57888150215149,
       "observed_gpu_used_peak_mib": 15543,
@@ -89,5 +97,5 @@
       "planned_peak_mib": 35500
     }
   ],
-  "note": "Sampled device totals include concurrent processes. Launcher elapsed and sampled utilization are not GPU active time."
+  "note": "Sampled totals include concurrent processes. These intervals are not active GPU time."
 }
