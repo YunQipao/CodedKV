@@ -1,5 +1,6 @@
 """Controlled Qwen3 replay comparison with packed queries and COW pages."""
 import argparse
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import resource
@@ -28,7 +29,7 @@ def profiler(device):
     return torch.profiler.profile(activities=activities, record_shapes=False)
 
 
-def packed_trial(model, pool, updates, backend, inspect=None):
+def packed_trial(model, pool, updates, backend, inspect=None, *, nvtx=False):
     device = pool.device
     sync(device)
     start = time.perf_counter()
@@ -40,7 +41,8 @@ def packed_trial(model, pool, updates, backend, inspect=None):
         events = [torch.cuda.Event(enable_timing=True) for _ in range(2)] if device.type=="cuda" else None
         if events:
             events[0].record()
-        forward_packed(model, pool, batch, backend)
+        with torch.cuda.nvtx.range(f"phase3b_{backend}") if nvtx else nullcontext():
+            forward_packed(model, pool, batch, backend)
         if events:
             events[1].record()
         sync(device)
@@ -137,7 +139,7 @@ def run(args,emit):
             accepted=[]
             for backend in backends:
                 diag = packed_trial(net,pool,updates,backend,
-                                    lambda tables: correctness(net,pool,active,inputs,tables,args.decode))
+                                    lambda tables: correctness(net,pool,active,inputs,tables,args.decode), nvtx=args.nvtx)
                 emit(type="gate",context=length,case=case,backend=backend,**diag)
                 if diag["accepted"]:
                     accepted.append(backend)
@@ -151,7 +153,7 @@ def run(args,emit):
                         timing.update(effective_q=sum(widths),issued_q=sum(
                             max(widths[i] for i in g)*len(g) for g in groups))
                     else:
-                        timing=packed_trial(net,pool,updates,method)
+                        timing=packed_trial(net,pool,updates,method,nvtx=args.nvtx)
                     emit(type="timing",context=length,case=case,backend=method,warm=repeat<0,
                          repeat=repeat,widths=widths,**timing)
             if args.profile and case=="wide" and accepted:
@@ -180,7 +182,10 @@ if __name__ == "__main__":
     parser.add_argument("--seed",type=int,default=4096)
     parser.add_argument("--repeats",type=int,default=3)
     parser.add_argument("--profile",action="store_true")
+    parser.add_argument("--nvtx",action="store_true",help="mark packed forward for external CUDA profiling")
     args=parser.parse_args()
+    if args.nvtx and args.device != "cuda":
+        parser.error("NVTX instrumentation requires CUDA")
     args.context=args.context or [8192 if args.model else 192]
     with args.output.open("x") as file:
         def emit(**row):
