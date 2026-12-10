@@ -128,7 +128,8 @@ def task_score(task, prediction, answers, rouge):
     return max(values)
 
 
-def evaluate(model, tokenizer, templates, identity_digest, device, eos, rouge, cases, emit):
+def evaluate(model, tokenizer, templates, identity_digest, device, eos, rouge, cases, emit,
+             *, split="development", scorer=task_score):
     import torch
 
     from scripts.phase25_drift import comparison, prefill, rel_error
@@ -178,9 +179,9 @@ def evaluate(model, tokenizer, templates, identity_digest, device, eos, rouge, c
 
         def sample(method, free, aligned, free_ms, aligned_ms, ready_ms=None, replay_ms=None, kv_l2=None):
             prediction = tokenizer.decode(free, skip_special_tokens=True)
-            emit(type="sample", status="ok", split="development", dataset=task, document=group,
+            emit(type="sample", status="ok", split=split, dataset=task, document=group,
                  record_id=row["_id"], method=method, prompt_tokens=len(tokens), original_prompt_tokens=raw_count,
-                 generated_tokens=len(free), tokens=free, score=task_score(task, prediction, row["answers"], rouge),
+                 generated_tokens=len(free), tokens=free, score=scorer(task, prediction, row["answers"], rouge),
                  vs_full=compare(reference, reference_logits, reference, aligned, free),
                  vs_matched=compare(matched, matched_logits, reference, aligned, free),
                  aligned_steps=len(reference), free_generation_wall_ms=free_ms,
@@ -204,7 +205,7 @@ def evaluate(model, tokenizer, templates, identity_digest, device, eos, rouge, c
             single(task, group, row)
         except Exception as error:
             failed += 1
-            emit(type="failure", status="failed", split="development", dataset=task,
+            emit(type="failure", status="failed", split=split, dataset=task,
                  document=group, record_id=row["_id"], error_type=type(error).__name__, message=str(error))
     return failed
 

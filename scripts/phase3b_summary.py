@@ -1,0 +1,163 @@
+"""Auditable aggregates from Phase 3B JSONL runs, with an optional comparison figure."""
+import argparse
+from collections import defaultdict
+import hashlib
+import json
+from pathlib import Path
+from statistics import mean, median
+
+
+def percentile(values,p):
+    values=sorted(values)
+    index=(len(values)-1)*p
+    low=int(index)
+    return values[low]+(index-low)*(values[min(low+1,len(values)-1)]-values[low])
+
+
+def bins(rows,keys):
+    acc=defaultdict(list)
+    for row in rows:
+        acc[tuple(row[k] for k in keys)].append(row)
+    return acc
+
+
+def requests(rows):
+    return [r for r in rows if r["type"]=="request"]
+
+
+def mix(rows):
+    config=rows[0]
+    counts={r["method"]:r["offers"] for r in rows if r["type"]=="trial_end"}
+    tests=bins(requests(rows),("method",))
+    fixed={(r["seed"],r["index"]):r["output_sha"] for r in tests[("fixed_batch",)]}
+    def hits(r):
+        return r["ttft_ms"]<=config["ttft_slo_ms"] and r["tpot_ms"]<=config["tpot_slo_ms"]
+    result=[]
+    for (m,),records in sorted(tests.items()):
+        per_seed=bins(records,("seed",))
+        flows={x["seed"]:x["elapsed_ms"] for x in rows
+               if x["type"]=="trial_end" and x["method"]==m}
+        if not all(len(group)==counts[m] for group in per_seed.values()):
+            raise ValueError("incomplete trial")
+        result.append(dict(method=m,offered=len(records),
+                           successful=sum(r["output_tokens"]==config["per_request_output"] for r in records),
+                           slo_passing=sum(map(hits,records)),
+                           goodput_rps=1000*sum(map(hits,records))/sum(flows.values()),
+                           output_tokens_per_s=sum(r["output_tokens"] for r in records)*1000/sum(flows.values()),
+                           matches_fixed=sum(r["output_sha"]==fixed[r["seed"],r["index"]] for r in records),
+                           classes=[
+                               dict(affected=affected,n=len(group),q_before=sum(r["initial_q"] for r in group),
+                                    q_issued=sum(r["issued_q"] for r in group),slo_passing=sum(map(hits,group)),
+                                    ttft_median_ms=median(r["ttft_ms"] for r in group),
+                                    ttft_p95_ms=percentile([r["ttft_ms"] for r in group],.95),
+                                    tpot_median_ms=median(r["tpot_ms"] for r in group),
+                                    max_itl_of_request_median_ms=median(r["max_itl_ms"] for r in group))
+                               for (affected,),group in sorted(bins(records,("affected",)).items())]))
+    return result
+
+
+def parity(rows):
+    return [dict(scenario=s,method=m,offered=len(group),exact_bytes=all(r["exact"] for r in group),
+                 fully_recovered=sum(r["available"]==4 for r in group),
+                 parity_independent_shards=sum(r["independent_recovered"] for r in group),
+                 parity_used=sum(r["parity_used"] for r in group),
+                 parity_requested=sum(r["parity_requested"] for r in group),
+                 bind_us_median=median(r["bind_ns"] for r in group)/1e3,
+                 bind_us_p95=percentile([r["bind_ns"] for r in group],.95)/1e3,
+                 worker_cpu_total_ms=sum(r["worker_cpu_ns"] or 0 for r in group)/1e6,
+                 bytes=sum(r["received_bytes"] for r in group))
+            for (s,m),group in sorted(bins(requests(rows),("scenario","method")).items())]
+
+
+def capacity(rows):
+    return [dict(loss=loss,method=method,layouts=len(group),
+                 **{key:mean(r[key] for r in group) for key in ("offered","evictions","resident_hits",
+                    "exact_hits","resident_objects","available_original_shards","parity_recovered_shards")})
+            for (loss,method),group in sorted(bins([r for r in rows if r["type"]=="trial"],("loss","method")).items())]
+
+
+def binned_replay(rows):
+    timings=[r for r in rows if r["type"]=="timing" and not r["warm"]]
+    return dict(gates=[r for r in rows if r["type"]=="gate"],
+                profiles=[r for r in rows if r["type"]=="profile"],
+                timings=[dict(case=case,backend=backend,context=context,n=len(group),
+                              issued_q=group[0]["issued_q"],effective_q=group[0]["effective_q"],
+                              medians_ms={m:median(r[m] for r in group) for m in ("elapsed_ms","setup_ms","forward_ms")})
+                         for (case,backend,context),group in sorted(
+                             bins(timings,("case","backend","context")).items())])
+
+
+def mechanism(rows):
+    def maximum(r,key):
+        return max(r[key],key=lambda d:d["relative_l2"])
+    return [dict(type=r["type"],seed=r["seed"],width=r["width"],layer_patched=r.get("layer"),
+                 worst_vs_width16=maximum(r,"kv_vs_width16"),
+                 **({} if "local_projection" not in r else
+                    dict(worst_vs_full=maximum(r,"kv_vs_full"),
+                         worst_shape_only_local=max(c["shape_only"]["relative_l2"] for c in r["local_projection"]),
+                         worst_observed_operator=maximum(r,"operators"),
+                         first_fork=r["decode"]["first_free_fork"],
+                         kl=r["decode"]["kl"],delta_nll=r["decode"]["delta_nll"])))
+            for r in rows if "kv_vs_width16" in r]
+
+
+def summarize(tag,path):
+    raw=path.read_bytes()
+    rows=[json.loads(line) for line in raw.splitlines()]
+    if rows[-1]["type"]!="end":
+        raise ValueError(f"{tag} did not finish")
+    if "mixed" in tag:
+        reduce=mix
+    elif "mechanism" in tag:
+        reduce=mechanism
+    elif tag=="capacity":
+        reduce=capacity
+    elif tag=="parity":
+        reduce=parity
+    else:
+        reduce=binned_replay
+    return dict(sha256=hashlib.sha256(raw).hexdigest(),meta=rows[0],end=rows[-1],measurements=reduce(rows))
+
+
+def plot(summary,path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    result=summary["parity"]["measurements"]
+    scenarios=("normal","one_absent","two_slow","three_absent")
+    methods=("originals","legacy_lock","background_all","conditional")
+    palette=("#9e7375","#a16a36","#2b817a","#627ba7")
+    index={(d["scenario"],d["method"]):d for d in result}
+    fig,axes=plt.subplots(1,2,figsize=(10,3.6),layout="constrained")
+    for i,(m,color) in enumerate(zip(methods,palette)):
+        positions=[j+(i-1.5)*.18 for j in range(len(scenarios))]
+        group=[index[s,m] for s in scenarios]
+        axes[0].bar(positions,[d["fully_recovered"] for d in group],width=.17,color=color,
+                    label=m.replace("_"," "))
+        axes[1].bar(positions,[d["bind_us_median"] for d in group],width=.17,color=color)
+    axes[0].legend(frameon=False,fontsize=8)
+    axes[0].set_ylabel("Complete stripes / 72 offers")
+    axes[1].set_yscale("log")
+    axes[1].set_ylabel("Median binding time (μs, log scale)")
+    for ax in axes:
+        ax.set_xticks(range(len(scenarios)),[s.replace("_","\n") for s in scenarios])
+        ax.set_axisbelow(True)
+        ax.grid(axis="y",alpha=.2)
+        ax.spines[["top","right"]].set_visible(False)
+    fig.suptitle("TCP / ISA-L pilot · 12 ms binding cutoff")
+    fig.savefig(path,dpi=160)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--input",type=str,action="append",required=True,metavar="TAG=JSONL")
+    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--figure",type=Path)
+    args=p.parse_args()
+    result={tag:summarize(tag,Path(path)) for tag,path in (s.split("=",1) for s in args.input)}
+    with args.output.open("x") as f:
+        json.dump(result,f,indent=2,allow_nan=False)
+        f.write("\n")
+    if args.figure:
+        plot(result,args.figure)
