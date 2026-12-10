@@ -79,6 +79,30 @@ def analyze(records,plans,split):
     return results
 
 
+def completed_groups(path,plans,split,manifest,backend):
+    """Reuse only complete four-arm groups from the same sealed run identity."""
+    data=path.read_bytes()
+    prior=[]
+    lines=data.splitlines()
+    for index,line in enumerate(lines):
+        try:
+            prior.append(json.loads(line))
+        except json.JSONDecodeError:
+            if index+1!=len(lines) or data.endswith(b"\n"):
+                raise
+    if not prior or prior[0]["split"]!=split or prior[0]["plans"]!=plans:
+        raise ValueError("resume selection differs from the current sealed protocol")
+    runtime=next(row for row in prior if row["type"]=="runtime")
+    if runtime["manifest"]!=manifest or runtime["replay_backend"]!=backend:
+        raise ValueError("resume model or replay backend changed")
+    grouped={}
+    for row in prior:
+        if row["type"]=="sample" and row["status"]=="ok":
+            grouped.setdefault((row["dataset"],row["document"]),{})[row["method"]]=row
+    expected={"full_prefill","matched_full_hit","chunked_prefill_256","query_hole"}
+    return {key:tuple(samples.values()) for key,samples in grouped.items() if set(samples)==expected}
+
+
 def recover_paged(model, prefix, original, positions, expected, actual):
     from src.kv_cache.phase3b_paged import PagePool, ReplayBatch, forward_packed
 
@@ -121,6 +145,16 @@ def run(args,emit):
     def capture(**row):
         records.append(row)
         emit(**row)
+    if args.resume:
+        finished=completed_groups(args.resume,plans,args.split,revision,args.backend)
+        case_ids={(task,group) for task,group,_ in cases}
+        if not set(finished).issubset(case_ids):
+            raise ValueError("resume contains unknown evaluation groups")
+        emit(type="resume",source_sha256=sha256(args.resume),reused_groups=len(finished))
+        for samples in finished.values():
+            for row in samples:
+                capture(**row)
+        cases=[r for r in cases if (r[0],r[1]) not in finished]
     with torch.inference_mode():
         failed=evaluate(model,tokenizer,templates,revision,device,eos,Rouge(),cases,capture,
                         split=args.split,scorer=score,
@@ -141,6 +175,7 @@ if __name__=="__main__":
     p.add_argument("--commit",required=True)
     p.add_argument("--split",choices=("development","test"),required=True)
     p.add_argument("--plan-only",action="store_true")
+    p.add_argument("--resume",type=Path)
     args=p.parse_args()
     if not args.plan_only and not args.model:
         p.error("a pinned model is required for scoring")

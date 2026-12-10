@@ -28,7 +28,8 @@ def ingest(checker,pending,object_):
     return verified,recovered,time.thread_time_ns()-start
 
 
-async def read_background(lanes, codec, obj, delays, absent, offer_ns, cutoff, method, pool):
+async def read_background(lanes, codec, obj, delays, absent, offer_ns, cutoff, method, pool,
+                          *, admission=None, publish=None):
     stop=asyncio.Event()
     tasks={}
     verified={}
@@ -76,12 +77,17 @@ async def read_background(lanes, codec, obj, delays, absent, offer_ns, cutoff, m
 
     coordinator=asyncio.create_task(maintain())
     try:
-        await asyncio.sleep(max(0,(cutoff-NOW())/1e9))
+        if admission is None:
+            await asyncio.sleep(max(0,(cutoff-NOW())/1e9))
+        else:
+            await admission.wait()
         start=NOW()
         originals={i:data for i,data in verified.items() if i<codec.k}
         result=originals if len(originals)==codec.k or not decoded else decoded
         stop.set()
         bind_ns=NOW()-start
+        if publish is not None:
+            publish.set_result((result,tuple(sorted(originals)),bind_ns))
     finally:
         stop.set()
         try:

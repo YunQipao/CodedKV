@@ -69,6 +69,26 @@ def parity(rows):
             for (s,m),group in sorted(bins(requests(rows),("scenario","method")).items())]
 
 
+def coded_e2e(rows):
+    results=[]
+    for (scenario,method), group in sorted(bins(requests(rows),("scenario","method")).items()):
+        intervals=bins(group,("seed",))
+        length=sum(max(r["finished_ms"] for r in g) for g in intervals.values())
+        passing=sum(r["ttft_ms"]<=400 and r["tpot_ms"]<=75 for r in group)
+        results.append(dict(scenario=scenario,method=method,offered=len(group),slo_passing=passing,
+                            goodput_rps=passing*1000/length,exact_bytes=all(r["exact_bytes"] for r in group),
+                            top1_matches=sum(r["top1"] for r in group),
+                            repaired_shards=sum(r["repaired_by_parity"] for r in group),
+                            replay_tokens=sum(r["replay_tokens"] for r in group),
+                            received_bytes=sum(r["received_bytes"] for r in group),
+                            ttft_median_ms=median(r["ttft_ms"] for r in group),
+                            tpot_median_ms=median(r["tpot_ms"] for r in group),
+                            gpu_admission_queue_median_ms=median(r["queue_ms"] for r in group),
+                            bind_us_median=median(r["bind_us"] for r in group),
+                            worker_cpu_ns_total=sum(r["worker_cpu_ns"] or 0 for r in group)))
+    return results
+
+
 def capacity(rows):
     return [dict(loss=loss,method=method,layouts=len(group),
                  **{key:mean(r[key] for r in group) for key in ("offered","evictions","resident_hits",
@@ -115,6 +135,8 @@ def summarize(tag,path):
     elif tag.startswith("quality"):
         reduce=lambda data:dict(runtime=[r for r in data if r["type"]=="runtime"],
                                 selection=data[0]["plans"], measures=data[-1]["measures"])
+    elif tag=="coded-e2e":
+        reduce=coded_e2e
     elif tag=="capacity":
         reduce=capacity
     elif tag=="parity":
@@ -154,11 +176,43 @@ def plot(summary,path):
     fig.savefig(path,dpi=160)
 
 
+def plot_replay(summary,path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    cells=summary["gpu-paged"]["measurements"]["timings"]
+    chosen={("wide",8192):"8K wide",("wide",16384):"16K wide",("shrunk",16384):"16K shrunk"}
+    methods={"padded":("Dense padding","#876c87"),"bucketed":("Width buckets","#a99167"),
+             "fa2_gather":("FA2 gather","#6082a2"),"fa2_paged":("FA2 paged","#307c73")}
+    lookup={(r["case"],r["context"],r["backend"]):r for r in cells}
+    fig,ax=plt.subplots(figsize=(9,4.3),layout="constrained")
+    for i,(method,(label,color)) in enumerate(methods.items()):
+        for j,(case,context) in enumerate(chosen):
+            record=lookup.get((case,context,method))
+            if record is None:
+                continue
+            ax.bar(j+(i-1.5)*.19,record["medians_ms"]["elapsed_ms"],width=.18,
+                   color=color,label=label)
+            label=None
+    ax.set_ylabel("Median replay wall time (ms)")
+    ax.set_xticks(range(len(chosen)),chosen.values())
+    ax.set_axisbelow(True)
+    ax.grid(axis="y",alpha=.23)
+    ax.spines[["top","right"]].set_visible(False)
+    ax.legend(frameon=False)
+    ax.set_title("Qwen3-1.7B BF16 replay on A100")
+    ax.text(.01,.97,"Three repetitions per admitted cell; absent bars failed the gate",
+            transform=ax.transAxes,va="top",fontsize=8)
+    fig.savefig(path,dpi=160)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input",type=str,action="append",required=True,metavar="TAG=JSONL")
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--figure",type=Path)
+    p.add_argument("--replay-figure",type=Path)
     args=p.parse_args()
     result={tag:summarize(tag,Path(path)) for tag,path in (s.split("=",1) for s in args.input)}
     with args.output.open("x") as f:
@@ -166,3 +220,5 @@ if __name__=="__main__":
         f.write("\n")
     if args.figure:
         plot(result,args.figure)
+    if args.replay_figure:
+        plot_replay(result,args.replay_figure)
