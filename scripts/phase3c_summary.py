@@ -83,3 +83,14 @@ summary['heldout_model']['original_low_query_mape']=sum(abs(fit-median(x['elapse
 summary['heldout_model']['test']='16K, all nonzero Q including 256/512/1024 extension'
 (out/'processed/summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 print('Extended test MAPE:',summary['heldout_model']['mean_absolute_percentage_error'])
+
+lines=['| Model | Control | Max selected-KV L2 vs singleton | Max selected-KV L2 vs full prefill | Greedy equal to singleton |','|---|---|---:|---:|---:|']
+for data in summary.values():
+    if not isinstance(data,dict) or 'rows' not in data:continue
+    rs=[x for x in data['rows'] if x.get('type')=='geometry']
+    if not rs:continue
+    model=next(x['model'] for x in data['rows'] if x.get('type')=='meta')
+    for control in ('none','first8','last8','random8'):
+        chosen=[x for x in rs if x['control']==control]
+        lines.append(f"| {model} | {control} | {max(x['max_vs_single']['relative_l2'] for x in chosen):.6f} | {max(x['max_vs_full']['relative_l2'] for x in chosen):.6f} | {sum(x['greedy'] for x in chosen)}/{len(chosen)} |")
+(out/'processed/reference_errors.md').write_text('\n'.join(lines)+'\n')
