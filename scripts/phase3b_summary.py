@@ -56,6 +56,33 @@ def mix(rows):
     return result
 
 
+def normal_pairs(zero_path,mixed_path):
+    zero=requests([json.loads(l) for l in zero_path.read_bytes().splitlines()])
+    mixed=requests([json.loads(l) for l in mixed_path.read_bytes().splitlines()])
+    lookup={(r["seed"],r["index"],r["key"]):r for r in zero}
+    result=[]
+    for (method,), group in sorted(bins([r for r in mixed if not r["affected"]],("method",)).items()):
+        pairs=[(lookup[r["seed"],r["index"],r["key"]],r) for r in group]
+        result.append(dict(method=method,paired=len(pairs),
+           **{metric:{"zero_median":median(a[metric] for a,b in pairs),
+                      "mixed_median":median(b[metric] for a,b in pairs),
+                      "paired_delta_median":median(b[metric]-a[metric] for a,b in pairs)}
+              for metric in ("ttft_ms","tpot_ms","max_itl_ms")}))
+    return result
+
+
+def quality(rows):
+    groups=bins([r for r in rows if r["type"]=="sample" and r["status"]=="ok"],("dataset","method"))
+    return dict(runtime=[r for r in rows if r["type"]=="runtime"], selection=rows[0]["plans"],
+                measures=rows[-1]["measures"],
+                comparisons=[dict(dataset=dataset,method=method,n=len(group),mean_score=mean(r["score"] for r in group),
+                    exact_vs_full=sum(r["vs_full"]["whole_match"] for r in group),
+                    exact_vs_hit=sum(r["vs_matched"]["whole_match"] for r in group),
+                    matched_mean_kl=mean(r["vs_matched"]["kl"] for r in group),
+                    matched_mean_delta_nll=mean(r["vs_matched"]["delta_nll"] for r in group))
+                  for (dataset,method),group in sorted(groups.items())])
+
+
 def parity(rows):
     return [dict(scenario=s,method=m,offered=len(group),exact_bytes=all(r["exact"] for r in group),
                  fully_recovered=sum(r["available"]==4 for r in group),
@@ -133,8 +160,7 @@ def summarize(tag,path):
     elif "shape-control" in tag:
         reduce=lambda data:[r for r in data if r["type"] in ("gate","shape_timing")]
     elif tag.startswith("quality"):
-        reduce=lambda data:dict(runtime=[r for r in data if r["type"]=="runtime"],
-                                selection=data[0]["plans"], measures=data[-1]["measures"])
+        reduce=quality
     elif tag=="coded-e2e":
         reduce=coded_e2e
     elif tag=="capacity":
@@ -203,7 +229,7 @@ def plot_replay(summary,path):
     ax.spines[["top","right"]].set_visible(False)
     ax.legend(frameon=False)
     ax.set_title("Qwen3-1.7B BF16 replay on A100")
-    ax.text(.01,.97,"Three repetitions per admitted cell; absent bars failed the gate",
+    ax.text(.01,.97,"Three repetitions per admitted cell. Missing bar failed the gate.",
             transform=ax.transAxes,va="top",fontsize=8)
     fig.savefig(path,dpi=160)
 
@@ -245,6 +271,10 @@ if __name__=="__main__":
     args=p.parse_args()
     sources={tag:Path(path) for tag,path in (s.split("=",1) for s in args.input)}
     result={tag:summarize(tag,path) for tag,path in sources.items()}
+    if "gpu-mixed-zero-high" in sources and "gpu-mixed" in sources:
+        result["paired_normal_high"]=normal_pairs(sources["gpu-mixed-zero-high"],sources["gpu-mixed"])
+    if "gpu-mixed-zero-low" in sources and "gpu-mixed-low" in sources:
+        result["paired_normal_low"]=normal_pairs(sources["gpu-mixed-zero-low"],sources["gpu-mixed-low"])
     with args.output.open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
         f.write("\n")
