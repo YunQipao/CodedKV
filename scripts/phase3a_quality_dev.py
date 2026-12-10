@@ -129,12 +129,14 @@ def task_score(task, prediction, answers, rouge):
 
 
 def evaluate(model, tokenizer, templates, identity_digest, device, eos, rouge, cases, emit,
-             *, split="development", scorer=task_score):
+             *, split="development", scorer=task_score, recover=None):
     import torch
 
     from scripts.phase25_drift import comparison, prefill, rel_error
     from scripts.phase25_quality import generate
     from src.kv_cache.replay import CacheIdentity, replay
+
+    repairer = recover or replay
 
     def compare(ref_free, ref_aligned, reference, forced, free):
         delta = comparison(reference, ref_aligned, ref_free, forced, free)
@@ -194,7 +196,7 @@ def evaluate(model, tokenizer, templates, identity_digest, device, eos, rouge, c
         chunked, chunked_ms = timed(device, lambda: prefill(model, prefix, chunk=CHUNK))
         sample("chunked_prefill_256", *decode(chunked), ready_ms=chunked_ms)
         del chunked
-        repaired, recovery_ms = timed(device, lambda: replay(model, prefix, original, positions, ident, ident))
+        repaired, recovery_ms = timed(device, lambda: repairer(model, prefix, original, positions, ident, ident))
         kv_delta = [rel_error(old[..., positions, :], new[..., positions, :])
                     for a, b in zip(original, repaired) for old, new in zip(a, b)]
         sample("query_hole", *decode(repaired), ready_ms=source_ms, replay_ms=recovery_ms, kv_l2=kv_delta)

@@ -44,6 +44,9 @@ def select(args):
         cases.append(("multi_news",group,{"_id":str(idx),"context":source[idx],"answers":[target[idx]]}))
     plan["multi_news"]=dict(source_sha256=sha256(args.news_source),target_sha256=sha256(args.news_target),
                             eligible=len(ordered),invalid_rows=invalid,selected=end-first)
+    if args.task:
+        cases = [row for row in cases if row[0] in args.task]
+        plan = {name: data for name,data in plan.items() if name in args.task}
     return cases,plan,history
 
 
@@ -76,6 +79,18 @@ def analyze(records,plans,split):
     return results
 
 
+def recover_paged(model, prefix, original, positions, expected, actual):
+    from src.kv_cache.phase3b_paged import PagePool, ReplayBatch, forward_packed
+
+    if expected != actual:
+        raise ValueError("page revision mismatch")
+    pool=PagePool(model,[(prefix,original,positions,actual)],spare_pages=2)
+    work=[(0,positions,actual)]
+    with pool.borrow(work) as (tables,_):
+        forward_packed(model,pool,ReplayBatch(pool,work,tables),"fa2_paged")
+        return pool.materialize(0,tables[0])
+
+
 def run(args,emit):
     cases,plans,history=select(args)
     emit(type="selection",split=args.split,plans=plans,history=history,commit=args.commit,
@@ -100,6 +115,7 @@ def run(args,emit):
     eos=model.generation_config.eos_token_id
     eos={eos} if isinstance(eos,int) else set(eos or [])
     emit(type="runtime",manifest=revision,model=args.model.name,gpu=torch.cuda.get_device_name(),
+         replay_backend=args.backend,
          torch=torch.__version__,cuda=torch.version.cuda)
     records=[]
     def capture(**row):
@@ -107,7 +123,8 @@ def run(args,emit):
         emit(**row)
     with torch.inference_mode():
         failed=evaluate(model,tokenizer,templates,revision,device,eos,Rouge(),cases,capture,
-                        split=args.split,scorer=score)
+                        split=args.split,scorer=score,
+                        recover=recover_paged if args.backend=="fa2_paged" else None)
     emit(type="end",split=args.split,failed=failed,measures=analyze(records,plans,args.split),
          peak_allocated=torch.cuda.max_memory_allocated(),wall_s=time.perf_counter()-started)
     return int(failed>0)
@@ -119,6 +136,8 @@ if __name__=="__main__":
         p.add_argument("--"+name,required=True,type=Path)
     p.add_argument("--history",required=True,type=Path,action="append")
     p.add_argument("--model",type=Path)
+    p.add_argument("--task",choices=("qasper","passage_retrieval_en","multi_news"),action="append")
+    p.add_argument("--backend",choices=("dense","fa2_paged"),default="dense")
     p.add_argument("--commit",required=True)
     p.add_argument("--split",choices=("development","test"),required=True)
     p.add_argument("--plan-only",action="store_true")
