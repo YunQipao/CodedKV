@@ -2,7 +2,7 @@
 import argparse,hashlib,json,time
 from pathlib import Path
 import torch
-from transformers import AutoModelForCausalLM,AutoTokenizer
+from transformers import AutoModelForCausalLM,AutoTokenizer,PreTrainedTokenizerFast
 from scripts.phase25_drift import tensor_snapshot,prefill,comparison
 from scripts.phase3a_replay_bench import aligned_decode
 from scripts.phase3b_mechanism import kv_delta
@@ -33,9 +33,10 @@ def run(a,emit):
     revision,_=tensor_snapshot(a.model)
     model=AutoModelForCausalLM.from_pretrained(a.model,local_files_only=True,dtype=torch.bfloat16,
                                              attn_implementation='sdpa').eval().cuda()
-    tokenizer=AutoTokenizer.from_pretrained(a.model,local_files_only=True)
+    tokenizer=(AutoTokenizer.from_pretrained(a.model,local_files_only=True) if a.tokenizer_impl=='auto' else
+               PreTrainedTokenizerFast(tokenizer_file=str(a.model/'tokenizer.json')))
     emit(type='meta',model=a.model.name,revision=revision,torch=torch.__version__,
-         cuda=torch.version.cuda,device=torch.cuda.get_device_name())
+         cuda=torch.version.cuda,device=torch.cuda.get_device_name(),tokenizer_impl=a.tokenizer_impl)
     for key in keys:
         text=documents[key]['context']
         ids=tokenizer(text,return_tensors='pt',truncation=True,max_length=4096).input_ids.cuda()
@@ -68,7 +69,7 @@ def run(a,emit):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for name in ('model','source','history','output'):p.add_argument('--'+name,type=Path,required=True)
-    p.add_argument('--commit',required=True);a=p.parse_args()
+    p.add_argument('--commit',required=True);p.add_argument('--tokenizer-impl',choices=['auto','native-json'],default='auto');a=p.parse_args()
     with a.output.open('x') as f:
         def emit(**r):f.write(json.dumps(r,allow_nan=False)+'\n');f.flush()
         run(a,emit)
