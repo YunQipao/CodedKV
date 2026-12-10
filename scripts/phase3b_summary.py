@@ -51,7 +51,9 @@ def mix(rows):
                                     ttft_median_ms=median(r["ttft_ms"] for r in group),
                                     ttft_p95_ms=percentile([r["ttft_ms"] for r in group],.95),
                                     tpot_median_ms=median(r["tpot_ms"] for r in group),
-                                    max_itl_of_request_median_ms=median(r["max_itl_ms"] for r in group))
+                                    tpot_p95_ms=percentile([r["tpot_ms"] for r in group],.95),
+                                    max_itl_of_request_median_ms=median(r["max_itl_ms"] for r in group),
+                                    max_itl_of_request_p95_ms=percentile([r["max_itl_ms"] for r in group],.95))
                                for (affected,),group in sorted(bins(records,("affected",)).items())]))
     return result
 
@@ -110,6 +112,7 @@ def coded_e2e(rows):
                             received_bytes=sum(r["received_bytes"] for r in group),
                             ttft_median_ms=median(r["ttft_ms"] for r in group),
                             tpot_median_ms=median(r["tpot_ms"] for r in group),
+                                    tpot_p95_ms=percentile([r["tpot_ms"] for r in group],.95),
                             gpu_admission_queue_median_ms=median(r["queue_ms"] for r in group),
                             bind_us_median=median(r["bind_us"] for r in group),
                             worker_cpu_ns_total=sum(r["worker_cpu_ns"] or 0 for r in group)))

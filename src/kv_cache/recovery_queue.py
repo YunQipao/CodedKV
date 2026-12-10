@@ -11,7 +11,7 @@ class Recovery:
     frozen: bool = field(default=False, init=False)
 
     def __post_init__(self):
-        if tuple(sorted(set(self.positions))) != self.positions or not self.positions:
+        if not self.positions or self.positions[0] < 0 or tuple(sorted(set(self.positions))) != self.positions:
             raise ValueError("invalid initial recovery set")
         self.remaining = set(self.positions)
 
