@@ -66,9 +66,9 @@ async def run(a,emit):
         pool=PagePool(model,[(x[:,:-1],cache,all_positions,i) for x,cache,i in zip(ids,pairs,identities)],spare_pages=16)
         async with persistent_nodes(storage) as lanes:
             for batch in (1,2):
-                for mode in ('originals','partial_ec','last_ec','all_ec','hedge','any_k','normal','hot_replica','triple_replica'):
+                for mode in ('originals','partial_ec','last_ec','all_ec','hedge','all_six','normal','hot_replica','triple_replica'):
                     # partial_ec restores stripe 0; last_ec restores both only for request 0.
-                    repaired=lambda r,s: mode in ('all_ec','hedge','any_k') or (mode=='partial_ec' and s==0) or (mode=='last_ec' and r==0)
+                    repaired=lambda r,s: mode in ('all_ec','hedge','all_six') or (mode=='partial_ec' and s==0) or (mode=='last_ec' and r==0)
                     missing={r:[] for r in range(batch)}
                     if mode not in ('normal','hot_replica','triple_replica'):
                         for r in range(batch):
@@ -98,13 +98,14 @@ async def run(a,emit):
                                     received.append((r,s,index,receipt))
                                     return receipt.payload
                                 async def stripe_read(r,s):
-                                    data=await asyncio.gather(*(get(r,s,j) for j in range(4)))
+                                    all_data=await asyncio.gather(*(get(r,s,j) for j in range(6 if mode=='all_six' else 4)))
+                                    data=all_data[:4]
                                     if mode in ('hot_replica','triple_replica') and data[0] is None:
                                         # Replica is on a distinct physical node; payload stored under a distinct key below.
                                         receipt=(await lanes[1][1].batch([(1000+r*100+s*4,0,0)],cancel))[0]
                                         received.append((r,s,0,receipt));data[0]=receipt.payload
                                     extras=[]
-                                    if mode=='any_k':extras=await asyncio.gather(get(r,s,4),get(r,s,5))
+                                    if mode=='all_six':extras=all_data[4:]
                                     elif repaired(r,s):
                                         if mode=='hedge':await asyncio.sleep(.003)
                                         extras=[await get(r,s,4)]

@@ -29,6 +29,14 @@ class StaticScopeTests(unittest.TestCase):
                 for a,b in zip(original,preserved):
                     for x,y in zip(a,b):self.assertTrue(torch.equal(x,y))
             finally:state.close()
+            # Separate receive-write ownership from the subset of replay Queries.
+            with self.assertRaises(ValueError):StaticReplay(model,pool,[(0,[7,8],identity)],'torch',write_updates=[(0,[7],identity)])
+            subset=StaticReplay(model,pool,[(0,[7],identity)],'torch',write_updates=[(0,selected,identity)])
+            try:
+                self.assertEqual(subset.batch.ids.numel(),1)
+                self.assertEqual(subset.cow_pages,4)
+                subset.forward()
+            finally:subset.close()
             with self.assertRaises(ValueError):state.validate(work)
             with self.assertRaises(RuntimeError):state.step()
             with pool.borrow(work):pass

@@ -39,7 +39,7 @@ def run(a,emit):
                     hi1=context//4+width;hi2=context*3//4+width
                     used1=torch.full_like(qs,hi1);used2=torch.full_like(qs,hi2)
                     def msa():
-                        return official.flash_attn_varlen_2seg_func(q,k,v,2*width,cu,context,seqused_k=used1,block_table=table,
+                        return official.flash_attn_varlen_2seg_func(q,k,v,2*width,cu,context,seqused_k=used1,cu_seqlens_k=torch.full_like(qs,context),block_table=table,
                             causal=True,seqlens_q_firstseg=qs,seqlens_q_secondseg=qs,seqused_k_2=used2,force_kBlockM=64)
                     flat_cu=torch.arange(0,(2*batch+1)*width,width,device='cuda',dtype=torch.int32)
                     lengths=torch.tensor([hi1,hi2]*batch,device='cuda',dtype=torch.int32)
