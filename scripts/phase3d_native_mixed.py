@@ -23,6 +23,8 @@ def run(a,emit):
     prompts=[dict(prompt_token_ids=torch.randint(100,32000,(2048 if i<2 else 8192,),generator=torch.Generator().manual_seed(21217+i)).tolist()) for i in range(6)]
     params=[SamplingParams(temperature=0,max_tokens=128 if i<2 else 32,ignore_eos=True) for i in range(6)]
     full=llm.generate(prompts,params,use_tqdm=False);refs=[list(x.outputs[0].token_ids) for x in llm.generate(prompts,params,use_tqdm=False)]
+    from vllm.sampling_params import RequestOutputKind
+    params=[SamplingParams(temperature=0,max_tokens=128 if i<2 else 32,ignore_eos=True,output_kind=RequestOutputKind.CUMULATIVE) for i in range(6)]
     emit(type='meta',commit=a.commit,model=a.model.name,normal_requests=2,recovery_requests=4,normal_context=2048,recovery_context=8192,
          normal_output=128,recovery_output=32,scope='one paired functional pilot; no formal latency/quality claims',
          full_vs_hit=[list(x.outputs[0].token_ids)==y for x,y in zip(full,refs)])
@@ -38,9 +40,10 @@ def run(a,emit):
                 s=states[x.request_id];n=len(x.outputs[0].token_ids);s['marks'].extend([now]*(n-s['seen']));s['seen']=n
                 if x.finished:
                     i=s['index'];marks=s['marks']
+                    if len(set(marks))<2:raise RuntimeError('streaming timing unavailable; do not report TTFT/ITL from final-only output')
                     emit(type='request',width=width,group='normal' if i<2 else 'candidate_repair',index=i,generated=n,
                          free_same=list(x.outputs[0].token_ids)==refs[i],cache_segments=x.metrics.suffix_computed_block_locs,first_compute_start=x.metrics.first_compute_start,ttft_ms=(marks[0]-s['offered'])*1000,
-                         tpot_ms=(marks[-1]-marks[0])*1000/(n-1),itl_ms=[(y-z)*1000 for z,y in zip(marks,marks[1:])])
+                         tpot_ms=(marks[-1]-marks[0])*1000/(n-1),engine_ttft_ms=(x.metrics.first_token_time-x.metrics.arrival_time)*1000,engine_tpot_ms=(x.metrics.last_token_time-x.metrics.first_token_time)*1000/(n-1),itl_ms=[(y-z)*1000 for z,y in zip(marks,marks[1:])])
         for i in range(2):add(i)
         consume(engine.step())  # Ordinary requests have entered decode before repair arrival.
         for i in range(2,6):add(i)
