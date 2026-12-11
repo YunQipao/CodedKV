@@ -11,7 +11,7 @@ from scripts.phase3d_capacity import load
 def simulate(rows,budget,kvbytes,policy,protection,seed,frequency,heat):
     split=len(rows)//5;unit=kvbytes*512;resident={};queue=[];used=0;clock=0;inflation=0.;serial=0
     accesses=collections.Counter();totals=collections.Counter();placements={}
-    def physical(key):return unit*(1.5 if protection=='rs64' else 3 if protection=='replica3' else 1.5 if protection=='hot' and heat[key]>=2 else 1)
+    def physical(key):return unit*(1.5 if protection=='rs64' else 3 if protection=='replica3' else 2 if protection=='hot_full' and heat[key]>=2 else 1.5 if protection=='hot' and heat[key]>=2 else 1)
     def push(key,pos):
         nonlocal clock,serial
         clock+=1;serial+=1;accesses[key]+=1
@@ -40,6 +40,7 @@ def simulate(rows,budget,kvbytes,policy,protection,seed,frequency,heat):
             if key in resident:
                 if protection=='rs64':available=4 if 6-len(bad)>=4 else sum(n not in bad for n in nodes[:4])
                 elif protection=='replica3':available=sum(any(nodes[(i+j)%6] not in bad for j in range(3)) for i in range(4))
+                elif protection=='hot_full' and heat[key]>=2:available=sum(any(nodes[(i+j)%6] not in bad for j in range(2)) for i in range(4))
                 elif protection=='hot' and heat[key]>=2:available=sum(any(nodes[(i+j)%6] not in bad for j in range(2 if i<2 else 1)) for i in range(4))
                 else:available=sum(n not in bad for n in nodes[:4])
                 push(key,pos)
@@ -64,7 +65,7 @@ def simulate(rows,budget,kvbytes,policy,protection,seed,frequency,heat):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--trace',type=Path,action='append',required=True);p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--gib',type=float,nargs='+',default=[4,16,64]);p.add_argument('--seeds',type=int,nargs='+',default=[417,613,829]);p.add_argument('--frequency',type=float,nargs='+',default=[0,.01,.1]);p.add_argument('--kv-bytes',type=int,default=114688);a=p.parse_args();start=time.perf_counter()
+    p.add_argument('--protections',nargs='+',choices=['direct','hot','hot_full','replica3','rs64'],default=['direct','hot_full','replica3','rs64']);p.add_argument('--gib',type=float,nargs='+',default=[4,16,64]);p.add_argument('--seeds',type=int,nargs='+',default=[417,613,829]);p.add_argument('--frequency',type=float,nargs='+',default=[0,.01,.1]);p.add_argument('--kv-bytes',type=int,default=114688);a=p.parse_args();start=time.perf_counter()
     with a.output.open('x') as f:
         def emit(**r):f.write(json.dumps(r)+'\n');f.flush()
         emit(type='protocol',scope='CPU byte accounting; analytic work proxy, NOT GPU latency/Goodput',kv_bytes=a.kv_bytes,missing_fields=['session_id','session_end','observed_failure_rate'],fill='instant arrival-order; no timing simulation',cost_proxy='512 + causal pairs/8192 per full block')
@@ -74,7 +75,7 @@ if __name__=='__main__':
             for seed in a.seeds:
                 for gib in a.gib:
                     for frequency in a.frequency:
-                        for protection in ('direct','hot','replica3','rs64'):
+                        for protection in a.protections:
                             for policy in ('lru','lfu','gds','heat_cost'):
                                 t=time.perf_counter();r=simulate(rows,int(gib*2**30),a.kv_bytes,policy,protection,seed,frequency,heat)
                                 emit(type='policy',trace=path.name,seed=seed,gib=gib,frequency=frequency,protection=protection,policy=policy,cpu_wall_s=time.perf_counter()-t,**r)
