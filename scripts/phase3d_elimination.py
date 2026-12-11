@@ -36,14 +36,14 @@ async def run(a,emit):
     with torch.inference_mode():
         rev,_=tensor_snapshot(a.model)
         model=AutoModelForCausalLM.from_pretrained(a.model,local_files_only=True,dtype=torch.bfloat16,attn_implementation='sdpa').eval().cuda()
-        ids=[torch.randint(100,32000,(1,a.context),generator=torch.Generator().manual_seed(20617+i)).cuda() for i in range(2)]
+        ids=[torch.randint(100,32000,(1,a.context),generator=torch.Generator().manual_seed(a.input_seed+i)).cuda() for i in range(max(a.batches))]
         pairs=[prefill(model,x[:,:-1]) for x in ids]
         positions=[list(range((a.context//4)+(s*4+j)*32,(a.context//4)+(s*4+j)*32+16)) for s in range(2) for j in range(4)]
         all_positions=sorted(p for block in positions for p in block)
         identities=[CacheIdentity.of(rev,x[:,:-1],model.dtype) for x in ids]
         codec=Codec(a.library,6,4);storage=[{} for _ in range(6)];manifests={};originals={}
         t=clock();encode_cpu=time.process_time_ns()
-        for request in range(2):
+        for request in range(max(a.batches)):
             for stripe in range(2):
                 data=[serialized(pairs[request],positions[stripe*4+j]) for j in range(4)]
                 manifest,shards=codec.encode(f'{rev}:request{request}:stripe{stripe}',data)
@@ -52,21 +52,22 @@ async def run(a,emit):
         encode_cpu=time.process_time_ns()-encode_cpu;encode_ns=clock()-t
         encoded_bytes=sum(len(v) for d in storage for v in d.values())
         # Three distinct placements per original; only the needed backup is read.
-        for r in range(2):
+        for r in range(max(a.batches)):
             for s in range(2):
                 for j in range(4):
                     for node in (j,(j+1)%6,(j+2)%6):storage[node][1000+r*100+s*4+j]=originals[r,s][j]
         refs=[generation(model,x,cache,a.output_tokens)[0] for x,cache in zip(ids,pairs)]
         emit(type='meta',commit=a.commit,model=a.model.name,revision=rev,context=a.context,output_tokens=a.output_tokens,
-             layout='two independent RS(6,4) stripes; each original is 16-token all-layer BF16 KV',
+             input_seed=a.input_seed,layout='two independent RS(6,4) stripes; each original is 16-token all-layer BF16 KV',
              bytes_per_shard=len(originals[0,0][0]),original_bytes=sum(map(len,originals[0,0]))*2,
              encoded_storage_bytes=encoded_bytes,storage_factors={'originals':1,'hot_replica':1.5,'triple_replica':3,'ec':1.5},encoding_wall_ms=encode_ns/1e6,
              encoding_cpu_ms=encode_cpu/1e6,failure='injected transient node-0 unavailability, healed per trial',
              runtime='paged FA2 replay + included dense conversion + HF ordinary generation; no production Goodput claim')
         pool=PagePool(model,[(x[:,:-1],cache,all_positions,i) for x,cache,i in zip(ids,pairs,identities)],spare_pages=16)
         async with persistent_nodes(storage) as lanes:
-            for batch in (1,2):
-                for mode in ('originals','partial_ec','last_ec','all_ec','hedge','all_six','normal','hot_replica','triple_replica'):
+            for batch in a.batches:
+                methods=list(a.methods);random.Random(a.input_seed+batch).shuffle(methods)
+                for mode in methods:
                     # partial_ec restores stripe 0; last_ec restores both only for request 0.
                     repaired=lambda r,s: mode in ('all_ec','hedge','all_six') or (mode=='partial_ec' and s==0) or (mode=='last_ec' and r==0)
                     missing={r:[] for r in range(batch)}
@@ -176,6 +177,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for name in ('model','library','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--commit',required=True);p.add_argument('--context',type=int,default=8192)
+    p.add_argument('--input-seed',type=int,default=20617);p.add_argument('--batches',type=int,nargs='+',default=[1,2])
+    p.add_argument('--methods',nargs='+',default=['originals','partial_ec','last_ec','all_ec','hedge','all_six','normal','hot_replica','triple_replica'])
     p.add_argument('--output-tokens',type=int,default=32);p.add_argument('--seeds',nargs='+',type=int,default=[417]);p.add_argument('--repeats',type=int,default=3)
     a=p.parse_args()
     with a.output.open('x') as f:
