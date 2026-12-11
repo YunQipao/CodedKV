@@ -76,3 +76,8 @@ AsymCache在离线依赖补齐后，2个job/6分钟和8个job/15分钟实际编�
 ### 双参考最终核查
 
 上述40.68%和约1.3%–1.4%以width16单回放为参考。对真正原始Full Prefill，1.7B不控制/first8为41.53%/1.82%；14B为2.50%/4.21%，Mistral为1.88%/1.95%。后两者否证“更接近单回放就代表更正确”的主张。自动表见results/phase3c/processed/reference_errors.md。Paged二请求1.35%仍仅为单请求Paged参考，不作完整Prefill误差结论。
+
+
+## Phase 3D 追加审计更正，2026-12-11
+
+Phase3C容量摘要的78–121/2400只覆盖预算端点差值，不能代表完整扫描范围。对原始汇总逐种子配对重新计算，0.25/0.5/1/2/4/8MiB增量为121/30/6/19/73/78，正确范围6–121/2400。源数据未修改，历史失败与分支保留；更正由scripts/phase3d_audit.py自动生成results/phase3d/processed/capacity-correction.json。该更正收紧容量价值描述，不产生新GPU或Goodput结论。

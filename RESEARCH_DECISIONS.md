@@ -72,3 +72,8 @@ CodedKV-Read **CONDITIONAL GO**，仅限合法完整回放消除与容量区间�
 
 
 Phase3C跨页补充：常数成本模型扩展至每请求1024Query后MAPE15.11%，否证其全形状可用的假设，不否证低Query局部平台。真正优化需先通过成熟执行器和简单分段查表比较，不能直接提出复杂在线规划。AsymCache当前是限定窗口构建PARTIAL，非A100能力NO-GO。
+
+
+## Phase 3D 追加审计更正，2026-12-11
+
+Phase3C容量摘要的78–121/2400只覆盖预算端点差值，不能代表完整扫描范围。对原始汇总逐种子配对重新计算，0.25/0.5/1/2/4/8MiB增量为121/30/6/19/73/78，正确范围6–121/2400。源数据未修改，历史失败与分支保留；更正由scripts/phase3d_audit.py自动生成results/phase3d/processed/capacity-correction.json。该更正收紧容量价值描述，不产生新GPU或Goodput结论。
