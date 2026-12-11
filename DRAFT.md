@@ -1,19 +1,9 @@
-# Draft — replay stability observations
+# Draft: a controlled study of selective-replay numerical behavior
 
-## Introduction
+Selective replay combines retained KV with state computed through a different execution shape. That observation alone does not establish a distinct instability mechanism. We compare ordinary full and chunked prefill, singleton replay, packed replay, and offline cache mixtures on the same selected positions and teacher-forced histories, using full-prefill and singleton references separately.
 
-Selective restoration reuses historical KV while rerunning a small set of queries. It changes execution geometry without changing the intended context. The practical question is whether recovery can retain the numerical behavior expected from a matched serving path. Our current study investigates this question; it does not claim a replay-specific instability theorem.
+The historical 1.7B width-32 counterexample has a maximum layer error of 0.41531 relative to full prefill; ordinary chunk-256 prefill reaches 0.46718 on the identical selected positions. New 14B and Mistral diagnostic inputs do not reproduce that magnitude. Replacing obsolete hole state or future KV does not change the repaired state, whereas changing valid causal history does. These are causal access controls, not proof of a replay-specific amplification theorem.
 
-## Background and closest work
+A versioned STORE/GET prototype evaluates four contexts through sixteen legal restorations. Repeated restoration of one region stabilizes after the first iteration, and forward and reverse schedules produce the same final state in the tested coverage. This bounded negative result argues against an unconditional recovery-history accumulation claim.
 
-Floating-point reductions and matrix kernels can depend on tensor shapes. Prior work already demonstrates early-layer amplification, massive activations, and batch-dependent inference. A useful recovery study must distinguish those mechanisms from effects introduced by mixing original and recomputed states. LayerCast and fixed-geometry approaches are required comparators, not optional related work.
-
-## Numerical observations
-
-On a fixed Qwen3-1.7B checkpoint and four synthetic 2K contexts, one width-32 recovery exhibits a worst-layer selected-KV difference of 0.4068 relative to width-16 recovery. The other three contexts remain below 0.018. Controlling the first eight layers lowers that measure to approximately 0.0132–0.0138 but does not ensure greedy sequence equality. Qwen3-14B does not reproduce the large anomaly in these four inputs, and some early controls increase its error.
-
-A two-request native paged attention pilot reduces its worst discrepancy from 0.2295 to 0.0135 when projection and MLP shapes are separated for the first eight layers. Random-layer control also helps. This observation motivates further causal controls and gives no universal prescription for layer selection.
-
-## Experimental methodology and limits
-
-Models share checkpoint hashes, token IDs, absolute positions and the original immutable cache. Numerical references use the same decode route. Historical failures are retained, and new controls do not modify the sealed Phase 3B quality test. Geometry tasks may share the GPU under recorded memory budgets; their latency is exploratory. The execution-cost sweep uses an isolated admission window. Selected-KV metrics and full-context metrics use different denominators and cannot by themselves establish a replay-specific mechanism. Cross-family validation, operator-level attribution and independent quality evaluation remain incomplete.
+The matched reference matters behaviorally: one of four native 14B ordinary full-prefill generations differs from full-hit generation, while all ten native-repair comparisons match that full-hit reference. These functional pilots are not new task-quality guarantees. Prior numerical-instability, LayerCast, BlockLock, and cache-equivalence studies constrain novelty. A distinct mechanism or a competitive mitigation remains unproven.

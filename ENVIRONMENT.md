@@ -22,3 +22,9 @@
 ## Phase 3B
 
 主机仍为 A100-SXM4-40GB，使用项目隔离的 Python 3.12、NVIDIA PyTorch 2.7 CUDA 12.8、Transformers 4.57.3、FlashAttention 2.7.3 和相同 ISA-L。Qwen3-1.7B、Qwen3-14B 权重按内容清单复用。CUDA 12.8.93 编译器与 Nsight Compute 2025.1.1 可见，硬件计数器授权结果随运行日志记录。保留独立服务器 worktree，目标为串行 CUDA 控制，启动前检查既有 GPU 作业。两项诊断的启动窗口重叠约 18 秒后，启动器增加项目互斥锁。辅助服务器的设备均有在用进程，本阶段未在其上运行 GPU。MultiNews 的临时 Mac 原始下载在上传、大小/哈希验证及服务器分组复算后清理。公开分支仅保存汇总和审计哈希。
+
+## Phase 3D 实测环境补充
+
+主实验设备NVIDIA A100-SXM4-40GB，40960MiB，driver535.104.12。Python3.12.3、NVIDIA Torch2.7.0a0+7c8ec84dab.nv25.3、Transformers4.57.3、FlashAttention2.7.3。CUDA工具链/容器兼容库沿用既有环境，未升级驱动或系统CUDA。独立AsymCache环境复用相同Torch ABI，开发metadata0.9.0.dev0不代表正式发行版；来源git与SHA另列。完整选定依赖见results/phase3d/processed/dependency-versions.json，35个wheel经本地/服务器SHA逐一校验。
+
+实际CPU cgroup配额10核；FA2/MSA增量编译使用8进程并复用约1.1GiB旧缓存，两个FA3缺子模块失败留档。正确性诊断曾与编译共存，不把它们的计时当正式性能。正式Graph与正常服务容量以受控GPU窗口运行，NVML/nvidia-smi进程采样保存在私有resource.jsonl。原子显存注册表允许多个小任务，单元测试验证70+70超预算仅一个准入、30+30均准入；没有全局GPU独占规则。最高Torch reserved约37.40GiB（14B诊断），CPU RSS与每次墙钟见资源CSV。没有累计GPU活跃时长测量；不能把Launcher相加当作活跃计算。

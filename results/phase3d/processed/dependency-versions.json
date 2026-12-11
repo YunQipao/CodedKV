@@ -1,0 +1,23 @@
+{
+  "torch": "2.7.0a0+7c8ec84dab.nv25.3",
+  "transformers": "4.57.3",
+  "flash-attn": "2.7.3",
+  "vllm": "0.9.0.dev0",
+  "msgspec": "0.19.0",
+  "outlines": "0.1.11",
+  "outlines-core": "0.1.26",
+  "xgrammar": "0.1.19",
+  "llguidance": "0.7.11",
+  "compressed-tensors": "0.9.4",
+  "depyf": "0.18.0",
+  "gguf": "0.13.0",
+  "partial-json-parser": "0.2.1.1.post5",
+  "blake3": "1.0.4",
+  "fastapi": "0.115.12",
+  "starlette": "0.46.2",
+  "openai": "1.78.0",
+  "mistral-common": "1.5.4",
+  "sentencepiece": "0.2.0",
+  "pybind11": "2.13.6",
+  "python": "3.12.3"
+}

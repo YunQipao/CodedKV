@@ -31,3 +31,9 @@ results/phase3b/raw/
 results/phase3b/logs/
 results/phase3c/raw/
 results/phase3c/logs/
+
+results/phase3d/raw/
+results/phase3d/logs/
+
+# Generated after commit/push; avoids a self-referencing commit hash.
+SYNC_STATUS.json

@@ -1,0 +1,22 @@
+run,launcher_wall_s,peak_allocated_bytes,peak_reserved_bytes,peak_cpu_rss_kib,gpu_active_seconds,performance_use
+asym-capacity-2,269.282052683644,29454625280,29544677376,4592320,not_measured,see experiment protocol
+asym-capacity-low,295.137716723606,29450987520,29544677376,4592824,not_measured,see experiment protocol
+elimination-pilot,110.315400425,10620783104,11907629056,4274512,not_measured,see experiment protocol
+elimination14,122.023044796,35669623296,37360762880,4802496,not_measured,see experiment protocol
+elimination17-long,118.766535888,17205979648,19442696192,4275372,not_measured,see experiment protocol
+graph-smoke,31.50428219884634,5142874624,5163188224,4279008,not_measured,excluded diagnostic
+graph14,115.24308194220066,36443024384,37377540096,4800408,not_measured,see experiment protocol
+graph17,43.90595615748316,26337223680,26698842112,4276908,not_measured,see experiment protocol
+history17,139.53901041205972,7722021888,8829009920,,not_measured,see experiment protocol
+msa-component-tile,6.118332596495748,884094976,1212153856,1139884,not_measured,see experiment protocol
+msa-metadata-control,6.303555357269943,885815296,1197473792,1146636,not_measured,see experiment protocol
+native-mixed-fixed14,39.109418189153075,37979165184,38086377472,5117344,not_measured,excluded diagnostic
+native-mixed-fixed17,22.22165772691369,29509689856,29601300480,4611336,not_measured,excluded diagnostic
+native-mixed-stream14,40.070904796011746,37979165184,38086377472,5116640,not_measured,see experiment protocol
+native-mixed-stream17,21.782951340079308,29509689856,29601300480,4611656,not_measured,see experiment protocol
+native14,33.409971656277776,37988999168,38126223360,5108980,not_measured,see experiment protocol
+native17,21.497259933501482,29514936320,29662117888,4592168,not_measured,see experiment protocol
+numerical-mistral,139.97277038358152,20473201152,21984444416,,not_measured,see experiment protocol
+numerical14,217.7886895649135,38313893376,40156266496,,not_measured,see experiment protocol
+numerical17,123.97541681025177,9601324544,11121197056,,not_measured,see experiment protocol
+numerical17-historical,25.95980496145785,6061401600,6232735744,,not_measured,see experiment protocol

@@ -1,9 +1,11 @@
-# 论文准备判断
+# Phase 3D 论文准备判断
 
-ReplayStability 保持 EXPLORE，允许开始机制论文初稿。现有数据能写数值观察、实验方法和受限几何干预，不能写回放专属误差理论或跨模型普适修复。最近的 avalanche、ME Layer 和 LayerCast 构成高碰撞风险。
+| 方向 | 当前状态 | 可立即撰写 | 不可支持/决定性缺口 |
+|---|---|---|---|
+| SparseReplay | CONDITIONAL GO，收窄机制 | 执行器方法、Graph控制、计时范围、成熟MSA组件与负结果 | 新调度、生产恢复Goodput未成立；已完成对齐洞原生恢复和混跑功能；需正式开放环策略与独立质量 |
+| ReplayStability | EXPLORE，独立投稿暂缓 | 双参考方法、普通Chunk反证、有限历史实验 | 回放独有放大及低成本通用修复未成立；LayerCast等强对照缺口 |
+| CodedKV | CONDITIONAL GO于有限区间；复杂调度暂缓 | 合法编码、完整路径、最后缺片/共享Forward机制、容量账本 | 未超过强复制，真实频率与系统收益缺失；ECPrefix仍BLOCKED |
 
-SparseReplay 为 CONDITIONAL GO，少 Query 平台与真实页式回放是 motivation 和可复查执行成本。正式贡献仍缺成熟引擎对照、真实读迟到分布和稳定混跑收益。候选类型为 MLSys/HPDC 的机制与系统实证，当前不建议按完整生产系统投稿。
+当前不建议选择某一候选立即正式投稿。若下一阶段获授权，优先收尾SparseReplay的成熟非连续执行资格，再用一个配对开放环实验验证是否仍有独立增量；若没有则停止新调度立项。ReplayStability不再反复筛选旧seed，CodedKV不再扩大普通Hybrid。现有材料适合可审查技术报告或实证workshop准备，不把顶会目标当已达到的贡献。
 
-CodedKV-Read 为 CONDITIONAL GO，限真实缺片和完整回放消除。成本平台可引导假设，尚未测得新联合策略。INFOCOM/HPDC 路线需先补实际网络、容量曲线与独立 Parity 边际价值。分层路线暂缓。
-
-优先写 ReplayStability 的 Background、Numerical Observations 和方法学草稿，扩大已有Mistral与新文档先导，完成混合轨迹因果分离和成熟同成本控制后再决定研究型 ICML/ICLR 或推理系统 MLSys 路线。任何投稿推荐都以这些缺口得到补齐为前提。
+三个PAPER_PLAN分别区分正文事实、Motivation、待验证假设、不可支持结论、竞争工作和审稿风险。新图由原始结果自动生成，历史负结果与封存质量协议不改。质量240组只支持3B冻结单洞；本轮新混批/稳定控制没有正式非劣效结论。仿真未通过旧门禁，不用于新系统结论。

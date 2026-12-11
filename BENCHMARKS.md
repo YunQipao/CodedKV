@@ -34,3 +34,11 @@ Phase 2 结果以 0770247 保留；Phase 2.5 的原始结果单独存放。合�
 端到端原型每个对象四个 16-token 全层数据块，另有 64-token 真实未命中后缀。TTFT 从 offered 时间到首 token 同步，包含 I/O、完整性、解码、GPU 排队与回退；SLO 设 TTFT ≤180 ms 且 TPOT ≤45 ms。成功率纳入实际完成与首 token 质量门限，完整质量验证另由 Phase 2.5B 执行。精确读路径需与匹配参考的 logits 逐位一致；走不同合法执行形状的重算/完整 Prefill 的压力样本以首 token 一致作为端到端诊断标记。
 
 仿真读模型以 15% P50/P95 绝对相对误差、5 个百分点成功率误差与 80% 策略对排名一致性作为继续用于系统级 Oracle 的初步门禁；P99 仅当对应成功样本数至少 300 时计算。含 18 个样本的单次实体试验单元主要报告 P50、成功数与 Goodput。存在缺失的阶段与数据域时维持受限使用。
+
+## Phase 3D 统计口径
+
+TTFT为开放环计划offered时刻至客户端首个流式Token观测，包含客户端因engine.step无法即时入队的等待；另存client_queue_ms。TPOT为同请求最后/首Token观测之差除以输出Token数减一，ITL逐相邻Token记录。SLO预定义TTFT≤500ms且平均TPOT≤50ms；Goodput是所有offered中成功且满足联合SLO的请求数除以包含注入间隔与drain的完整观测时间。全部请求计入分母，未接受成功样本过滤。
+
+P50/P95统一numpy.quantile线性插值。早期即时检查用了下取整秩次，最终CSV不沿用该检查近似；没有修改原始数据或SLO。三种子平均Goodput及种子簇bootstrap区间单独列出，只有3簇，属于探索性不确定性，不作为正式尾部结论；加权Goodput与未加权seed_mean_goodput不是同一估计量。没有发布P99。
+
+普通容量是唯一合成4K/8K Prompt、32/128输出、Poisson开环，不是生产Trace。CPU容量来自真实Mooncake Trace的完整前缀哈希及真实模型KV字节，仅记账不含时序。原生混跑仅一组配对功能先导；FINAL_ONLY错误先导的Host TTFT/ITL全部排除，只用25b6191之后重新创建CUMULATIVE参数的记录。普通控制本身有生成分叉，不能将其全部归因于恢复。

@@ -111,3 +111,12 @@ Phase3C补充：几何控制新增同层数前/后/随机对照、两个新真�
 ## 独立候选项目：ReplayStability
 
 2026-12-10建立独立worktree，继承Phase3C归档9fa0a58。保留既有历史，不复用封存组调参，不创建新公开仓库。研究范围与决定性缺口见本目录PAPER_PLAN.md，当前并未放行正式投稿。共享模型通过运行参数引用，不复制权重。
+
+## Phase 3D 基线升级
+
+StaticReplay Graph为固定身份、固定地址、COW私有页的匹配执行器，成熟Graph技术用于排除旧原型因素，36计划KV逐字节匹配。AsymCache官方FA2/MSA组件已在A100构建并通过24格数学参考，普通v0 Paged Decode/Chunked Prefill/Decode Graph已运行；完整官方缓存策略与非连续恢复系统仍PARTIAL。Holemiss及ECPrefix的复现边界见PRODUCTION_BASELINES.md。真实两Stripe EC、复制与原片回放的全部测量见physical.csv；失败、错误Any-k先导标签和资源限制不删除，不声称已超过未部署系统。
+
+
+## Phase 3D 独立研究记录
+
+继承主线bf88255的真实实验、代码与失败记录，不复制模型、不新建公开仓库。本分支聚焦双参考、普通Chunk反证、有限恢复历史及数值正确性。当前EXPLORE，独立投稿暂缓；不存在已证实的回放独有理论或通用低成本修复。新质量门禁未放行。数据来源及未完成门禁见PHASE3D_REPORT.md与本分支更新后的PAPER_PLAN.md。

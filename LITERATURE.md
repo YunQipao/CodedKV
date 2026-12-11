@@ -355,3 +355,35 @@ Phase 3C 补读 ME Layer 作者 HTML §3.1、§4.2 与 Appendix B。其研究用
 ## 独立候选项目：ReplayStability
 
 2026-12-10建立独立worktree，继承Phase3C归档9fa0a58。保留既有历史，不复用封存组调参，不创建新公开仓库。研究范围与决定性缺口见本目录PAPER_PLAN.md，当前并未放行正式投稿。共享模型通过运行参数引用，不复制权重。
+
+
+## Phase 3D 实际复核（2026-12-11）
+
+以下均核查原论文HTML、官方代码或RFC。预印本的结论按作者报告处理；没有读取的全文不推测细节。
+
+| 工作与来源 | 本轮阅读/复用范围 | 对当前创新性的约束 |
+|---|---|---|
+| [AsymCache](https://arxiv.org/html/2606.02964v1)、[artifact](https://github.com/PKU-DAIR/AsymCache-Artifact) | §4.1–4.3、§5.1；固定vLLM与FA子模块，读取CTA分段和metadata代码并在sm80构建 | 非连续Q、位置成本、按边际延迟缓存管理及Adaptive Chunking已有覆盖；Graph或普通查表本身不足成文 |
+| [Holemiss RFC](https://github.com/vllm-project/vllm/issues/65172)、[PR70627](https://github.com/vllm-project/vllm/pull/70627) | Draft head5c77adf；检查修复事务、混批、STORE提交顺序；作者B300结果不代表A100资格 | 恢复提交后持久化是可行生命周期，频率未知；不能把自行实现称官方Holemiss |
+| [vLLM CUDA Graph](https://docs.vllm.ai/en/latest/design/cuda_graphs/) | full/piecewise分派与backend降级；当前文档与旧artifact版本分开 | 固定地址/形状捕获是成熟技术。本轮用于排除原型因素，不作为新贡献 |
+| [CacheFlow v2](https://arxiv.org/html/2604.25080v2) | 依赖单调边界、批次DP、在线实测成本及未命中后缀约束 | Token×Layer恢复及批次边际规划已有强竞争；不得重复普通预取 |
+| [Numerical Instability and Chaos](https://arxiv.org/html/2604.13206) | §IV早层有限精度放大、扰动尺度与方向对照 | 早层误差雪崩已知，有限差分与数学Jacobian不能混称 |
+| [LayerCast官方代码](https://github.com/nanomaoli/llm_reproducibility/blob/main/evaluation/patch_layercast.py) | BF16权重存储、FP32线性计算、RoPE/cache适配源码；尚未完成本环境端到端比较 | 不能把局部FP32转换重新命名为新稳定机制；其参考实现另有版本适配成本 |
+| [ME Layer](https://proceedings.mlr.press/v306/shi26y.html)、[Massive Activations](https://arxiv.org/abs/2402.17762) | 复核异常激活及干预问题边界，沿用既有逐算子记录 | 首个高误差层不等于根因；RMSNorm/FFN放大不是自动原创 |
+| [BlockLock](https://arxiv.org/html/2611.06977) | 固定行/packed几何、配置级确定性合同及KV交接 | 早层固定形状必须与成熟稳定路径及批处理损失对齐 |
+| [Request Order Matters](https://arxiv.org/html/2610.05833) | 滚动上下文、近似缓存刷新与历史实验协议 | 上下文变化的近似复用与本轮同上下文物理恢复不同；差别不是原创性证明 |
+| [RISK-KV](https://arxiv.org/html/2610.29544) | 双侧锚点预测、实际替换后的NLL风险及联合非可加评估 | 近似预测与精确重放不同，但质量必须在功能指标上验证，不能由KV误差推断 |
+| [The Illusion of Equivalence](https://arxiv.org/html/2604.15409)（新增直接数值竞争） | 普通缓存/无缓存FP16差异、残差激活干预与直接KV替换的证据限制 | 普通缓存轨迹已研究数值传播；本文提出的普遍化表述不能替代我们自己的BF16控制 |
+| [Dynamic Flow, Static Graph](https://arxiv.org/html/2609.34727)（新增跨架构竞争） | NPU静态图尺寸、scatter/gather与动态复用 | 工作负载动态性与固定Graph的矛盾已有研究，GPU适配需额外机制证据 |
+| [ReKV](https://arxiv.org/html/2611.08770)（新增恢复协同参考） | 层边界Hidden State、量化传输与后层重算；模型形状合成和真实权重结果分开 | 不能将KV作为Hidden State；传输/重算重叠已存在，应区分质量与服务边界 |
+
+EC-Cache仍是Any-k方法学强基线；Mooncake/FlashInfer/Sarathi等保留官方来源。ECPrefix DOI与作者线索本轮再次检索，DOI工具不可访问，尚未获取合法完整论文或官方实现，继续BLOCKED；不声称超过ECPrefix。GhostServe沿用全文核查范围，尚无对齐部署。没有新资料不代表没有竞争贡献。
+
+收尾补查：再次访问ACM官方ECPrefix PDF未成功；作者publication页HTTPS证书主机名不匹配，未绕过验证。[机构公告](https://storage.hust.edu.cn/info/1014/2001.htm)和[DAC会议页面](https://63dac.conference-program.com/presentation/?id=RESEARCH1632&sess=sess140)只有介绍，全文及代码仍未取得。
+
+新增相关工作[Marlin，DAC 2026，作者版PDF](https://venero.github.io/files/publications/2026-DAC-2.pdf)：已阅读摘要与引言机制；它按Token/Head选择KV并重叠读取，具有近似稀疏KV/质量权衡，不能与保留完整历史的稀疏Query恢复混称。它约束“普通分层/按Head预取就是新贡献”的表述；尚未复现或进行公平性能对照，不据当前阅读声称全文无其他相关贡献。
+
+
+## Phase 3D 独立研究记录
+
+继承主线bf88255的真实实验、代码与失败记录，不复制模型、不新建公开仓库。本分支聚焦双参考、普通Chunk反证、有限恢复历史及数值正确性。当前EXPLORE，独立投稿暂缓；不存在已证实的回放独有理论或通用低成本修复。新质量门禁未放行。数据来源及未完成门禁见PHASE3D_REPORT.md与本分支更新后的PAPER_PLAN.md。

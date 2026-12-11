@@ -1,0 +1,9 @@
+# Draft: the marginal service value of coded KV restoration
+
+An encoded read may reduce logical replay work without reducing service time. We connect verified RS recovery of actual BF16 KV to a paged replay executor and ordinary generation, accounting for loopback transfer, validation, decoding, private assembly, H2D, and output execution.
+
+Two independent RS(6,4) stripes allow legal partial-versus-complete restoration comparisons. Reducing the remaining queries from 32 to 16 leaves replay latency nearly unchanged in the tested small-query shapes. Eliminating every remaining hole removes the additional forward. In a shared batch, restoring only one request does not remove the forward required by another. This is a measured non-additivity observation, not a novel scheduling algorithm.
+
+The complete path limits its value. At 1.7B, the extra data path exceeds the replay saving in the tested 8K and 16K contexts. A 14B 8K pilot shows a small improvement over original-only replay, while replication remains faster in that injected layout. These few-input results do not establish overall Goodput or a production failure distribution.
+
+A full-prefix byte-budget screen on public traces separates physical capacity, original coverage, and reliability. It contains no network or GPU timing and cannot support a service claim. The remaining research question is whether real missing-state frequency and capacity pressure create a reproducible region where coding adds value beyond direct reads, replication, and efficient replay.

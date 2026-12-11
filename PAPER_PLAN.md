@@ -1,17 +1,15 @@
-# 选择性 KV 重算中的误差传播与控制
+# 选择性回放是否引入额外数值不稳定：受控研究
 
-英文题目：Understanding and Mitigating Error Amplification in Selective KV Cache Recomputation。
+English: Does Selective KV Replay Introduce Additional Numerical Instability? A Controlled Study.
 
-研究问题：旧计算轨迹的历史 KV 与新轨迹的局部 KV 混合后，误差是否具有普通形状变化不能解释的传播结构？局部几何控制是否能在保持模型语义下改善恢复稳定性？
+研究问题：与普通形状/Chunk变化相比，混合原始与恢复KV是否产生额外机制？历史是否积累？候选贡献尚未成立，不能以一个严重seed作为理论或总体风险。
 
-贡献候选是匹配参考下的误差分解、跨层敏感性证据，以及少数敏感层的低成本控制。均尚未确立为原创贡献。当前可以写入 Numerical Observations 的事实包括固定 seed 的 1.7B 40.68% 相对单回放误差、前后同层数干预的差异、14B 不一致的趋势，以及真正二请求 FA2 页式混批的先导控制。新增Mistral先导未复现大异常，当前数据不是跨家族普遍规律。
+已验证可写入正文：同选中集合/双分母参考；1.7B历史Width32的0.41531与普通Chunk256的0.46718；14B/Mistral开发输入未复现同量级异常；旧洞/未来KV替换不影响合法回放；四输入16轮版本化恢复未出现最终顺序效应。全部原始记录保留。
 
-Phase 3B 的 41.5% 和前八层约 1.4% 可作 Motivation；不能把它们写成所有模型都存在的异常，不能把 3B 封存质量门禁推广到新多请求控制。本轮真正 Paged 对照未测全套质量，所以不能声称无损修复。首个阈值层不代表误差根源，当前也不能声称新混合轨迹理论。
+仅作Motivation：旧早8层控制的局部改善、偏移一个Token后的敏感性、14B自由生成反例。不能支持回放独有误差理论、通用稳定算法、异常总体频率、新多洞/混批质量非劣效或优于LayerCast/BlockLock。
 
-最接近工作：Numerical Instability and Chaos、ME Layer、LayerCast、BlockLock、Vosti、LLM-42。已有研究覆盖早层放大、形状控制与高精度。必须证明额外科学发现或更优成本才有独立论文。可直接借鉴普通完整/Chunked Prefill 的匹配对照、受控扰动和激活替换，不把修改模型通道当作精确恢复。
+最近竞争：Numerical Instability and Chaos、ME Layer、LayerCast、BlockLock、Vosti、LLM-42、The Illusion of Equivalence；它们覆盖普通数值传播/形状稳定，当前独立创新空间收窄。Request Order Matters的上下文变化不能当作本轮同上下文恢复结论。
 
-可用图表：3B 算子干预与逐层曲线；3C 前/后/随机层表；新增成本图只用于解释性能环境。缺少的决定性实验是：匹配选中 Token 分母的完整/Chunked/Replay 对照；扩大跨家族及新真实文档的异常频率；控制扰动方向的因果干预；多请求控制与 LayerCast/BlockLock 的同质量成本比较；独立新方法测试组。
+可用图表：3B/3C已归档逐层图、3D双参考表和历史曲线数据。决定性缺口：严格幅度/方向匹配的AA/BB/AB/BA干预；模型特定算子归因；成熟稳定方法同质量成本；独立新质量门禁。没有新机制前不扩大历史seed网格。
 
-潜在审稿意见：是否只是 BF16 已知数值敏感性？1/4 异常样本是否代表生产？随机层也有效是否否定早层机制？为何 14B 反向？控制是否损失 batching？这些问题目前不能回避。
-
-论文类型优先考虑机制与实证。补齐因果与跨模型证据后再评估 ICML/ICLR；若形成稳定运行机制可评估 MLSys。当前 EXPLORE，可写初稿，不建议正式投稿。
+审稿风险：已知浮点误差重新包装；挑异常样本；KV误差与质量混淆；离线Oracle免费使用。EXPLORE，当前可写方法与负结果，不建议正式投稿。若有新因果机制再评估MLSys/ASPLOS或机制型ML会议，当前可考虑内部技术报告/实证workshop。
