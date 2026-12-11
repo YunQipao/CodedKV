@@ -1,0 +1,81 @@
+{
+  "type": "capacity_summary_correction",
+  "source_sha256": "ef1f7bd3f2848a7db3a46ed80cb2c62e634b5386e6093a6ea1ae84710b8c4871",
+  "rows": [
+    {
+      "mib": 0.25,
+      "seeds": [
+        417,
+        613,
+        829
+      ],
+      "offered": 2400,
+      "rs_hits": 1407,
+      "replica_hits": 1286,
+      "paired_difference": 121
+    },
+    {
+      "mib": 0.5,
+      "seeds": [
+        417,
+        613,
+        829
+      ],
+      "offered": 2400,
+      "rs_hits": 1437,
+      "replica_hits": 1407,
+      "paired_difference": 30
+    },
+    {
+      "mib": 1,
+      "seeds": [
+        417,
+        613,
+        829
+      ],
+      "offered": 2400,
+      "rs_hits": 1443,
+      "replica_hits": 1437,
+      "paired_difference": 6
+    },
+    {
+      "mib": 2,
+      "seeds": [
+        417,
+        613,
+        829
+      ],
+      "offered": 2400,
+      "rs_hits": 1462,
+      "replica_hits": 1443,
+      "paired_difference": 19
+    },
+    {
+      "mib": 4,
+      "seeds": [
+        417,
+        613,
+        829
+      ],
+      "offered": 2400,
+      "rs_hits": 1535,
+      "replica_hits": 1462,
+      "paired_difference": 73
+    },
+    {
+      "mib": 8,
+      "seeds": [
+        417,
+        613,
+        829
+      ],
+      "offered": 2400,
+      "rs_hits": 1613,
+      "replica_hits": 1535,
+      "paired_difference": 78
+    }
+  ],
+  "minimum": 6,
+  "maximum": 121,
+  "error": "The old summary range used endpoint budgets instead of all six configurations."
+}

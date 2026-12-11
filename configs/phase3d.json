@@ -1,0 +1,129 @@
+{
+  "models": {
+    "graph17": {
+      "model": "Qwen3-1.7B",
+      "revision": "f31ac250cc2c427f65250bf2785235a57cb3000fb2bf3193b669913d37f90bf4"
+    },
+    "graph14": {
+      "model": "Qwen3-14B",
+      "revision": "14c2b9c2ecd585a33991c0e968dfc59a71593110456d81be54115dd8a643f240"
+    },
+    "numerical-mistral": {
+      "model": "Mistral-7B-Instruct-v0.3-c170c708c41d",
+      "revision": "50efab5833900b79b4d048eec7c2550a267ddf487359f412ac7229cd233c929a"
+    }
+  },
+  "device": "A100 40GiB, one GPU per performance job",
+  "graph": {
+    "context_batch": [
+      [
+        8192,
+        4
+      ],
+      [
+        4096,
+        1
+      ]
+    ],
+    "seeds": [
+      20120,
+      20140,
+      20160
+    ],
+    "repeats": 5
+  },
+  "numerical": {
+    "historical_seed": 6144,
+    "hole": [
+      1024,
+      1040
+    ],
+    "new_random": [
+      20120,
+      20123,
+      20124
+    ],
+    "new_text_documents": 4,
+    "teacher_forcing_tokens": 8
+  },
+  "capacity": {
+    "physical_gib": [
+      4,
+      16,
+      64
+    ],
+    "seeds": [
+      417,
+      613,
+      829
+    ],
+    "transient_two_node_read_unavailability": [
+      0,
+      0.01,
+      1
+    ],
+    "block_tokens": 512,
+    "bytes_per_token": [
+      114688,
+      163840
+    ],
+    "scope": "CPU byte accounting, not serving simulation"
+  },
+  "serving": {
+    "no_recovery": true,
+    "arrival": "Poisson",
+    "contexts": [
+      4096,
+      8192
+    ],
+    "outputs": [
+      32,
+      128
+    ],
+    "seeds": [
+      20971,
+      20987,
+      21001
+    ],
+    "rates_high": [
+      4,
+      8,
+      16
+    ],
+    "offers_high": 96,
+    "rates_low": [
+      1,
+      2,
+      3
+    ],
+    "offers_low": 48,
+    "slo_ttft_ms": 500,
+    "slo_mean_tpot_ms": 50
+  },
+  "native_replay": {
+    "context": 8192,
+    "hole_widths": [
+      64,
+      128
+    ],
+    "batch": [
+      1,
+      4
+    ],
+    "output": 32,
+    "hook": "author forced-no-cache test API"
+  },
+  "native_mixed": {
+    "normal_requests": 2,
+    "normal_context": 2048,
+    "normal_output": 128,
+    "repair_requests": 4,
+    "repair_context": 8192,
+    "repair_output": 32,
+    "widths": [
+      0,
+      64
+    ],
+    "scope": "paired functional pilot, not formal Goodput"
+  }
+}

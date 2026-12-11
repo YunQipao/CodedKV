@@ -1,0 +1,9 @@
+# Draft: separating runtime overheads from sparse restoration costs
+
+Selective cache restoration changes the queries executed by a model while retaining its causal history. A system study must establish whether fewer queries reduce execution cost after mature runtime optimizations. Our controlled study compares identical fixed page ownership and model calculations in static eager execution and CUDA Graph replay.
+
+On an A100, the small-query plateau in the earlier Python executor largely disappears after capturing host dispatch. At 8K with four 1.7B requests, per-request widths 16 and 128 take approximately 11.05 and 19.32ms, compared with roughly 30ms in static eager execution. The graph and matched eager path produce byte-identical KV in all 36 cross-model plans. This is a runtime control, not a novel kernel or a production scheduling result.
+
+We build the pinned official MSA component and an isolated A100 adaptation of the serving stack. Native cache-repair hooks execute paged replay without dense conversion on two model sizes. An open-loop no-recovery capacity sweep establishes that high offered rates can already saturate the engine. These results remove weaknesses in the earlier baselines; they do not establish an improved dynamic recovery scheduler.
+
+The unresolved question is whether a recovery-specific decision can improve a mature engine beyond admission updates, ordinary batching, and a simple measured cost table. Position-aware costs and non-contiguous attention already appear in AsymCache, and ordinary graph execution is established practice. No independent algorithmic contribution is claimed at this stage.

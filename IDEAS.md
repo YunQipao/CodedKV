@@ -165,3 +165,8 @@ Benchmark：两种公开 trace 的到达时间/热度重放、synthetic 热点�
 ## 独立候选项目：SparseReplay
 
 2026-12-10建立独立worktree，继承Phase3C归档9fa0a58。保留既有历史，不复用封存组调参，不创建新公开仓库。研究范围与决定性缺口见本目录PAPER_PLAN.md，当前并未放行正式投稿。共享模型通过运行参数引用，不复制权重。
+
+
+## Phase 3D 独立研究记录
+
+继承主线bf88255的真实实验、代码与失败记录，不复制模型、不新建公开仓库。本分支聚焦排除Host原型因素后的执行成本、原生MSA资格与真实混跑。当前CONDITIONAL GO于收窄问题；成熟基线已升级，但没有新的动态策略或恢复Goodput贡献成立。数据来源及未完成门禁见PHASE3D_REPORT.md与本分支更新后的PAPER_PLAN.md。
