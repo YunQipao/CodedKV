@@ -139,3 +139,8 @@ AsymCache/vLLM适配运行栈完成普通Paged Decode、Chunked Prefill、Decode
 真实混合Forward先导进一步发现prefill_metadata未裁剪新段字段，原pin在Decode+MSA同Forward时触发长度检查；隔离runtime对6个字段按num_prefills切片后通过功能执行。原始失败保留。首个功能先导复用了LLM.generate改为FINAL_ONLY的SamplingParams，Host观察到的是完成时刻，TTFT/ITL不能使用；25b6191修复为新建CUMULATIVE参数并对流式观测设硬检查，原始错误指标不进入正式汇总。它是计时Bug，不能解释为模型或调度现象。
 
 最终CUMULATIVE混跑重测完成：两模型都有同Forward的320Prefill+2Decode证据。正常平均TPOT近似相同、候选TTFT增加，但仅功能先导，不推出正式干扰上界或新策略收益。普通无洞控制已存在生成分叉。全部本轮GPU实验完成，进入结果同步和进程清理，不再扩大实验。
+
+
+## 2026-12-11 Phase 3E 启动
+
+从干净的 phase3d/d1dd638 建立 phase3e，保留所有历史分支。复用已构建 FA2/MSA 和隔离运行栈，不重编译。本轮暂停 ReplayStability 独立算法开发；先审计日志、成熟生命周期和动态恢复资格，CPU 优先计算 EC 同执行器收益上界及联合保护的机会成本。configs/phase3e.json 在新测量前冻结，旧封存质量组不用于调参。初始 GPU 使用约23 GiB且利用率99%，不抢占其他任务；同卡功能实验与正式性能分开。
