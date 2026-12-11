@@ -70,7 +70,10 @@ def run(a,emit):
     cases=[('random-'+str(seed),torch.randint(100,32000,(1,2048),generator=torch.Generator().manual_seed(seed)).cuda()) for seed in (6144,20120,20123,20124)]
     cases += [(key,tokenizer(text,return_tensors='pt',max_length=4096,truncation=True).input_ids.cuda()) for key,text in documents]
     for label,ids in cases:
-        tokens=ids[:,:-1];length=tokens.shape[1];selected=list(range(length//2,length//2+16))
+        if a.only_case and label not in a.only_case:continue
+        tokens=ids[:,:-1];length=tokens.shape[1]
+        start=1024 if label=='random-6144' and length==2047 else length//2
+        selected=list(range(start,start+16))
         ident=CacheIdentity.of(revision,tokens,model.dtype)
         A=prefill(model,tokens);B=prefill(model,tokens,chunk=256)
         S=recover(model,tokens,A,selected,ident)
@@ -129,7 +132,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for name in ('model','output','source','history'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--commit',required=True);p.add_argument('--decode',type=int,default=8);p.add_argument('--texts',type=int,default=4)
-    p.add_argument('--tokenizer-impl',choices=['auto','native-json'],default='auto');a=p.parse_args()
+    p.add_argument('--only-case',nargs='+');p.add_argument('--tokenizer-impl',choices=['auto','native-json'],default='auto');a=p.parse_args()
     with a.output.open('x') as f:
         def emit(**row):f.write(json.dumps(row,allow_nan=False)+'\n');f.flush()
         run(a,emit)

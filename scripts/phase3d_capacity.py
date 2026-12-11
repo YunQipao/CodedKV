@@ -27,7 +27,10 @@ def load(path):
 def run(rows,budget,kvbytes,method,seed,frequency,hot,placement):
     lru=OrderedDict();used=0;units=kvbytes*128
     split=len(rows)//5
-    totals=Counter()
+    totals=Counter({k:0 for k in ('offered','input_tokens','output_tokens','cached_tokens',
+        'selective_recompute_tokens_proxy','prefix_only_recompute_tokens_proxy','complete_cacheable_prefix_hits',
+        'affected_by_node_unavailability','uncacheable_tail_tokens','resident_block_lookups','read_unavailable_pieces',
+        'evicted_or_never_admitted_pieces','block_evictions','write_admitted_bytes','encoded_original_bytes','parity_recovered_128_token_pieces')})
     for index,(length,output,timestamp,keys) in enumerate(rows):
         rng=random.Random(991+index+seed)
         unavailable=(sum(1<<i for i in rng.sample(range(6),2)) if rng.random()<frequency else 0) if index>=split else 0
