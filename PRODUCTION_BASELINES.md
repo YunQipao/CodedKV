@@ -29,3 +29,14 @@
 混跑接口另有资格修复：prefill_metadata对新增6个段字段按num_prefills切片。未切片时current pin对混合Decode+Prefill报长度错误，两模型失败均保留。--prefill-metadata-slice与--segment-int32为公开setup的显式适配选项。普通服务与原生单类恢复成功不自动代表混跑成功。首个混跑功能结果的Host时间因FINAL_ONLY参数复用而不可用；以25b6191后的流式结果为准，旧结果只保留Forward结构证据。
 
 最终流式混跑两模型均完成，确认320个Prefill/恢复位置与2个已有Decode位置处于同一个Forward。1.7B正常TPOT约7.96→8.00ms、候选TTFT43.54→52.51ms；14B正常TPOT26.12→26.14ms、候选TTFT89.12→112.28ms。它只有一组配对功能先导，普通无洞控制也有分叉，不是无干扰或质量非劣效证明。
+
+
+## Phase 3E 资格补充
+
+- 复用已构建 FA2/MSA，无重新编译、无全局依赖修改。新 verified_loading fixture 在四个同机逻辑线程节点上真实传输 BF16 native 页，校验后写入 refcount=1 私有页，接纳集合在 admission 一次性冻结。存储不是跨服务器或生产 Connector。
+- 4K单洞、8K双洞、8K逻辑16Token双洞的64窗口适配均实际执行；新严格控制把未加载页写为NaN，生成后须有限。对应匹配Full Hit的短输出仅为功能门禁，不是质量非劣效。
+- 小洞适配通过扩展真实计算和数据窗口保持64边界。双16Token逻辑洞会多计算96位置，不能当作高效原生16Query基线；没有隐藏成本或称完整Official复现。
+- 新ModelRunner记录确认恢复和普通尾部共Forward：144位置缩到16位置时，必要的Prefill Forward仍存在。与3D独立HF Replay阶段分开解释。
+- 官方完整AsymCache策略/Adaptive Chunking、作者Holemiss CUDA端到端和ECPrefix全文均仍不完整；不是已经超过的对照。
+- 日志审计：完整函数调用跳过才能省去JSON/payload工作，单纯降低logger级别仍有构造开销。真实历史约30MB日志另做CPU序列化/I/O重放；不能把每调用微秒直接当Goodput增益。关闭日志后的无恢复容量校准和正式恢复开环在GPU共享期间不执行。
+- 正式性能资格与功能资格分开；同卡其他任务近饱和时的本轮秒级墙钟仅保留原始记录。没有利用资源争用产生算法收益。

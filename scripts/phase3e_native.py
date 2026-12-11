@@ -38,7 +38,8 @@ def run(a,emit):
     original_allocate=manager._allocate_sequence;captured={};current={};active={};events=[]
     def allocate_sequence(seq):
         current['seq']=seq
-        if active:
+        current['is_target']=tuple(seq.prompt_token_ids)==tuple(ids)
+        if active and current['is_target']:
             # Freeze readiness ONCE at native admission. Do not let H2D or
             # per-page checking create accidental waiting for later pages.
             # The pinned MSA kernel requires 64-query segment boundaries: an
@@ -54,12 +55,16 @@ def run(a,emit):
                             active['ready'].update(tile)
         try:
             table=original_allocate(seq)
-            captured['blocks']=[(b.content_hash,b.block_id) for b in table._blocks._blocks]
+            if current['is_target']:captured['blocks']=[(b.content_hash,b.block_id) for b in table._blocks._blocks]
             return table
         finally:current.clear()
     manager._allocate_sequence=allocate_sequence
     llm.generate([prompt],params(),use_tqdm=False)
     ref=llm.generate([prompt],params(),use_tqdm=False)[0].outputs[0].token_ids
+    normal_prompt=dict(prompt_token_ids=torch.randint(100,32000,(2048,),generator=torch.Generator().manual_seed(31219)).tolist())
+    normal_ref=None
+    if a.mixed:
+        normal_ref=list(llm.generate([normal_prompt],SamplingParams(temperature=0,max_tokens=128,ignore_eos=True),use_tqdm=False)[0].outputs[0].token_ids)
     source=list(captured['blocks']);objects={};logical_holes=[(a.context//2,a.context//2+a.hole_width)]
     if a.two_holes:logical_holes.append((a.context*3//4,a.context*3//4+a.hole_width))
     hole_ranges=[(lo//64*64,((hi+63)//64)*64) for lo,hi in logical_holes]
@@ -72,7 +77,7 @@ def run(a,emit):
     original_block=allocator.allocate_immutable_block
     def block_allocate(prev_block,token_ids,extra_hash=None,device=None):
         pos=(prev_block.num_tokens_total if prev_block is not None else 0)//16
-        target=bool(active) and pos in positions
+        target=bool(active) and current.get('is_target',False) and pos in positions
         old=(allocator.test_force_nocache_begin,allocator.test_force_nocache_end)
         if target:allocator.test_force_nocache_begin,allocator.test_force_nocache_end=pos*16,(pos+1)*16
         try:b=original_block(prev_block,token_ids,extra_hash,device)
@@ -106,13 +111,14 @@ def run(a,emit):
         seed=31217,caches=[list(t.shape) for t in caches[:1]],
         scope='functional qualification; concurrent GPU work invalidates performance comparisons',detailed_log=a.detailed_log,
         second_hole_delay_ms=a.split_delay_ms,
+        mixed_normal_decode=a.mixed,
         mechanism='verified TCP BF16 bytes installed into newly owned native pages before scheduler binds segments',
         native=True,dense_materialization=False,post_bind_late_write=False)
     with LoadFixture(objects,nodes=4) as network:
         for repeat in range(a.repeats):
             cases=[('fixed',20),('late',0),('late',20),('wait',20)]
             if a.split_delay_ms is not None:cases.append(('qualification_first_tile_ready',0))
-            for policy,queue_ms in cases:
+            for case_index,(policy,queue_ms) in enumerate(cases):
                 # Rebuild the legal baseline using the same native model path.
                 active.clear();llm.generate([prompt],params(),use_tqdm=False)
                 futures={i:network.submit(i,a.split_delay_ms if a.split_delay_ms is not None and len(hole_ranges)>1 and i>=hole_ranges[1][0]//16 else a.delay_ms) for i in positions};epoch=time.monotonic_ns()
@@ -121,8 +127,13 @@ def run(a,emit):
                     for f in futures.values():f.result(timeout=5)
                 if policy=='qualification_first_tile_ready':
                     for i in positions[:4]:futures[i].result(timeout=5)
+                if a.mixed:
+                    engine.add_request(str(1000000+repeat*100+case_index),normal_prompt,SamplingParams(temperature=0,max_tokens=128,ignore_eos=True))
+                    engine.step()
                 events.clear();frames.clear();active.update(policy=policy,futures=futures,repeat=repeat)
-                begin=time.monotonic_ns();out=llm.generate([prompt],params(),use_tqdm=False)[0];end=time.monotonic_ns()
+                begin=time.monotonic_ns();responses=llm.generate([prompt],params(),use_tqdm=False);end=time.monotonic_ns()
+                out=next(x for x in responses if list(x.prompt_token_ids)==ids)
+                normal=[x for x in responses if list(x.prompt_token_ids)!=ids]
                 finite=all(bool(torch.isfinite(t[:,row['private_block']]).all()) for row in events for t in caches)
                 if not finite:raise RuntimeError('poisoned replay page survived native forward')
                 admission_ns=active.get('admission_ns',begin);active.clear()
@@ -136,6 +147,7 @@ def run(a,emit):
                     actual_segments=out.metrics.suffix_computed_block_locs,
                     forwards=frames.copy(),
                     private_pages_finite=finite,unloaded_private_pages_poisoned=True,
+                    normal_results=[dict(complete=x.finished,output=len(x.outputs[0].token_ids),free_same=list(x.outputs[0].token_ids)==normal_ref) for x in normal],
                     adopted_pages=sum(r['verified_before_bind'] for r in events),planned_pages=len(positions),
                     received_bytes=sum(len(r.payload) for r in receipts),
                     admission_ns=admission_ns,
@@ -147,7 +159,7 @@ def run(a,emit):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--model',type=Path,required=True);p.add_argument('--revision',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--commit',required=True)
-    p.add_argument('--context',type=int,default=4096);p.add_argument('--hole-width',type=int,choices=[16,32,64,128],default=64);p.add_argument('--repeats',type=int,default=1);p.add_argument('--memory-fraction',type=float,default=.30);p.add_argument('--delay-ms',type=int,default=5);p.add_argument('--split-delay-ms',type=int);p.add_argument('--two-holes',action='store_true');p.add_argument('--detailed-log',action='store_true');a=p.parse_args()
+    p.add_argument('--context',type=int,default=4096);p.add_argument('--hole-width',type=int,choices=[16,32,64,128],default=64);p.add_argument('--repeats',type=int,default=1);p.add_argument('--memory-fraction',type=float,default=.30);p.add_argument('--delay-ms',type=int,default=5);p.add_argument('--split-delay-ms',type=int);p.add_argument('--two-holes',action='store_true');p.add_argument('--mixed',action='store_true');p.add_argument('--detailed-log',action='store_true');a=p.parse_args()
     os.environ.update(VLLM_USE_V1='0',VLLM_ATTENTION_BACKEND='FLASH_ATTN',VLLM_FLASH_ATTN_VERSION='2',VLLM_USE_POD_ATTN='0',DO_NOT_TRACK='1',VLLM_NO_USAGE_STATS='1',VLLM_LOGGING_LEVEL='ERROR')
     with a.output.open('x') as f:
         def emit(**r):f.write(json.dumps(r,allow_nan=False)+'\n');f.flush()

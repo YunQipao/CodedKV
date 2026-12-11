@@ -32,13 +32,30 @@ def analyze(root):
             full_prefix_hits=statistics.mean(r['complete_cacheable_prefix_hits'] for r in values),
             analytic_work_proxy=statistics.mean(r['analytic_recompute_work_proxy'] for r in values)))
     table(out/'protection-summary.csv',summary)
-    logs=[];native=[];resources=[]
+    # Conditional expectation under an explicit uniform two-node read outage.
+    # One uncopied original survives with probability 4/6. RS(6,4) always
+    # survives these two unavailable nodes. Cache filling remains unchanged.
+    # This is a token-coverage crossing, never a GPU/latency/Goodput crossing.
+    crossing=[]
+    normals={(r['trace'],r['gib'],r['policy'],r['protection']):r for r in summary if r['frequency']==0}
+    for key,r in normals.items():
+        trace,gib,policy,protect=key
+        if protect!='direct':continue
+        rs=normals.get((trace,gib,policy,'rs64'))
+        if rs and r['cached_block_fraction']:
+            f=3*(1-rs['cached_block_fraction']/r['cached_block_fraction'])
+            crossing.append(dict(trace=trace,gib=gib,policy=policy,direct_normal_coverage=r['cached_block_fraction'],
+                rs_normal_coverage=rs['cached_block_fraction'],two_node_unavailability_probability_crossing=f,
+                scope='conditional expectation of covered tokens; uniform 2/6 unavailable, immediate fill; not service'))
+    table(out/'coverage-break-even.csv',crossing)
+    logs=[];actual_logs=[];native=[];resources=[]
     for path in raw.rglob('result.jsonl'):
         data=[json.loads(x) for x in path.read_text().splitlines()]
         if not any(x.get('type')=='end' for x in data):continue
         meta=next((r for r in data if r.get('type')=='meta'),{})
         for r in data:
             if r['type']=='logging':logs.append({**r,'source':str(path.relative_to(raw))})
+            elif r['type']=='actual_log_replay':actual_logs.append({**r,'source':str(path.relative_to(raw))})
             elif r['type']=='request' and 'adopted_pages' in r:
                 frame=r.get('forwards',[])
                 native.append(dict(run=path.parent.name,context=meta['context'],policy=r['policy'],queue_ms=r['queue_ms'],
@@ -52,7 +69,7 @@ def analyze(root):
                     performance_eligible=False,scope='functional, shared GPU; not a quality NI test'))
             elif r['type']=='end' and 'reserved' in r:
                 resources.append(dict(run=path.parent.name,runner_wall_s=r['wall_s'],peak_allocated_gib=r['allocated']/2**30,peak_reserved_gib=r['reserved']/2**30,main_rss_gib=r['rss_kib']/2**20))
-    table(out/'logging.csv',logs);table(out/'native-loading.csv',native);table(out/'resources.csv',resources)
+    table(out/'logging.csv',logs);table(out/'actual-logging.csv',actual_logs);table(out/'native-loading.csv',native);table(out/'resources.csv',resources)
     hashes={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(raw.rglob('*')) if p.is_file()}
     (out/'raw-sha256.json').write_text(json.dumps(hashes,indent=2)+'\n')
     counts=dict(policy_cells=len(rows),complete_policy_cells=sum(r['complete_run'] for r in rows),
