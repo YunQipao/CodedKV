@@ -39,7 +39,8 @@ def main(a):
         for r in raw:
             if r['type']=='intervention':
                 # No input text, selected logits, or source paths are published.
-                summary[tag]['interventions'].append({k:v for k,v in r.items() if k not in ('case','references')})
+                summary[tag]['interventions'].append(dict(region=r['region'],scale=r['scale'],unchanged_expected=r['unchanged_expected'],
+                    **{label:{k:r[label][k] for k in ('pooled_l2','max_layer_l2','max_abs')} for label in ('input_change','recovered_vs_singleton')}))
     history=[]
     p=a.input/'history17/result.jsonl'
     if p.exists():
