@@ -32,6 +32,19 @@ def run(a,emit):
     original_allocate=manager._allocate_sequence;captured={};current={};active={};events=[]
     def allocate_sequence(seq):
         current['seq']=seq
+        if active:
+            # Freeze readiness ONCE at native admission. Do not let H2D or
+            # per-page checking create accidental waiting for later pages.
+            # The pinned MSA kernel requires 64-query segment boundaries: an
+            # incomplete 64-token tile remains entirely in the replay plan.
+            active['ready']=set()
+            active['admission_ns']=time.monotonic_ns()
+            if active['policy']!='fixed':
+                for lo,hi in hole_ranges:
+                    tile=list(range(lo//16,hi//16))
+                    if all(active['futures'][i].done() for i in tile):
+                        for i in tile:active['futures'][i].result()
+                        active['ready'].update(tile)
         try:
             table=original_allocate(seq)
             captured['blocks']=[(b.content_hash,b.block_id) for b in table._blocks._blocks]
@@ -57,7 +70,7 @@ def run(a,emit):
         try:b=original_block(prev_block,token_ids,extra_hash,device)
         finally:allocator.test_force_nocache_begin,allocator.test_force_nocache_end=old
         if target:
-            fut=active['futures'][pos];bind=time.monotonic_ns();ready=fut.done() and active['policy']!='fixed'
+            fut=active['futures'][pos];bind=time.monotonic_ns();ready=pos in active['ready']
             row=dict(type='binding',policy=active['policy'],repeat=active['repeat'],position=pos*16,bind_ns=bind,verified_before_bind=ready,private_block=b.block_id)
             if ready:
                 r=fut.result()
@@ -92,7 +105,7 @@ def run(a,emit):
                     for f in futures.values():f.result(timeout=5)
                 events.clear();active.update(policy=policy,futures=futures,repeat=repeat)
                 begin=time.monotonic_ns();out=llm.generate([prompt],params(),use_tqdm=False)[0];end=time.monotonic_ns()
-                active.clear()
+                admission_ns=active.get('admission_ns',begin);active.clear()
                 # Drain into request-private CPU receipts. Never overwrite pages
                 # after computation has been admitted/committed.
                 receipts=[f.result(timeout=5) for f in futures.values()]
@@ -103,7 +116,8 @@ def run(a,emit):
                     actual_segments=out.metrics.suffix_computed_block_locs,
                     adopted_pages=sum(r['verified_before_bind'] for r in events),planned_pages=len(positions),
                     received_bytes=sum(len(r.payload) for r in receipts),
-                    after_bind_bytes=sum(len(r.payload) for r in receipts if r.verified_ns>begin),
+                    admission_ns=admission_ns,
+                    after_dispatch_bytes=sum(len(r.payload) for r in receipts if r.verified_ns>begin),
                     binding=events.copy(),drained=True)
     manager._allocate_sequence=original_allocate;allocator.allocate_immutable_block=original_block
     emit(type='end',wall_s=(time.monotonic_ns()-started)/1e9,allocated=torch.cuda.max_memory_allocated(),reserved=torch.cuda.max_memory_reserved(),rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
