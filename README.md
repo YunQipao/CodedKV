@@ -14,3 +14,7 @@ Phase 3B 的页式 Ragged、数值机制与 Parity 增量见 [阶段报告](PHAS
 ## Phase 3C
 
 阶段为PARTIAL：新增匹配几何控制、跨模型诊断、固定页池成本、Profiler和容量曲线；未宣称生产Goodput或回放特有误差理论。请先读[阶段报告](PHASE3C_REPORT.md)和[论文准备](PAPER_READINESS.md)。候选项目记录在research/，模型与原始文本不公开。历史分支与封存测试保留。
+
+## Phase 3D（2026-12-11）
+
+决定性机制、A100原生分页恢复和同Forward混跑的实际结果见[PHASE3D_REPORT.md](PHASE3D_REPORT.md)。当前PARTIAL：成熟基线已有实质进展，但新策略、独立数值机制及竞争性编码收益尚未确立。原始敏感日志仅本地/服务器保留，公开派生数据及SHA见results/phase3d/processed。三个候选论文计划在research/中，等待审核，不自动进入完整系统开发。
