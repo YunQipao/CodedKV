@@ -29,7 +29,10 @@ def main(a):
     if not link.exists():link.symlink_to((a.build_cache/'vllm-flash-attn/_vllm_fa2_C.abi3.so').resolve(strict=True))
     target=package/'attention/backends/flash_attn.py'
     original=(a.source/'vllm/attention/backends/flash_attn.py').read_text()
-    target.write_text(original.replace('\nimport pod_attn\n','\nif use_pod_attn:\n    import pod_attn\n',1))
+    adapted=original.replace('\nimport pod_attn\n','\nif use_pod_attn:\n    import pod_attn\n',1)
+    if a.segment_int32:
+        for field in ('query_lens_2','query_lens_3'):adapted=adapted.replace(field+', torch.long, device',field+', torch.int, device',1)
+    target.write_text(adapted)
     compile(target.read_text(),str(target),'exec')
     (package/'_version.py').write_text("__version__='0.9.0.dev0'\n__version_tuple__=(0,9,0,'dev0')\n")
     dist=site/'vllm-0.9.0.dev0.dist-info';dist.mkdir(exist_ok=True)
@@ -42,4 +45,4 @@ def main(a):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for name in ('source','msa-source','build-cache','environment','runtime'):p.add_argument('--'+name,type=Path,required=True)
-    p.add_argument('--base-site',type=Path,nargs='*',default=[]);main(p.parse_args())
+    p.add_argument('--segment-int32',action='store_true');p.add_argument('--base-site',type=Path,nargs='*',default=[]);main(p.parse_args())
