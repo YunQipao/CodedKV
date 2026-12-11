@@ -1,0 +1,25 @@
+{
+  "status": "DRAFT_PROTOCOL_NOT_RUN",
+  "scope": "new native multi-hole verified-loading path, not inherited Phase3B method",
+  "models": [
+    "Qwen3-1.7B",
+    "Qwen3-14B"
+  ],
+  "tasks": [
+    "document_qa",
+    "context_retrieval",
+    "multidocument_summary"
+  ],
+  "data_gate": "exclude every previously used dev or sealed document hash before selecting new groups; abort if exclusions cannot be audited",
+  "groups_per_model_task": 40,
+  "independent_dev_groups": 12,
+  "generation_max_tokens": 256,
+  "matched_references": [
+    "native_full_hit",
+    "original_full_prefill"
+  ],
+  "noninferiority_difference": -0.02,
+  "ci": "paired document-cluster bootstrap 95% with frozen metric per task",
+  "strict_determinism": "reported separately, historical failures retained",
+  "freeze_before_test": "no task outputs viewed, dataset hashes and selections still must be frozen before running; this file alone is not a complete executable evaluation protocol"
+}

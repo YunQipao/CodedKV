@@ -47,10 +47,11 @@ def run(a,emit):
             active['admission_ns']=time.monotonic_ns()
             if active['policy']!='fixed':
                 for lo,hi in hole_ranges:
-                    tile=list(range(lo//16,hi//16))
-                    if all(active['futures'][i].done() for i in tile):
-                        for i in tile:active['futures'][i].result()
-                        active['ready'].update(tile)
+                    for begin in range(lo,hi,64):
+                        tile=list(range(begin//16,(begin+64)//16))
+                        if all(active['futures'][i].done() for i in tile):
+                            for i in tile:active['futures'][i].result()
+                            active['ready'].update(tile)
         try:
             table=original_allocate(seq)
             captured['blocks']=[(b.content_hash,b.block_id) for b in table._blocks._blocks]
@@ -104,17 +105,22 @@ def run(a,emit):
         extra_query_positions=sum(hi-lo for lo,hi in hole_ranges)-sum(hi-lo for lo,hi in logical_holes),
         seed=31217,caches=[list(t.shape) for t in caches[:1]],
         scope='functional qualification; concurrent GPU work invalidates performance comparisons',detailed_log=a.detailed_log,
+        second_hole_delay_ms=a.split_delay_ms,
         mechanism='verified TCP BF16 bytes installed into newly owned native pages before scheduler binds segments',
         native=True,dense_materialization=False,post_bind_late_write=False)
     with LoadFixture(objects,nodes=4) as network:
         for repeat in range(a.repeats):
-            for policy,queue_ms in [('fixed',20),('late',0),('late',20),('wait',20)]:
+            cases=[('fixed',20),('late',0),('late',20),('wait',20)]
+            if a.split_delay_ms is not None:cases.append(('qualification_first_tile_ready',0))
+            for policy,queue_ms in cases:
                 # Rebuild the legal baseline using the same native model path.
                 active.clear();llm.generate([prompt],params(),use_tqdm=False)
-                futures={i:network.submit(i,a.delay_ms) for i in positions};epoch=time.monotonic_ns()
+                futures={i:network.submit(i,a.split_delay_ms if a.split_delay_ms is not None and len(hole_ranges)>1 and i>=hole_ranges[1][0]//16 else a.delay_ms) for i in positions};epoch=time.monotonic_ns()
                 if queue_ms:time.sleep(queue_ms/1000)
                 if policy=='wait':
                     for f in futures.values():f.result(timeout=5)
+                if policy=='qualification_first_tile_ready':
+                    for i in positions[:4]:futures[i].result(timeout=5)
                 events.clear();frames.clear();active.update(policy=policy,futures=futures,repeat=repeat)
                 begin=time.monotonic_ns();out=llm.generate([prompt],params(),use_tqdm=False)[0];end=time.monotonic_ns()
                 finite=all(bool(torch.isfinite(t[:,row['private_block']]).all()) for row in events for t in caches)
@@ -141,7 +147,7 @@ def run(a,emit):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--model',type=Path,required=True);p.add_argument('--revision',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--commit',required=True)
-    p.add_argument('--context',type=int,default=4096);p.add_argument('--hole-width',type=int,choices=[16,32,64,128],default=64);p.add_argument('--repeats',type=int,default=1);p.add_argument('--memory-fraction',type=float,default=.30);p.add_argument('--delay-ms',type=int,default=5);p.add_argument('--two-holes',action='store_true');p.add_argument('--detailed-log',action='store_true');a=p.parse_args()
+    p.add_argument('--context',type=int,default=4096);p.add_argument('--hole-width',type=int,choices=[16,32,64,128],default=64);p.add_argument('--repeats',type=int,default=1);p.add_argument('--memory-fraction',type=float,default=.30);p.add_argument('--delay-ms',type=int,default=5);p.add_argument('--split-delay-ms',type=int);p.add_argument('--two-holes',action='store_true');p.add_argument('--detailed-log',action='store_true');a=p.parse_args()
     os.environ.update(VLLM_USE_V1='0',VLLM_ATTENTION_BACKEND='FLASH_ATTN',VLLM_FLASH_ATTN_VERSION='2',VLLM_USE_POD_ATTN='0',DO_NOT_TRACK='1',VLLM_NO_USAGE_STATS='1',VLLM_LOGGING_LEVEL='ERROR')
     with a.output.open('x') as f:
         def emit(**r):f.write(json.dumps(r,allow_nan=False)+'\n');f.flush()

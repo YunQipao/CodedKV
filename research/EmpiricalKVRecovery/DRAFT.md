@@ -41,3 +41,8 @@ No mature-engine recovery policy has demonstrated new Goodput gains here. Comple
 ## Discussion
 
 The useful question is not whether a fragment or token was recovered, but whether a legal alternative changes the executable critical path enough to repay its complete resource cost. Non-additive GPU execution and MDS recoverability must also be measured separately. These principles guide further experiments; they are not presented as a new caching theorem or evidence that all coding-based recovery is ineffective.
+
+
+### Recovery elimination depends on forward composition
+
+The new native multi-hole qualification exposes a further structural control. Two aligned restoration windows contribute 128 positions to a prefill that also contains 16 ordinary uncached tail positions. With one validated window accepted, that prefill has 80 positions; with all accepted, it still has 16 positions and still executes. The separate replay-forward stage in the historical HF fixture therefore does not exist as a removable stage in this native request. Exact repair changes the shape of a necessary shared forward. This observation is limited to the measured native plan, and does not measure its latency saving. It rules out transferring a zero-query branch saving across these executors without remeasurement.
