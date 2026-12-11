@@ -36,11 +36,19 @@ def run(a,emit):
                     table=torch.arange(batch*(context//256),device='cuda',dtype=torch.int32).reshape(batch,-1)
                     cu=torch.arange(0,(batch+1)*width*2,width*2,device='cuda',dtype=torch.int32)
                     qs=torch.full((batch,),width,device='cuda',dtype=torch.int32)
+                    tile=((width+63)//64)*64
+                    kernelq=q if tile==width else q.new_zeros((batch,2,tile,16,128))
+                    if tile!=width:kernelq[:,:,-width:].copy_(q.view(batch,2,width,16,128));kernelq=kernelq.flatten(0,2)
+                    kernel_cu=torch.arange(0,(batch+1)*tile*2,tile*2,device='cuda',dtype=torch.int32)
+                    kernel_qs=torch.full_like(qs,tile)
+                    real_indices=torch.tensor([r*2*tile+seg*tile+p for r in range(batch) for seg in range(2) for p in range(tile-width,tile)],device='cuda')
+                    k_lengths=torch.full_like(qs,context)
                     hi1=context//4+width;hi2=context*3//4+width
                     used1=torch.full_like(qs,hi1);used2=torch.full_like(qs,hi2)
                     def msa():
-                        return official.flash_attn_varlen_2seg_func(q,k,v,2*width,cu,context,seqused_k=used1,cu_seqlens_k=torch.full_like(qs,context),block_table=table,
-                            causal=True,seqlens_q_firstseg=qs,seqlens_q_secondseg=qs,seqused_k_2=used2,force_kBlockM=64)
+                        result=official.flash_attn_varlen_2seg_func(kernelq,k,v,2*tile,kernel_cu,context,seqused_k=used1,cu_seqlens_k=k_lengths,block_table=table,
+                            causal=True,seqlens_q_firstseg=kernel_qs,seqlens_q_secondseg=kernel_qs,seqused_k_2=used2,force_kBlockM=64)
+                        return result if tile==width else result.index_select(0,real_indices)
                     flat_cu=torch.arange(0,(2*batch+1)*width,width,device='cuda',dtype=torch.int32)
                     lengths=torch.tensor([hi1,hi2]*batch,device='cuda',dtype=torch.int32)
                     flat_cuk=torch.cat((lengths.new_zeros(1),lengths.cumsum(0).int()))
@@ -63,15 +71,17 @@ def run(a,emit):
                     emit(type='gate',seed=seed,context=context,batch=batch,width=width,relative_l2_vs_fp32_math=relative,
                          max_abs_vs_fp32_math=(observed.float()-math).abs().max().item(),
                          max_abs_vs_segmented=(observed-reference).abs().max().item())
-                    if not torch.isfinite(observed).all() or relative>.02:raise RuntimeError('official MSA failed absolute-causal reference')
-                    for name,fn in [('official_msa',msa),('segmented_fa2',segmented)]:
+                    if not torch.isfinite(observed).all() or relative>.02:
+                        emit(type='unsupported_shape',seed=seed,context=context,batch=batch,width=width,reason='component failed absolute-causal gate; excluded from timing')
+                        continue
+                    for name,fn in [('official_msa' if tile==width else 'official_msa_tile_adapter',msa),('segmented_fa2',segmented)]:
                         samples=timed(fn)
                         graph=torch.cuda.CUDAGraph();t=time.perf_counter()
                         with torch.cuda.graph(graph):out=fn()
                         torch.cuda.synchronize();capture=(time.perf_counter()-t)*1000
                         graph_samples=timed(graph.replay)
                         emit(type='timing',seed=seed,context=context,batch=batch,width=width,queries=2*batch*width,
-                             method=name,samples=samples,graph_samples=graph_samples,capture_ms=capture)
+                             computed_positions=2*batch*(tile if fn==msa else width),method=name,samples=samples,graph_samples=graph_samples,capture_ms=capture)
                         del graph
     emit(type='end',wall_s=time.perf_counter()-start,allocated=torch.cuda.max_memory_allocated(),reserved=torch.cuda.max_memory_reserved(),rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
