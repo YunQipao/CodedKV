@@ -377,3 +377,23 @@ EC-Cache仍是Any-k方法学强基线；Mooncake/FlashInfer/Sarathi等保留官�
 收尾补查：再次访问ACM官方ECPrefix PDF未成功；作者publication页HTTPS证书主机名不匹配，未绕过验证。[机构公告](https://storage.hust.edu.cn/info/1014/2001.htm)和[DAC会议页面](https://63dac.conference-program.com/presentation/?id=RESEARCH1632&sess=sess140)只有介绍，全文及代码仍未取得。
 
 新增相关工作[Marlin，DAC 2026，作者版PDF](https://venero.github.io/files/publications/2026-DAC-2.pdf)：已阅读摘要与引言机制；它按Token/Head选择KV并重叠读取，具有近似稀疏KV/质量权衡，不能与保留完整历史的稀疏Query恢复混称。它约束“普通分层/按Head预取就是新贡献”的表述；尚未复现或进行公平性能对照，不据当前阅读声称全文无其他相关贡献。
+
+
+## Phase 3E 复核（2026-12-11）
+
+| 来源及阅读范围 | 机制、直接借鉴与创新限制 | 本轮资格 |
+|---|---|---|
+| [AsymCache 原文 §§4.3、5.1](https://arxiv.org/html/2606.02964)、[官方 artifact](https://github.com/PKU-DAIR/AsymCache-Artifact) | 已有位置/Query 长度成本模型、边际淘汰、自适应 chunk；不能将普通查表和非连续批处理重新命名 | 继承 eb1f068/699ab0c 的 Adapted 原生路径；完整策略性能未复现 |
+| [CacheFlow v2 §§3.1–3.2](https://arxiv.org/html/2604.25080v2) | 并发重算遇到加载边界后停止、批次 DP 与测得成本，直接约束“可撤销重算”宽泛主张；新增价值必须超过简单 admission 更新 | 论文机制对照，未部署完整代码 |
+| [Holemiss RFC65172](https://github.com/vllm-project/vllm/issues/65172)、[PR70627](https://github.com/vllm-project/vllm/pull/70627) | 本日仍 open/Draft；PR 页面 head 仍为 5c77adf，依赖栈及作者 B300 资格不自动推广到 A100。RFC 对独立、混跑、异步、多洞分别资格认证 | 本项目未完成作者 CUDA 栈，不能声称超过 |
+| [Continuum，机构技术报告](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2026/EECS-2026-234.pdf)，导论及 TTL 机制 | 保留带工具调用的多轮 KV，按重载成本、排队及 TTL 权衡；生命周期保护已有。技术报告不冒称已正式发表 | 未复现完整系统；本轮 Mooncake Trace 无 session/end 字段，不能伪造同等 lifecycle 实验 |
+| [The Storage View of KV Cache，预印本 §§4.1–5](https://arxiv.org/html/2611.10178v1) | 区分单会话与跨会话状态；工作负载、session 和 completion 信号决定管理含义。其表征也明确不预测完整服务性能 | 普通热度不等于跨会话共享；本项目容量代理不得宣传为同级生产研究 |
+| [RDD，NSDI 2012](https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final138.pdf)、[Spark 持久化文档](https://spark.apache.org/docs/latest/rdd-programming-guide.html) | lineage 可重算、replication 降低恢复等待是经典权衡。KV 的因果依赖、有限精度和特定恢复算子需单独实测 | 理论/方法学参照，不把可重算冗余权衡当新问题 |
+| [GreedyDual-Size 原作者论文](https://pages.cs.wisc.edu/~cao/papers/gd-size.html) | L + cost/size，包含 locality/cost/size；作为强简单策略，热度×成本不作为新贡献 | 本轮 CPU 代理用解析 causal-pair 工作量；未冒称实测 GPU 延迟优化 |
+| [When the KV Cache Is Slower Than the GPU，新增预印本 §§4–6](https://arxiv.org/html/2610.21500) | 实际远端缓存命中可能慢于重算，固定引擎成本、队列与异步加载已被实证研究。直接竞争本轮实证论文，需强调精确 EC、同容错口径及恢复执行器审计的差别 | 作者 GLM/MLA、PCP8/B300 条件不与本项目 A100 数字拼接 |
+| [PriorityFEC v4，新增预印本 §§III–IV](https://arxiv.org/html/2610.21390) | 按 KV 质量 utility 排序和流式 FEC 的 source/repair 调度。其 KV-zeroing 与部分保留质量目标不同于保留全部历史的合法精确恢复；但已强烈覆盖“KV 重要性驱动 UEP”的笼统贡献 | 未部署，不推测未读附录；新 ReplayAware-UEP 立项须正面对比 |
+| [LMCache async loading，官方旧 in-process 文档](https://docs.lmcache.ai/kv_cache/async_loading.html) | lookup/prefetch 与 load 解耦，已区分 prefix 回退。页面明确该模式 deprecated，不能当最新 MP 功能全貌 | 机制参考；当前 native fixture 不是官方 connector 部署 |
+
+ECPrefix DOI 本轮仍不可访问，公开检索未取得可核实全文与官方代码；保持 BLOCKED，不宣称代理实现超过原法。EC-Cache、Cake、Sarathi、Mooncake、FlashInfer、GhostServe 保留历史原文阅读范围及官方来源，本轮复查入口；没有新独立全系统复现。LayerCast/BlockLock/Vosti 仅作正确性背景，不恢复历史 seed 扫描。
+
+上述区别不是原创性证明。最主要撞车风险：S 的取消/调度与 CacheFlow/Holemiss；E 的成本保护与 AsymCache/GDS、质量型 UEP 与 PriorityFEC；P 的“命中慢于重算”与新增远端 KV 实证。真正尚待证据的差别仅限精确可恢复集合、可执行计算预算和公平完整服务的联合影响。

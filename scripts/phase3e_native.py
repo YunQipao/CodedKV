@@ -26,6 +26,12 @@ def run(a,emit):
     allocator=manager.block_allocator._allocators[Device.GPU]
     worker=engine.model_executor.driver_worker.worker
     caches=worker.gpu_cache[0]
+    frames=[];execute=worker.model_runner.execute_model
+    def observed_forward(model_input,*args,**kw):
+        md=model_input.attn_metadata
+        frames.append(dict(prefill=int(md.num_prefill_tokens),decode=int(md.num_decode_tokens)))
+        return execute(model_input,*args,**kw)
+    worker.model_runner.execute_model=observed_forward
     if any(t.ndim!=5 or t.shape[0]!=2 or t.shape[2]!=16 for t in caches):raise RuntimeError('unqualified KV layout')
     ids=torch.randint(100,32000,(a.context,),generator=torch.Generator().manual_seed(31217)).tolist()
     prompt=dict(prompt_token_ids=ids);params=lambda:SamplingParams(temperature=0,max_tokens=32,ignore_eos=True)
@@ -53,8 +59,9 @@ def run(a,emit):
     manager._allocate_sequence=allocate_sequence
     llm.generate([prompt],params(),use_tqdm=False)
     ref=llm.generate([prompt],params(),use_tqdm=False)[0].outputs[0].token_ids
-    source=list(captured['blocks']);objects={};hole_ranges=[(a.context//2,a.context//2+64)]
-    if a.two_holes:hole_ranges.append((a.context*3//4,a.context*3//4+64))
+    source=list(captured['blocks']);objects={};logical_holes=[(a.context//2,a.context//2+a.hole_width)]
+    if a.two_holes:logical_holes.append((a.context*3//4,a.context*3//4+a.hole_width))
+    hole_ranges=[(lo//64*64,((hi+63)//64)*64) for lo,hi in logical_holes]
     positions=[i for lo,hi in hole_ranges for i in range(lo//16,hi//16)]
     identity=hashlib.sha256(json.dumps([a.revision,ids,hole_ranges,'bf16']).encode()).hexdigest()
     for i in positions:
@@ -72,10 +79,10 @@ def run(a,emit):
         if target:
             fut=active['futures'][pos];bind=time.monotonic_ns();ready=pos in active['ready']
             row=dict(type='binding',policy=active['policy'],repeat=active['repeat'],position=pos*16,bind_ns=bind,verified_before_bind=ready,private_block=b.block_id)
+            if allocator._refcounter.get(b.block_id)!=1:raise RuntimeError('load/replay destination is shared')
             if ready:
                 r=fut.result()
                 if r.identity!=objects[pos][0]:raise ValueError('stale ownership/identity')
-                if allocator._refcounter.get(b.block_id)!=1:raise RuntimeError('load destination is shared')
                 host=torch.frombuffer(bytearray(r.payload),dtype=torch.bfloat16).reshape(len(caches),2,16,caches[0].shape[3],caches[0].shape[4])
                 start=time.monotonic_ns()
                 for layer,t in enumerate(caches):t[:,b.block_id].copy_(host[layer])
@@ -86,11 +93,16 @@ def run(a,emit):
                 allocator._block_tracker[b.block_id].computed=True;b.computed=True
                 allocator._touched_blocks.discard(b.block_id)
                 row.update(h2d_and_exact_check_ms=(time.monotonic_ns()-start)/1e6,received_ns=r.received_ns,verified_ns=r.verified_ns,received_bytes=len(r.payload))
+            else:
+                # A stale original must not make the replay appear correct.
+                for t in caches:t[:,b.block_id].fill_(float('nan'))
             events.append(row)
         return b
     allocator.allocate_immutable_block=block_allocate
     emit(type='meta',commit=a.commit,model=a.model.name,revision=a.revision,identity=identity,
-        context=a.context,holes=hole_ranges,seed=31217,caches=[list(t.shape) for t in caches[:1]],
+        context=a.context,logical_holes=logical_holes,physical_replay_windows=hole_ranges,
+        extra_query_positions=sum(hi-lo for lo,hi in hole_ranges)-sum(hi-lo for lo,hi in logical_holes),
+        seed=31217,caches=[list(t.shape) for t in caches[:1]],
         scope='functional qualification; concurrent GPU work invalidates performance comparisons',detailed_log=a.detailed_log,
         mechanism='verified TCP BF16 bytes installed into newly owned native pages before scheduler binds segments',
         native=True,dense_materialization=False,post_bind_late_write=False)
@@ -103,8 +115,10 @@ def run(a,emit):
                 if queue_ms:time.sleep(queue_ms/1000)
                 if policy=='wait':
                     for f in futures.values():f.result(timeout=5)
-                events.clear();active.update(policy=policy,futures=futures,repeat=repeat)
+                events.clear();frames.clear();active.update(policy=policy,futures=futures,repeat=repeat)
                 begin=time.monotonic_ns();out=llm.generate([prompt],params(),use_tqdm=False)[0];end=time.monotonic_ns()
+                finite=all(bool(torch.isfinite(t[:,row['private_block']]).all()) for row in events for t in caches)
+                if not finite:raise RuntimeError('poisoned replay page survived native forward')
                 admission_ns=active.get('admission_ns',begin);active.clear()
                 # Drain into request-private CPU receipts. Never overwrite pages
                 # after computation has been admitted/committed.
@@ -114,6 +128,8 @@ def run(a,emit):
                     e2e_including_queue_ms=(end-epoch)/1e6,complete=out.finished,
                     generated=list(out.outputs[0].token_ids),free_same=list(out.outputs[0].token_ids)==list(ref),
                     actual_segments=out.metrics.suffix_computed_block_locs,
+                    forwards=frames.copy(),
+                    private_pages_finite=finite,unloaded_private_pages_poisoned=True,
                     adopted_pages=sum(r['verified_before_bind'] for r in events),planned_pages=len(positions),
                     received_bytes=sum(len(r.payload) for r in receipts),
                     admission_ns=admission_ns,
@@ -125,7 +141,7 @@ def run(a,emit):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--model',type=Path,required=True);p.add_argument('--revision',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--commit',required=True)
-    p.add_argument('--context',type=int,default=4096);p.add_argument('--repeats',type=int,default=1);p.add_argument('--memory-fraction',type=float,default=.30);p.add_argument('--delay-ms',type=int,default=5);p.add_argument('--two-holes',action='store_true');p.add_argument('--detailed-log',action='store_true');a=p.parse_args()
+    p.add_argument('--context',type=int,default=4096);p.add_argument('--hole-width',type=int,choices=[16,32,64,128],default=64);p.add_argument('--repeats',type=int,default=1);p.add_argument('--memory-fraction',type=float,default=.30);p.add_argument('--delay-ms',type=int,default=5);p.add_argument('--two-holes',action='store_true');p.add_argument('--detailed-log',action='store_true');a=p.parse_args()
     os.environ.update(VLLM_USE_V1='0',VLLM_ATTENTION_BACKEND='FLASH_ATTN',VLLM_FLASH_ATTN_VERSION='2',VLLM_USE_POD_ATTN='0',DO_NOT_TRACK='1',VLLM_NO_USAGE_STATS='1',VLLM_LOGGING_LEVEL='ERROR')
     with a.output.open('x') as f:
         def emit(**r):f.write(json.dumps(r,allow_nan=False)+'\n');f.flush()
