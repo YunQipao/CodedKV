@@ -373,3 +373,7 @@ Phase 3C 补读 ME Layer 作者 HTML §3.1、§4.2 与 Appendix B。其研究用
 | [ReKV](https://arxiv.org/html/2611.08770)（新增恢复协同参考） | 层边界Hidden State、量化传输与后层重算；模型形状合成和真实权重结果分开 | 不能将KV作为Hidden State；传输/重算重叠已存在，应区分质量与服务边界 |
 
 EC-Cache仍是Any-k方法学强基线；Mooncake/FlashInfer/Sarathi等保留官方来源。ECPrefix DOI与作者线索本轮再次检索，DOI工具不可访问，尚未获取合法完整论文或官方实现，继续BLOCKED；不声称超过ECPrefix。GhostServe沿用全文核查范围，尚无对齐部署。没有新资料不代表没有竞争贡献。
+
+收尾补查：再次访问ACM官方ECPrefix PDF未成功；作者publication页HTTPS证书主机名不匹配，未绕过验证。[机构公告](https://storage.hust.edu.cn/info/1014/2001.htm)和[DAC会议页面](https://63dac.conference-program.com/presentation/?id=RESEARCH1632&sess=sess140)只有介绍，全文及代码仍未取得。
+
+新增相关工作[Marlin，DAC 2026，作者版PDF](https://venero.github.io/files/publications/2026-DAC-2.pdf)：已阅读摘要与引言机制；它按Token/Head选择KV并重叠读取，具有近似稀疏KV/质量权衡，不能与保留完整历史的稀疏Query恢复混称。它约束“普通分层/按Head预取就是新贡献”的表述；尚未复现或进行公平性能对照，不据当前阅读声称全文无其他相关贡献。

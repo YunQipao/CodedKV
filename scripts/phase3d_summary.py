@@ -62,7 +62,7 @@ def main(a):
     (a.output/'raw-sha256.json').write_text(json.dumps(hashes,indent=2)+'\n')
     if graph:
         with (a.output/'graph.csv').open('w') as f:
-            w=csv.DictWriter(f,fieldnames=list(graph[0]));w.writeheader();w.writerows(graph)
+            w=csv.DictWriter(f,fieldnames=list(graph[0]),lineterminator='\n');w.writeheader();w.writerows(graph)
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt

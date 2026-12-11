@@ -1,0 +1,17 @@
+run,batch,width,group,n,ttft_ms,tpot_ms,max_itl_ms,free_matches,scope
+native17,1,64,repair,1,29.316425323486328,12.394051398000409,,1,functional pilot; no population or Goodput inference
+native17,1,128,repair,1,29.4034481048584,12.368263736847908,,1,functional pilot; no population or Goodput inference
+native17,4,64,repair,4,46.67937755584717,14.358582035187752,,4,functional pilot; no population or Goodput inference
+native17,4,128,repair,4,52.207350730895996,14.407950062905588,,4,functional pilot; no population or Goodput inference
+native14,1,64,repair,1,60.97149848937988,26.040746319678522,,1,functional pilot; no population or Goodput inference
+native14,1,128,repair,1,67.14129447937012,25.976565576368763,,1,functional pilot; no population or Goodput inference
+native14,4,64,repair,4,98.48475456237793,29.36367065675797,,4,functional pilot; no population or Goodput inference
+native14,4,128,repair,4,136.94334030151367,29.35056532582929,,4,functional pilot; no population or Goodput inference
+native-mixed-stream17,6,0,candidate_repair,4,43.541856575757265,14.429665501079251,23.32990523427725,4,functional pilot; no population or Goodput inference
+native-mixed-stream17,6,0,normal,2,46.090136747807264,7.955045475969165,23.32990523427725,1,functional pilot; no population or Goodput inference
+native-mixed-stream17,6,64,candidate_repair,4,52.510276436805725,14.57183186205164,22.832006216049194,4,functional pilot; no population or Goodput inference
+native-mixed-stream17,6,64,normal,2,54.6804741024971,7.999014087373347,22.832006216049194,1,functional pilot; no population or Goodput inference
+native-mixed-stream14,6,0,candidate_repair,4,89.12497386336327,30.685650995902478,31.620759516954422,3,functional pilot; no population or Goodput inference
+native-mixed-stream14,6,0,normal,2,91.30785847082734,26.124992598522837,31.620759516954422,1,functional pilot; no population or Goodput inference
+native-mixed-stream14,6,64,candidate_repair,4,112.27996041998267,30.731943315796315,31.198465265333652,4,functional pilot; no population or Goodput inference
+native-mixed-stream14,6,64,normal,2,114.28688606247306,26.14043149217142,31.198465265333652,1,functional pilot; no population or Goodput inference

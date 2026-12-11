@@ -106,3 +106,7 @@ Phase 2 第一次循环的失败/成功及原始数字均继续保留。新增 V
 
 
 Phase3C补充：几何控制新增同层数前/后/随机对照、两个新真实文档单/双洞；固定页池低Query扫描、显式零Forward、单次CUPTI采集。它们是Reimplemented/Adapted机制先导，不是官方Holemiss。AsymCache固定源构建未等于完整官方运行，不能据此比较吞吐。所有细表和新资源记录见PHASE3C_REPORT、GEOMETRY_CONTROL、EXECUTION_COST和CAPACITY_ANALYSIS。严格Greedy反例与3B封存质量结果保持原判定。
+
+## Phase 3D 基线升级
+
+StaticReplay Graph为固定身份、固定地址、COW私有页的匹配执行器，成熟Graph技术用于排除旧原型因素，36计划KV逐字节匹配。AsymCache官方FA2/MSA组件已在A100构建并通过24格数学参考，普通v0 Paged Decode/Chunked Prefill/Decode Graph已运行；完整官方缓存策略与非连续恢复系统仍PARTIAL。Holemiss及ECPrefix的复现边界见PRODUCTION_BASELINES.md。真实两Stripe EC、复制与原片回放的全部测量见physical.csv；失败、错误Any-k先导标签和资源限制不删除，不声称已超过未部署系统。

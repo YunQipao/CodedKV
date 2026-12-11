@@ -1,0 +1,18 @@
+{
+  "_C.abi3.so": {
+    "sha256": "6cd8fef62fa6117b21e0b9cad1dfe512437298482112253d0c0af6573acbadee",
+    "bytes": 261761904
+  },
+  "_moe_C.abi3.so": {
+    "sha256": "1d9555e1f16c24a85b44e888fd95b8fd71400f378aa6ba661f8f2bb27b58d7e5",
+    "bytes": 73025224
+  },
+  "cumem_allocator.abi3.so": {
+    "sha256": "03178062eab3863a7ea7748c94220d69f20e6fa3cb002a02f0850cc6b9ea6f7e",
+    "bytes": 88840
+  },
+  "vllm-flash-attn/_vllm_fa2_C.abi3.so": {
+    "sha256": "f58e0d7b4225ba9b38d1e00fc791a03476031b7f80065f5dae1579e673e1613b",
+    "bytes": 195873800
+  }
+}

@@ -1,15 +1,31 @@
-# 生产基线
+# Phase 3D：成熟基线资格
 
-AsymCache 论文指定 vLLM commit eb1f068d5fd78fb68a861a751caa5d9dc3e71904 已从现有源码归档传到独立研究环境。在使用系统包只读复用的项目虚拟环境中尝试 editable build。首次 metadata 失败缺少 setuptools_scm，保留日志后获取固定依赖并再试。后续构建结果见运行记录。完整 MSA/POD 编译、连续 batching、Paged Decode 与 Replay 的统一生命周期仍未完成。Python 3.12 本身在该提交支持范围内，不能把它当必须停止的原因。
+| 层次 | 实际完成 | 状态/边界 |
+|---|---|---|
+| 官方定制FA2/MSA | vLLM eb1f068、FA699ab0c，复用原Ninja目标，sm80，8编译进程，成功链接 | Official组件；不是完整论文系统 |
+| 绝对因果数学对照 | 24格、4K/16K、B1/B4、16/64/128，最大FP32参考相对L2约0.002292 | 64/128为原组件；16显式64对齐适配并计入gather；未对齐原始失败保留 |
+| c_set | 官方源C++/pybind11构建成功 | 组件完成 |
+| 运行栈 | 独立venv，继承兼容NVIDIA Torch；POD仅在启用时导入；FA2和本地开发metadata | Adapted；没有修改全局系统、源artifact或共享模型 |
+| 普通推理 | 真实v0引擎Paged Decode、512Token Chunked Prefill、Decode CUDA Graph；4请求1K/4K/8K各生成32Token完成 | 功能通过；不同长度组含前缀复用，不把它们当无缓存容量基准 |
+| 开放环容量 | 单独新实验，清空缓存，唯一合成4K/8K输入、32/128输出、Poisson到达、三个种子 | 结果与资源记录单独生成；仅正常请求，尚非恢复混跑收益 |
+| 完整AsymCache论文复现 | 未完成原论文策略、Adaptive Chunking和真实非连续缓存资格对照 | PARTIAL，不能声称超过AsymCache |
+| Holemiss生产CUDA | Draft PR head5c77adf资料和STORE顺序已核查；未部署其作者完整环境 | 本轮完整独立集成未完成；不能据此判断A100不支持，也不影响组件/数值诊断 |
+| ECPrefix | DOI及作者公开线索再次核查，未取得完整资料与官方代码 | BLOCKED，仅允许既有Inspired代理标签 |
 
-Holemiss #70627 仍为 draft 并依赖其它 PR。已复核其 TP1/PP1 混批与 B300 路径。尚无 A100 官方端到端数据。基础 FA2 页式路径属于成熟 kernel 的项目适配。
+构建失败：两个FA3目标因缺cutlass/arch/grid_dependency_control.h失败，不是超时，也不是A100不支持证明。2seg API本身仅FA2，本轮选择需要的FA2目标。sm80原始64/128段通过，而16不满足当前CTA边界；不把不正确路径纳入速度对照。官方Python段长度dtype与C++接口也需独立检查，未经数学资格验证的在线多段路径不能自动判通过。
 
-本阶段没有继续对旧 HF 串行混跑搜索阈值，也没有宣称生产 TTFT/Goodput 获得新提升。正式系统收益仍受生产基线缺口约束。 [AsymCache](https://github.com/PKU-DAIR/AsymCache-Artifact) · [Holemiss](https://github.com/vllm-project/vllm/pull/70627)
+隔离环境补齐了msgspec、outlines/xgrammar、FastAPI、sentencepiece等固定wheel；没有升级全局Torch/CUDA。初期runtime准备脚本重复插入POD guard导致缩进错误，修复为每次从不可变源生成；全部失败日志保留。一次容量启动因第三方顶层scripts包遮蔽而失败，改成脚本绝对路径。它们是本轮工程错误，不是研究负结果。
 
+尚不支持生产恢复Goodput、Holemiss/A100官方资格、跨硬件数值确定性或硬件HBM占用结论。正式比较仍需相同生命周期中的恢复准入与独立质量门禁。
 
-本轮实际修复链：项目venv只读继承系统包；独立安装setuptools79.0.1、setuptools-scm8.3.1、packaging25.0；源码归档没有.git，显式设置SETUPTOOLS_SCM_PRETEND_VERSION=0.9.0仅供打包，不能当原引擎release。CMake首次因服务器DNS不可用无法获取CUTLASS；本机下载v3.9.2经SHA一致中转后，下一次停在FlashMLA下载。再中转CMake锁定的FlashMLA与vLLM FlashAttention提交，设置官方本地源码环境变量，实际进入sm80编译。
+## 新增资格结果
 
-6分钟、2个CPU构建job的首次完整编译窗口超时124，无编译成功结论；另启8个job的有限续试。系统有128逻辑CPU、约472GB可用RAM，未修改全局依赖和GPU模式。当前torch为NVIDIA2.7开发wheel，尚非官方artifact完整匹配环境。原始日志保留metadata失败、网络失败与超时，后续结果另记。
+段长度int64负对照在同Q/K/V下产生约0.55057相对数学误差；int32路径约0.0023。官方builder的两处torch.long段长度已在隔离runtime改为torch.int，源码和改动记录可审查。这是接口修复，不是数值新发现。
 
+利用作者test_set_force_nocache接口，1.7B与14B均完成8K、64/128中洞、B1/B4、32Token真实生成，分别10/10个恢复输出与同引擎Full Hit参考一致；实际每格触发28/40层MSA调用，页式生命周期由引擎管理，没有Dense materialize。14B普通Full与Full Hit本身4条中有1条输出不同，匹配参考尤其必要。它们只是功能/确定性先导，不替代新质量非劣效或完整论文性能复现。
 
-最终8个job、900秒窗口同样超时124。配置进入真实A100 sm80编译，Ninja日志保留90条完成记录；目标命令计划为311条，不能将其当已构建完成。未见本窗口编译器报错不等于运行成功。独立环境与生成的编译缓存保留，后续可定向继续，尚不证明A100不支持。当前状态为构建PARTIAL，完整官方系统运行未完成。所有本阶段GPU实验和构建进程已退出，没有留下后台编译或实验任务。
+无恢复开放环共1296请求，1/2/3req/s各3×48，4/8/16req/s各3×96，全部完成。1req/s TTFT中位约297.5ms、P95约488.7ms；2req/s约346.1/698.9ms；3req/s约532.4/1551.5ms。P95以自动CSV的线性分位数为准，此处取近似。预定义TTFT500ms+平均TPOT50ms联合SLO比例约95.1%、75.0%、46.5%。高负载出现秒级TTFT属于拥塞，不能据此否定恢复机制。未报告不可靠P99。无恢复容量不是新恢复算法收益。
+
+混跑接口另有资格修复：prefill_metadata对新增6个段字段按num_prefills切片。未切片时current pin对混合Decode+Prefill报长度错误，两模型失败均保留。--prefill-metadata-slice与--segment-int32为公开setup的显式适配选项。普通服务与原生单类恢复成功不自动代表混跑成功。首个混跑功能结果的Host时间因FINAL_ONLY参数复用而不可用；以25b6191后的流式结果为准，旧结果只保留Forward结构证据。
+
+最终流式混跑两模型均完成，确认320个Prefill/恢复位置与2个已有Decode位置处于同一个Forward。1.7B正常TPOT约7.96→8.00ms、候选TTFT43.54→52.51ms；14B正常TPOT26.12→26.14ms、候选TTFT89.12→112.28ms。它只有一组配对功能先导，普通无洞控制也有分叉，不是无干扰或质量非劣效证明。

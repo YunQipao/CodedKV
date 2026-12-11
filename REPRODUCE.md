@@ -248,3 +248,48 @@ python -m scripts.phase3c_budget --peak-mib 30000 --isolated --log "$RUN/boundar
 ```
 
 自动summary保留低Query原测试域2.29%与扩展域15.11%两种误差，不得隐去大Query后重新报告全范围模型精度。原模型的校准输入没有变。
+
+## Phase 3D
+
+CODE_SHA锁定实验源提交；MODEL路径、MSA源码、旧BUILD_CACHE、ISAL、Trace和QASPER路径均由环境变量提供，不在公开仓库保存连接配置。历史Graph组9b33279算法锚点与当时26484e5运行树仅启动器差异需分开记录；后续直接使用原始meta中的commit。
+
+```bash
+python -m scripts.phase3d_budget --state-dir "$RUN/admission" --peak-mib 30000 --isolated --log "$RUN/resource.jsonl" -- timeout 900 python -m scripts.phase3d_graph --model "$MODEL17" --commit "$CODE_SHA" --context 8192 --batch 4 --profile --trace-dir "$RUN/traces" --output "$RUN/graph.jsonl"
+python -m scripts.phase3d_budget --state-dir "$RUN/admission" --peak-mib 36000 --isolated --log "$RUN/resource14.jsonl" -- timeout 900 python -m scripts.phase3d_graph --model "$MODEL14" --commit "$CODE_SHA" --context 4096 --batch 1 --output "$RUN/graph14.jsonl"
+python -m scripts.phase3d_numerical --model "$MODEL17" --source "$QASPER" --history "$PRIVATE_HISTORY" --only-case random-6144 --commit "$CODE_SHA" --output "$RUN/exact-historical.jsonl"
+python -m scripts.phase3d_history --model "$MODEL17" --source "$QASPER" --history "$PRIVATE_HISTORY" --commit "$CODE_SHA" --output "$RUN/history.jsonl"
+python -m scripts.phase3d_elimination --model "$MODEL14" --library "$ISAL" --context 8192 --batches 1 --input-seed 20737 --repeats 3 --methods originals partial_ec all_ec hedge normal hot_replica triple_replica --commit "$CODE_SHA" --output "$RUN/elimination14.jsonl"
+python -m scripts.phase3d_capacity --trace "$CONVERSATION_TRACE" "$TOOLAGENT_TRACE" --kv-bytes 114688 --gib 4 16 64 --frequency 0 .01 1 --seeds 417 613 829 --commit "$CODE_SHA" --output "$RUN/capacity17.jsonl"
+python -m scripts.phase3d_msa --source "$MSA_SOURCE" --build "$BUILD_CACHE" --commit "$CODE_SHA" --output "$RUN/msa.jsonl"
+```
+
+14B容量账本将kv-bytes设163840。数值跨家族Mistral显式native-json Tokenizer，Paged Forward仍仅Qwen3。新开发诊断与既有封存集隔离；不运行封存集调参。所有输出文件要求新路径，不能覆盖历史。
+
+复用原CMake/Ninja目录，设置VLLM_CUTLASS_SRC_DIR、FLASH_MLA_SRC_DIR、VLLM_FLASH_ATTN_SRC_DIR指向已核验源，TORCH_CUDA_ARCH_LIST=8.0；CMake compile pool=8，ninja -j8，目标_C、_moe_C、cumem_allocator、_vllm_fa2_C、_flashmla_C。不重建已完成目标；2seg不依赖FA3。根据实际CPU cgroup与磁盘调整预算，本轮FA2/MSA成功构建约19分钟，不使用短窗口强制中断。
+
+运行环境组装见scripts/phase3d_asymcache_setup.py；固定wheel清单及SHA保留于私有实验日志/公开来源清单。安装仅在新venv，使用与编译相同的Torch ABI；本地metadata为0.9.0.dev0开发标识，不冒充正式发行版。POD关闭，使用FA2。第三方顶层scripts包可能遮蔽namespace，运行服务基准使用文件路径：
+
+```bash
+VLLM_USE_V1=0 VLLM_ATTENTION_BACKEND=FLASH_ATTN VLLM_FLASH_ATTN_VERSION=2 VLLM_USE_POD_ATTN=0 "$ASYM_PYTHON" scripts/phase3d_serving.py --model "$MODEL17" --commit "$CODE_SHA" --offers 96 --rates 4 8 16 --output "$RUN/capacity.jsonl"
+CODEDKV_ISAL="$ISAL" OMP_NUM_THREADS=2 python -m unittest tests.test_coding tests.test_slot tests.test_phase3b_recovery tests.test_phase3d_static tests.test_phase3d_capacity tests.test_phase3d_budget -v
+MPLCONFIGDIR="$RUN/mpl" python -m scripts.phase3d_summary --input results/phase3d/raw --output results/phase3d/processed
+python -m scripts.phase3d_capacity_summary --root .
+python -m scripts.phase3d_physical_summary --root .
+```
+
+GPU原子准入按峰值预留，允许同卡多个小任务；只在短暂注册表更新持锁，不是设备全局互斥。观察使用量加项目承诺是保守双计数，可能拒绝本可运行的组合；不是CUDA硬限额。正式性能使用isolated并采样其他进程。Graph捕获、设置成本、稳态、Event及活动并集分开。
+
+原生恢复资格使用隔离runtime并显式启用setup的--segment-int32（修复已由数学负对照证实的段长度类型不匹配）。本轮只资格验证64/128对齐洞，不把任意短段自动判安全：
+
+```bash
+VLLM_USE_V1=0 "$ASYM_PYTHON" scripts/phase3d_native_replay.py --model "$MODEL17" --commit "$CODE_SHA" --output "$RUN/native17.jsonl"
+VLLM_USE_V1=0 "$ASYM_PYTHON" scripts/phase3d_native_replay.py --model "$MODEL14" --memory-fraction .90 --commit "$CODE_SHA" --output "$RUN/native14.jsonl"
+VLLM_USE_V1=0 "$ASYM_PYTHON" scripts/phase3d_native_mixed.py --model "$MODEL17" --commit "$CODE_SHA" --output "$RUN/native-mixed17.jsonl"
+python -m scripts.phase3d_serving_summary --root .
+```
+
+正常服务高负载4/8/16req/s用96请求；补充低负载1/2/3用48请求。它是容量探索，不能称恢复算法Goodput验证。源脚本固定三个种子、500ms/50ms联合SLO，封存质量数据未用于阈值调整。
+
+真正混跑还需setup的--prefill-metadata-slice，裁剪六个新增字段到Prefill子批次；修复前错误日志保留。最终混跑脚本25b6191之后强制重新创建CUMULATIVE参数，并同时记录引擎及Host TTFT/TPOT，若只得到FINAL_ONLY则硬失败，不发布伪零ITL。
+
+最终派生表还可执行phase3d_native_summary和phase3d_resource_summary。后者明确排除FINAL_ONLY先导的性能用途，保留其资源消耗。成功编译的二进制复制到项目持久依赖目录并逐字节SHA验证，运行环境改用持久副本，原Ninja缓存保留用于增量构建；不依赖操作系统长期保留临时目录。源码、二进制与wheel哈希分别记录，不提交二进制。

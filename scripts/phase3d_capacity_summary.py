@@ -8,7 +8,7 @@ for tag in ('capacity17','capacity14'):
   if r['type']=='capacity':g[r['trace'],r['gib'],r['unavailability_frequency'],r['policy']].append(r)
  for (trace,cap,freq,pol),rs in g.items():table.append(dict(model=tag,trace=trace,gib=cap,frequency=freq,policy=pol,seeds=len(rs),cached_token_fraction=statistics.mean(r['cached_tokens']/r['input_tokens'] for r in rs),complete_prefix_hits_mean=statistics.mean(r['complete_cacheable_prefix_hits'] for r in rs),offered=rs[0]['offered']))
 with (out/'capacity.csv').open('w') as f:
- w=csv.DictWriter(f,fieldnames=list(table[0]));w.writeheader();w.writerows(table)
+ w=csv.DictWriter(f,fieldnames=list(table[0]),lineterminator='\n');w.writeheader();w.writerows(table)
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

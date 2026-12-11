@@ -131,3 +131,11 @@
 资源规划失误保留：1.7B Graph峰值allocated约24.53GiB，高于原22000MiB预测；实际独占窗口有足够显存，无OOM。后续同类准入使用30000MiB规划。14B数值任务reserved约37.40GiB，接近设备容量，禁止盲目并发加载另一模型。Launcher墙钟、内核活动并集和GPU活跃时间分开；没有测得的累计活跃时间不填估计值。
 
 官方定制FA提交699ab0c、vLLM提交eb1f068增量FA2/MSA构建成功；FA3缺CUTLASS子模块的两次失败保留，不能称A100不支持。原始16Query分段跨CTA边界未通过数学门禁；64/128对齐形状通过。独立短Query适配显式补到64并丢弃dummy输出，24格FP32绝对因果参考最大相对L2约0.002292。适配不改原Kernel，额外位置与gather计入算子时间。完整服务栈仍需核实，不能据组件成功称官方系统复现完成。
+
+AsymCache/vLLM适配运行栈完成普通Paged Decode、Chunked Prefill、Decode Graph。补齐隔离依赖；首轮缺sentencepiece、POD重复guard缩进、第三方scripts包遮蔽的失败分别保留，均非A100架构不兼容。组件负对照定位int64/int32段长度接口问题，隔离builder修复两处。作者缺片hook在1.7B/14B、8K、B1/B4、64/128洞通过10/10匹配Full Hit生成先导，14B普通Full与Full Hit有1/4分叉。Holemiss完整部署与ECPrefix仍未完成。
+
+正常服务开放环完成1296请求，三个种子、多输出长度、1至16req/s容量扫描。全部offered计入，低/中/饱和区间分开；4req/s已拥塞，不能继续用单一过载格作主要研究结论。质量240组封存集未重用。
+
+真实混合Forward先导进一步发现prefill_metadata未裁剪新段字段，原pin在Decode+MSA同Forward时触发长度检查；隔离runtime对6个字段按num_prefills切片后通过功能执行。原始失败保留。首个功能先导复用了LLM.generate改为FINAL_ONLY的SamplingParams，Host观察到的是完成时刻，TTFT/ITL不能使用；25b6191修复为新建CUMULATIVE参数并对流式观测设硬检查，原始错误指标不进入正式汇总。它是计时Bug，不能解释为模型或调度现象。
+
+最终CUMULATIVE混跑重测完成：两模型都有同Forward的320Prefill+2Decode证据。正常平均TPOT近似相同、候选TTFT增加，但仅功能先导，不推出正式干扰上界或新策略收益。普通无洞控制已存在生成分叉。全部本轮GPU实验完成，进入结果同步和进程清理，不再扩大实验。

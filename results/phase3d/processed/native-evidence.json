@@ -1,0 +1,374 @@
+{
+  "native17": {
+    "meta": {
+      "type": "meta",
+      "commit": "398b69707fad4e3923ab7f5d212e9095ddd98140",
+      "model": "Qwen3-1.7B",
+      "context": 8192,
+      "output_tokens": 32,
+      "mechanism": "author test_set_force_nocache hook creates legal uncached allocations",
+      "runtime_adaptation": "int32 segment metadata; POD disabled",
+      "full_vs_hit": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "scope": "native functional pilot; no formal non-inferiority or performance claim"
+    },
+    "proof": [
+      {
+        "type": "kernel_calls",
+        "batch": 1,
+        "width": 64,
+        "wall_s": 0.4164205063134432,
+        "count": 28,
+        "first": [
+          {
+            "q_shape": [
+              80,
+              16,
+              128
+            ],
+            "first": [
+              64
+            ],
+            "second": [
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      },
+      {
+        "type": "kernel_calls",
+        "batch": 1,
+        "width": 128,
+        "wall_s": 0.4155040020123124,
+        "count": 28,
+        "first": [
+          {
+            "q_shape": [
+              144,
+              16,
+              128
+            ],
+            "first": [
+              128
+            ],
+            "second": [
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      },
+      {
+        "type": "kernel_calls",
+        "batch": 4,
+        "width": 64,
+        "wall_s": 0.5038545904681087,
+        "count": 28,
+        "first": [
+          {
+            "q_shape": [
+              320,
+              16,
+              128
+            ],
+            "first": [
+              64,
+              64,
+              64,
+              64
+            ],
+            "second": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      },
+      {
+        "type": "kernel_calls",
+        "batch": 4,
+        "width": 128,
+        "wall_s": 0.5095077604055405,
+        "count": 28,
+        "first": [
+          {
+            "q_shape": [
+              576,
+              16,
+              128
+            ],
+            "first": [
+              128,
+              128,
+              128,
+              128
+            ],
+            "second": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      }
+    ],
+    "resource": {
+      "type": "end",
+      "wall_s": 21.497259933501482,
+      "allocated": 29514936320,
+      "reserved": 29662117888,
+      "rss_kib": 4592168
+    }
+  },
+  "native14": {
+    "meta": {
+      "type": "meta",
+      "commit": "398b69707fad4e3923ab7f5d212e9095ddd98140",
+      "model": "Qwen3-14B",
+      "context": 8192,
+      "output_tokens": 32,
+      "mechanism": "author test_set_force_nocache hook creates legal uncached allocations",
+      "runtime_adaptation": "int32 segment metadata; POD disabled",
+      "full_vs_hit": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "scope": "native functional pilot; no formal non-inferiority or performance claim"
+    },
+    "proof": [
+      {
+        "type": "kernel_calls",
+        "batch": 1,
+        "width": 64,
+        "wall_s": 0.8770444104447961,
+        "count": 40,
+        "first": [
+          {
+            "q_shape": [
+              80,
+              40,
+              128
+            ],
+            "first": [
+              64
+            ],
+            "second": [
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      },
+      {
+        "type": "kernel_calls",
+        "batch": 1,
+        "width": 128,
+        "wall_s": 0.8821218945086002,
+        "count": 40,
+        "first": [
+          {
+            "q_shape": [
+              144,
+              40,
+              128
+            ],
+            "first": [
+              128
+            ],
+            "second": [
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      },
+      {
+        "type": "kernel_calls",
+        "batch": 4,
+        "width": 64,
+        "wall_s": 1.0210713315755129,
+        "count": 40,
+        "first": [
+          {
+            "q_shape": [
+              320,
+              40,
+              128
+            ],
+            "first": [
+              64,
+              64,
+              64,
+              64
+            ],
+            "second": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      },
+      {
+        "type": "kernel_calls",
+        "batch": 4,
+        "width": 128,
+        "wall_s": 1.0593964289873838,
+        "count": 40,
+        "first": [
+          {
+            "q_shape": [
+              576,
+              40,
+              128
+            ],
+            "first": [
+              128,
+              128,
+              128,
+              128
+            ],
+            "second": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "dtype": "torch.int32"
+          }
+        ]
+      }
+    ],
+    "resource": {
+      "type": "end",
+      "wall_s": 33.409971656277776,
+      "allocated": 37988999168,
+      "reserved": 38126223360,
+      "rss_kib": 5108980
+    }
+  },
+  "native-mixed-stream17": {
+    "meta": {
+      "type": "meta",
+      "commit": "25b61916fee4742a451c04304ea17a1e4b655d56",
+      "model": "Qwen3-1.7B",
+      "normal_requests": 2,
+      "recovery_requests": 4,
+      "normal_context": 2048,
+      "recovery_context": 8192,
+      "normal_output": 128,
+      "recovery_output": 32,
+      "scope": "one paired functional pilot; no formal latency/quality claims",
+      "full_vs_hit": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "proof": [
+      {
+        "type": "forward_proof",
+        "width": 0,
+        "steps": 129,
+        "mixed_forward_count": 1,
+        "mixed_frames": [
+          {
+            "prefill": 64,
+            "decode": 2
+          }
+        ]
+      },
+      {
+        "type": "forward_proof",
+        "width": 64,
+        "steps": 129,
+        "mixed_forward_count": 1,
+        "mixed_frames": [
+          {
+            "prefill": 320,
+            "decode": 2
+          }
+        ]
+      }
+    ],
+    "resource": {
+      "type": "end",
+      "wall_s": 21.782951340079308,
+      "allocated": 29509689856,
+      "reserved": 29601300480,
+      "rss_kib": 4611656
+    }
+  },
+  "native-mixed-stream14": {
+    "meta": {
+      "type": "meta",
+      "commit": "25b61916fee4742a451c04304ea17a1e4b655d56",
+      "model": "Qwen3-14B",
+      "normal_requests": 2,
+      "recovery_requests": 4,
+      "normal_context": 2048,
+      "recovery_context": 8192,
+      "normal_output": 128,
+      "recovery_output": 32,
+      "scope": "one paired functional pilot; no formal latency/quality claims",
+      "full_vs_hit": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    "proof": [
+      {
+        "type": "forward_proof",
+        "width": 0,
+        "steps": 129,
+        "mixed_forward_count": 1,
+        "mixed_frames": [
+          {
+            "prefill": 64,
+            "decode": 2
+          }
+        ]
+      },
+      {
+        "type": "forward_proof",
+        "width": 64,
+        "steps": 129,
+        "mixed_forward_count": 1,
+        "mixed_frames": [
+          {
+            "prefill": 320,
+            "decode": 2
+          }
+        ]
+      }
+    ],
+    "resource": {
+      "type": "end",
+      "wall_s": 40.070904796011746,
+      "allocated": 37979165184,
+      "reserved": 38086377472,
+      "rss_kib": 5116640
+    }
+  }
+}
