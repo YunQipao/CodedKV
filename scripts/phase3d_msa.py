@@ -45,9 +45,9 @@ def run(a,emit):
                     k_lengths=torch.full_like(qs,context)
                     hi1=context//4+width;hi2=context*3//4+width
                     used1=torch.full_like(qs,hi1);used2=torch.full_like(qs,hi2)
-                    def msa():
+                    def msa(segment_dtype=torch.int32):
                         result=official.flash_attn_varlen_2seg_func(kernelq,k,v,2*tile,kernel_cu,context,seqused_k=used1,cu_seqlens_k=k_lengths,block_table=table,
-                            causal=True,seqlens_q_firstseg=kernel_qs,seqlens_q_secondseg=kernel_qs,seqused_k_2=used2,force_kBlockM=64)
+                            causal=True,seqlens_q_firstseg=kernel_qs.to(segment_dtype),seqlens_q_secondseg=kernel_qs.to(segment_dtype),seqused_k_2=used2,force_kBlockM=64)
                         return result if tile==width else result.index_select(0,real_indices)
                     flat_cu=torch.arange(0,(2*batch+1)*width,width,device='cuda',dtype=torch.int32)
                     lengths=torch.tensor([hi1,hi2]*batch,device='cuda',dtype=torch.int32)
@@ -74,6 +74,10 @@ def run(a,emit):
                     if not torch.isfinite(observed).all() or relative>.02:
                         emit(type='unsupported_shape',seed=seed,context=context,batch=batch,width=width,reason='component failed absolute-causal gate; excluded from timing')
                         continue
+                    if seed==20717 and context==4096 and batch==4 and width==64:
+                        wrong=msa(torch.int64);finite=bool(torch.isfinite(wrong).all())
+                        emit(type='negative_metadata_dtype',finite=finite,expected_dtype='int32',supplied_dtype='int64',
+                             relative_l2_vs_fp32_math=((wrong.float()-math).norm()/math.norm()).item() if finite else None)
                     for name,fn in [('official_msa' if tile==width else 'official_msa_tile_adapter',msa),('segmented_fa2',segmented)]:
                         samples=timed(fn)
                         graph=torch.cuda.CUDAGraph();t=time.perf_counter()

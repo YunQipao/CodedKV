@@ -1,0 +1,18 @@
+{
+  "capacity14.jsonl": "48aeb4d39ab7aa8ad2ed5ed1e58136d0b013642ef7d08a264020d94b67d9a642",
+  "capacity17.jsonl": "03f5ab46af0038240430a97455b7130a230b859ec4782b21d974802f8a2ebaaf",
+  "numerical17-historical/result.jsonl": "1fa32e85d7ae9d8acea8274a8788cb8445f2c398a7fb7f04b7b78a4f9ec8fb6f",
+  "elimination17-long/result.jsonl": "3f6ebf4241384c598ae6eff7b79c764dacd870686c8099ccf6dc9d3c08675786",
+  "graph17/result.jsonl": "7edbffdf86b41c57681845b0c80c2063f1e3b8d70d6e0d9f53b9aaddac9ad4e7",
+  "numerical14/result.jsonl": "9f798560d7960c135e54402a453b4fa29415095d7ef94cadb22fba76cd0ddbbb",
+  "capacity14/result.jsonl": "48aeb4d39ab7aa8ad2ed5ed1e58136d0b013642ef7d08a264020d94b67d9a642",
+  "elimination14/result.jsonl": "974b1be229fee3b0fc3d42677285e9b859431b34bac73a4c39a45e8f00aa80ea",
+  "graph14/result.jsonl": "6e01546e90723c90c000f2169616664283f38e1475348a6461eb21f37c97e1fc",
+  "elimination-pilot/result.jsonl": "243e767dd96cfe2bcffeec3553c1d220a27ac4d6f7030e5f09853eb6329ac608",
+  "numerical17/result.jsonl": "eb9c9cce93328757a4054cb7518d359edd533e791457dd01e30079c4c77b1779",
+  "capacity17/result.jsonl": "03f5ab46af0038240430a97455b7130a230b859ec4782b21d974802f8a2ebaaf",
+  "history17/result.jsonl": "0526399097a56db0f711c5c1f28dd1d0af4c786822c3536b33c4e3b2ce8ac496",
+  "numerical-mistral/result.jsonl": "7b7f9f1c03cd0011fd84cde6b1b6587312efb0b2f16f41d588bce690a27c7d5d",
+  "msa-component-tile/result.jsonl": "237fdd08c57473b9d0c3c792a39d8804d5895cfffee3f725f3926b370417b1ec",
+  "msa-component/result.jsonl": "670e5e23644d682406657e5396ccb6e3d62d9f177674b44cc42ad837f0b06a1e"
+}
