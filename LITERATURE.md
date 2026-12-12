@@ -397,3 +397,16 @@ EC-Cache仍是Any-k方法学强基线；Mooncake/FlashInfer/Sarathi等保留官�
 ECPrefix DOI 本轮仍不可访问，公开检索未取得可核实全文与官方代码；保持 BLOCKED，不宣称代理实现超过原法。EC-Cache、Cake、Sarathi、Mooncake、FlashInfer、GhostServe 保留历史原文阅读范围及官方来源，本轮复查入口；没有新独立全系统复现。LayerCast/BlockLock/Vosti 仅作正确性背景，不恢复历史 seed 扫描。
 
 上述区别不是原创性证明。最主要撞车风险：S 的取消/调度与 CacheFlow/Holemiss；E 的成本保护与 AsymCache/GDS、质量型 UEP 与 PriorityFEC；P 的“命中慢于重算”与新增远端 KV 实证。真正尚待证据的差别仅限精确可恢复集合、可执行计算预算和公平完整服务的联合影响。
+
+
+## Phase 3E 续审（2026-12-12）
+
+继续实际核查官方页面、论文HTML及PR，非仅名称检索。[Holemiss PR70627](https://github.com/vllm-project/vllm/pull/70627)仍为Draft，固定head线索仍为5c77adf，不能称已合并。Continuum机构报告、Storage View预印本的类别和生命周期字段要求未变。
+
+新增直接邻近资料：
+
+- [Budgeted KV-Cache Repair for Evolving Contexts，预印本](https://arxiv.org/html/2610.17338v1)，阅读§3.3、Appendix13–14。已有逐层打包、绝对因果索引、可复用tile计划及完整成本/数值边界分析；不能再把这些作为SparseReplay独立贡献。该工作修复编辑后的陈旧上下文，本项目恢复同上下文物理丢失，两者的有效KV前提不同。论文的混合陈旧轨迹分析不能直接解释为本项目旧Parity可用的精确状态。未部署作者实现，不宣称全面性能比较。
+- [Contiguity, Not Importance，预印本](https://arxiv.org/html/2609.17983v1)，阅读问题定义和匹配干预。清洁状态移植与实际重算可能给出不同选择，编辑后的陈旧依赖不同于本项目同上下文有效历史。其对Oracle干预的约束可直接借鉴，不能将移植收益冒充可部署重算收益。未复现。
+- [IBM/Supermicro/NVIDIA技术白皮书](https://redbooks.ibm.com/docs/MD260021/MD260021.html)，阅读环境、方法和三种基准。展示编码存储层上的KV复用应用，但比较整体存储复用与完整重算，并未隔离Parity相对同容量无编码+选择性回放的边际价值。硬件、模型及网络与本项目不同，厂商报告不冒称同行评审论文，数字不合并为本项目结果。
+
+这些工作进一步收窄普通packed replay、形状成本和“KV存储可替代计算”的原创性空间；未发现同名论文不作为创新证据。本轮不因新增文献扩张数值研究。

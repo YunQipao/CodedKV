@@ -5,12 +5,12 @@ from pathlib import Path
 def table(path,rows):
     if not rows:return
     with path.open('w') as f:
-        w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
 
 def analyze(root):
     raw=root/'raw';out=root/'processed';out.mkdir(exist_ok=True,parents=True)
     rows=[]
-    for path in raw.rglob('*.jsonl'):
+    for path in sorted(raw.rglob('*.jsonl')):
         # A partial file is never silently treated as a successful complete run.
         data=[json.loads(x) for x in path.read_text().splitlines()]
         ended=any(x.get('type')=='end' for x in data)
@@ -49,7 +49,7 @@ def analyze(root):
                 scope='conditional expectation of covered tokens; uniform 2/6 unavailable, immediate fill; not service'))
     table(out/'coverage-break-even.csv',crossing)
     logs=[];actual_logs=[];native=[];resources=[]
-    for path in raw.rglob('result.jsonl'):
+    for path in sorted(raw.rglob('result.jsonl')):
         data=[json.loads(x) for x in path.read_text().splitlines()]
         if not any(x.get('type')=='end' for x in data):continue
         meta=next((r for r in data if r.get('type')=='meta'),{})
@@ -65,6 +65,7 @@ def analyze(root):
                     free_same=r['free_same'],private_pages_finite=r.get('private_pages_finite','not_tested'),
                     prefill_frames=sum(f['prefill']>0 for f in frame) if frame else 'not_observed',
                     first_prefill_positions=next((f['prefill'] for f in frame if f['prefill']>0),'not_observed'),
+                    coforward_prefill_decode=any(f['prefill']>0 and f['decode']>0 for f in frame),
                     received_bytes=r['received_bytes'],drained=r['drained'],
                     performance_eligible=False,scope='functional, shared GPU; not a quality NI test'))
             elif r['type']=='end' and 'reserved' in r:

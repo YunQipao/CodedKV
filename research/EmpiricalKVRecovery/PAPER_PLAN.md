@@ -19,3 +19,5 @@ English: When Erasure Coding Meets Recomputation: An Empirical Study of KV Cache
 最主要审稿风险：增量不足、与远端缓存实证/AsymCache/CacheFlow 重叠、单 A100/loopback、官方基线不全、真实故障/生命周期缺失、混合不同阶段条件、样本量不足。
 
 与 SparseReplay 只保留一个核心贡献载体；若未来调度成立再决定合并/划分，不重复投稿同一证据贡献。
+
+Phase3E补充：624格CPU账本及144个三布局配对组可写入限定容量方法/结果；原生17个短输出样本只能说明功能，其中9次严格毒化门禁。尚无新增正式服务比较或新质量结论。稿件仍为有条件实证候选，不进入独立算法投稿。

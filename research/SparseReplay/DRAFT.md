@@ -7,3 +7,8 @@ On an A100, the small-query plateau in the earlier Python executor largely disap
 We build the pinned official MSA component and an isolated A100 adaptation of the serving stack. Native cache-repair hooks execute paged replay without dense conversion on two model sizes. An open-loop no-recovery capacity sweep establishes that high offered rates can already saturate the engine. These results remove weaknesses in the earlier baselines; they do not establish an improved dynamic recovery scheduler.
 
 The unresolved question is whether a recovery-specific decision can improve a mature engine beyond admission updates, ordinary batching, and a simple measured cost table. Position-aware costs and non-contiguous attention already appear in AsymCache, and ordinary graph execution is established practice. No independent algorithmic contribution is claimed at this stage.
+
+
+## Phase 3E审查
+
+Phase3E仅有限功能和CPU证据。正式策略Goodput未完成；暂缓独立复杂算法，以同一个实证论文载体整理执行器控制和负结果。新方案只有在不同合法执行边界暴露独立增量后再开发。

@@ -48,7 +48,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--raw',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
     rows,hashes=audit(a.raw);a.out.mkdir(parents=True,exist_ok=True)
     with (a.out/'physical-bounds.csv').open('x') as f:
-        w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
     (a.out/'bounds-input-sha256.json').write_text(json.dumps(hashes,indent=2)+'\n')
     groups={}
     for r in rows:groups.setdefault((r['run'],r['batch'],r['method']),[]).append(r)

@@ -314,3 +314,17 @@ $BASE_PY -m unittest tests.test_phase3e_loading -v
 日志审计通过 phase3e_logging.py 对运行栈 scheduler.py 的AST函数执行CPU测量；phase3e_log_replay.py 重放历史JSON仅测序列化/日志I/O。二者不包括GPU服务。所有输出以x模式拒绝覆盖；重跑用新目录，保留失败。bounds/analyze的派生文件允许重新生成，原raw不改。
 
 新质量协议 configs/phase3e_quality_unrun.json 仅为未执行草案，尚需审计历史文档排除和冻结数据哈希，不能称已完成预注册质量测试。
+
+
+### Phase 3E 配对补齐及审计
+
+先冻结configs/phase3e_protection_v3.json。补齐已缺布局，不重复seed417，不改热度阈值。新raw输出必须使用新文件：
+
+```bash
+python3 scripts/phase3e_protection.py --trace "$CONVERSATION_TRACE" --trace "$TOOLAGENT_TRACE" --output "$NEW_OUTPUT" --protections direct replica3 rs64 --gib 4 16 64 --seeds 613 829 --frequency 0 .1
+python3 scripts/phase3e_analyze.py --root results/phase3e --figures
+python3 scripts/phase3e_evidence.py --root results/phase3e --figures
+python3 -m unittest tests.test_phase3e_loading tests.test_phase3e_protection -v
+```
+
+证据审计包含kv_bytes身份键、完整单元唯一性、匹配布局、已采用页的验签顺序及明确的同Forward Decode。旧raw没有所有未采用receipt的完整时间戳，不能自动生成完整迟到时间线。三布局min/max不是总体置信区间；所有CPU图不代表Goodput。分析/图表可重新生成，raw不可覆盖。

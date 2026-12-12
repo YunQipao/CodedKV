@@ -13,3 +13,8 @@ English: Does Selective KV Replay Introduce Additional Numerical Instability? A 
 可用图表：3B/3C已归档逐层图、3D双参考表和历史曲线数据。决定性缺口：严格幅度/方向匹配的AA/BB/AB/BA干预；模型特定算子归因；成熟稳定方法同质量成本；独立新质量门禁。没有新机制前不扩大历史seed网格。
 
 审稿风险：已知浮点误差重新包装；挑异常样本；KV误差与质量混淆；离线Oracle免费使用。EXPLORE，当前可写方法与负结果，不建议正式投稿。若有新因果机制再评估MLSys/ASPLOS或机制型ML会议，当前可考虑内部技术报告/实证workshop。
+
+
+## Phase 3E审查
+
+Phase3E暂停独立算法开发，保留普通Chunk和恢复历史反证；本轮没有新数值实验或新质量结论。只作为主系统正确性背景，不继续旧seed/层数搜索。

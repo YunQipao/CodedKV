@@ -46,3 +46,23 @@ The useful question is not whether a fragment or token was recovered, but whethe
 ### Recovery elimination depends on forward composition
 
 The new native multi-hole qualification exposes a further structural control. Two aligned restoration windows contribute 128 positions to a prefill that also contains 16 ordinary uncached tail positions. With one validated window accepted, that prefill has 80 positions; with all accepted, it still has 16 positions and still executes. The separate replay-forward stage in the historical HF fixture therefore does not exist as a removable stage in this native request. Exact repair changes the shape of a necessary shared forward. This observation is limited to the measured native plan, and does not measure its latency saving. It rules out transferring a zero-query branch saving across these executors without remeasurement.
+
+## Analysis protocol and claim boundaries
+
+The capacity-policy extension matches placement seeds, capacity, request order, and injected unavailability across direct residency, whole-hot-object replication, three-copy replication, and RS. A historical half-object replication proxy remains separately labelled. We compare LRU, LFU, GDS-style size/cost replacement, and calibration-only popularity times an analytical causal-work proxy. The analytical proxy is never converted into GPU milliseconds. A minimum–maximum range over three placements describes placement variation, not population uncertainty or a production failure distribution. All supplied requests remain in the coverage denominator.
+
+Readiness is examined at the actual binding boundary. Repeatedly recomputing a plan before the same final admission cannot by itself improve on one late-binding update with the same verified data and tile rules. Additional opportunities require another legal, not-yet-executed boundary or a materially different executable batch. This restricted observation is not an impossibility result for dynamic recovery. CacheFlow already considers loading/computation convergence, and AsymCache already includes position-aware costs; a new policy must establish an increment beyond these mechanisms.
+
+The raw native qualification records do not contain complete timestamps for every unadopted receipt. We therefore report adopted and received bytes without inventing a comprehensive arrival timeline. A request whose recovery and ordinary suffix share a prefill is also distinguished from an observed forward containing an existing decode request. The latter requires explicit model-runner metadata.
+
+## Comparison with adjacent empirical and repair studies
+
+The Storage View of KV Cache characterizes workload and session semantics, while the remote-KV empirical study examines when cache hits lose to recomputation. Our current evidence adds bounded exact-code/data-path and comparison-accounting controls; it does not establish a more general characterization. Budgeted KV-Cache Repair for Evolving Contexts includes packed execution and indexed causal plans, and Contiguity, Not Importance separates state transplantation from actual recomputation. Those works change the source context and retain potentially stale states; our physical-loss experiments retain valid states of the same context. This distinction defines experimental semantics, not proof of an independent contribution.
+
+## Reproducibility and failure accounting
+
+The artifact records source and model revisions, input hashes, immutable raw files, derivation scripts, and the eligibility of each measurement. Uncontrolled GPU sharing excludes latency comparisons while preserving functional results. Host connection failures and missing remote status are recorded as external limitations, not evidence against a scientific hypothesis. Historical sealed quality groups are not reused for tuning the new path. We preserve negative and failed experiments, and a synchronization sidecar distinguishes verified local/GitHub tips from an unreachable server.
+
+## Current conclusion
+
+The evidence supports an auditable technical report and the preparation of an empirical-paper candidate. It does not yet support a new online recovery algorithm, production Goodput improvement, or a quality-preserving guarantee for the new mixed path. Completing one controlled, matched native-serving comparison and characterizing a genuine recovery workload would be more informative than adding further variants to the old prototype. We do not claim that all erasure-coded KV systems are ineffective.

@@ -13,3 +13,5 @@
 | 数值混沌/LayerCast/BlockLock | 普通误差/形状/稳定计算 | 双参考评估作为系统研究方法 | 当前无 Replay 特有理论贡献 |
 
 实际原文入口、阅读章节、复现状态见 ../../LITERATURE.md。未检索到同名论文不是原创性证明。
+
+续审：Budgeted KV-Cache Repair（arXiv2610.17338，§3.3及附录13–14）已覆盖逐层打包、索引因果Attention、复用执行计划和数值/完整成本边界；Contiguity, Not Importance（2609.17983）区分清洁状态移植与实际重算。两者的陈旧上下文前提与同上下文物理恢复不同，但不能将普通packed执行或Oracle诊断重新包装。IBM技术白皮书有编码存储上的KV复用应用，未提供本项目所需的独立Parity边际对照。原文链接和阅读范围见LITERATURE续审。

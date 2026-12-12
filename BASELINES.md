@@ -117,3 +117,8 @@ StaticReplay Graph为固定身份、固定地址、COW私有页的匹配执行�
 原生异步加载基线为Adapted fixture：固定恢复、简单 admission Late Binding、等待所有验证完成、以及只用于资格的首Tile完成控制，共用native页和真实TCP字节。forced-no-cache hook只分配私有缺页，不作为“数据到达”证据。64/128原始对齐继承3D，小洞是扩大窗口的Adapted路径。完整Holemiss/ECPrefix未复现，不能宣称超过。
 
 CPU保护筛查分开评估direct、RS(6,4)、三复制、热对象整对象双复制，配LRU/LFU/GDS/heat×解析cost。早期hot仅复制四片中两片，单独保留为legacy半对象代理；新增hot_full强对照，不以弱半复制代表成熟热点复制。GDS工作量代理不是实测GPU延迟，所有冗余都扣实际空间。生命周期基线因真实session/end字段缺失未运行，不伪造字段。
+
+
+## Phase 3E 续审说明
+
+CPU主对照为direct、整热点两复制、三复制、RS(6,4)，共同使用417/613/829三个布局和LRU/LFU/GDS/热度×解析工作量；原半对象热点复制48格只作历史代理。byte accounting、真实loopback功能与正式native服务严格分开。phase3e_evidence.py拒绝重复完整单元，剔除未end运行并报告每格匹配布局数。新增容量门禁验证同请求不能利用自己的即时填充、冗余空间影响准入以及两节点容错。官方资格仍按PRODUCTION_BASELINES，不提升为完整论文复现。

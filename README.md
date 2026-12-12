@@ -18,3 +18,6 @@ Phase 3B 的页式 Ragged、数值机制与 Parity 增量见 [阶段报告](PHAS
 ## Phase 3D（2026-12-11）
 
 决定性机制、A100原生分页恢复和同Forward混跑的实际结果见[PHASE3D_REPORT.md](PHASE3D_REPORT.md)。当前PARTIAL：成熟基线已有实质进展，但新策略、独立数值机制及竞争性编码收益尚未确立。原始敏感日志仅本地/服务器保留，公开派生数据及SHA见results/phase3d/processed。三个候选论文计划在research/中，等待审核，不自动进入完整系统开发。
+
+
+Phase 3E的实际完成范围、限定反证和外部阻碍见[PHASE3E_REPORT.md](PHASE3E_REPORT.md)。实证候选和主张审计位于[research/EmpiricalKVRecovery](research/EmpiricalKVRecovery/PAPER_PLAN.md)。没有新恢复策略Goodput或新混批质量通过的结论。

@@ -1,0 +1,11 @@
+{
+  "raw/logging/result.jsonl": "3df4b52f4afa6f21e8cdc449eb92c07b5598f5a67d51fec5d7779e865f3522c3",
+  "raw/logging-real/result.jsonl": "1f750db28689a1e835241854195c4b2f57aa3a077d11d8826b379572e8114367",
+  "raw/native17-partial/result.jsonl": "aa09da67bab22b9fd6d3ace53c60fe76a6fca77ac81c6dcb4e3cf3e814f7959b",
+  "raw/native17-proof/result.jsonl": "0200860adb25297ccdaaad5a8e72510e1896d38c6abc00f8e36b8c563cf7e5fa",
+  "raw/native17-shared/result.jsonl": "537630bb87a1d21e03a34291ba831fd3927383c57ec87316d0aa9bcece2f938d",
+  "raw/native17-tile/result.jsonl": "4485575a76878ed4e2576db86545e994cc3ea6667c0f4ff8da9d003c168a8cc9",
+  "raw/protection-fullhot.jsonl": "f75313cc3f897ed6e170e59fffcdb975884a08d29352cfaa9b24fe8eabc97ea5",
+  "raw/protection-paired-layouts.jsonl": "6c214a7f5df0e23e986e61a9b8695e2c8fc2672647799bcd4134c4b8fd69359f",
+  "raw/protection-screen.jsonl": "fbde88c1d2d6e0832e4a4c2c4b537a3eea81e5416a3236b82188aa848e7d3d97"
+}

@@ -1,0 +1,77 @@
+{
+  "scope": "CPU coverage and functional native audit; not service performance",
+  "unique_complete_policy_cells": 624,
+  "paired_groups": 144,
+  "groups_with_three_matched_layouts": 144,
+  "native_requests": 17,
+  "native_observed_true_mixed_forward_requests": 0,
+  "full_hit_short_output_matches": 17,
+  "strict_poison_finite_checks": 9,
+  "adopted_bytes": 80740352,
+  "received_bytes": 220200960,
+  "adopted_after_recorded_snapshot_start": 0,
+  "missing_all_arrival_timestamps": true,
+  "limitations": [
+    "Three-placement min/max is not a population confidence interval.",
+    "No measured GPU cost for capacity policy proxy.",
+    "Native timings excluded due to co-located compute.",
+    "Unadopted receipt timestamps were not logged; no invented timeline.",
+    "The 144/80/16 prefill includes a required ordinary suffix."
+  ],
+  "raw_inventory": [
+    {
+      "source": "logging/result.jsonl",
+      "complete": true,
+      "sha256": "3df4b52f4afa6f21e8cdc449eb92c07b5598f5a67d51fec5d7779e865f3522c3",
+      "records": 29
+    },
+    {
+      "source": "logging-real/result.jsonl",
+      "complete": true,
+      "sha256": "1f750db28689a1e835241854195c4b2f57aa3a077d11d8826b379572e8114367",
+      "records": 11
+    },
+    {
+      "source": "native17-partial/result.jsonl",
+      "complete": true,
+      "sha256": "aa09da67bab22b9fd6d3ace53c60fe76a6fca77ac81c6dcb4e3cf3e814f7959b",
+      "records": 7
+    },
+    {
+      "source": "native17-proof/result.jsonl",
+      "complete": true,
+      "sha256": "0200860adb25297ccdaaad5a8e72510e1896d38c6abc00f8e36b8c563cf7e5fa",
+      "records": 6
+    },
+    {
+      "source": "native17-shared/result.jsonl",
+      "complete": true,
+      "sha256": "537630bb87a1d21e03a34291ba831fd3927383c57ec87316d0aa9bcece2f938d",
+      "records": 6
+    },
+    {
+      "source": "native17-tile/result.jsonl",
+      "complete": true,
+      "sha256": "4485575a76878ed4e2576db86545e994cc3ea6667c0f4ff8da9d003c168a8cc9",
+      "records": 6
+    },
+    {
+      "source": "protection-fullhot.jsonl",
+      "complete": true,
+      "sha256": "f75313cc3f897ed6e170e59fffcdb975884a08d29352cfaa9b24fe8eabc97ea5",
+      "records": 148
+    },
+    {
+      "source": "protection-paired-layouts.jsonl",
+      "complete": true,
+      "sha256": "6c214a7f5df0e23e986e61a9b8695e2c8fc2672647799bcd4134c4b8fd69359f",
+      "records": 292
+    },
+    {
+      "source": "protection-screen.jsonl",
+      "complete": true,
+      "sha256": "fbde88c1d2d6e0832e4a4c2c4b537a3eea81e5416a3236b82188aa848e7d3d97",
+      "records": 196
+    }
+  ]
+}

@@ -15,6 +15,8 @@
 | E-L | results/phase3e/raw/logging | 100 CPU 上原函数隔离27格 | 每调用日志构造代价 | 正式 serving 加速 |
 | E-S | results/phase3e/raw/native17-* | 真 TCP、验签、私有 native 页、同卡干扰 | 接受/放弃迟到数据的功能 | 独立策略 Goodput 或质量 NI |
 | E-B | processed/physical-bounds.csv | 对 D-E 的配对条件敏感性分析 | 优化预算及缺失测量 | 新真实系统时间 |
-| E-C | raw/protection-screen 等 | CPU 完整链、3布局予定、LRU/LFU/GDS/热度代理 | 空间机会成本筛查 | 实测 GPU、真实 lifecycle |
+| E-C | raw/protection-screen 等 | CPU 完整链、四主要方法3匹配布局，624格（含48格旧半对象复制）、LRU/LFU/GDS/热度代理 | 空间机会成本筛查 | 实测 GPU、真实 lifecycle |
 
 旧 raw 数据不改，新增更正/重分析分别生成。新结果未结束时不把计划样本写成实际完成。私有 raw 的公开替代为派生 CSV、哈希、运行参数及统计脚本。
+
+续审审计：17次原生功能短输出匹配，只有9次具备完整缺页NaN毒化/有限值检查；已归档新增raw中没有已有Decode与恢复同Forward的记录，旧3D的混跑资格独立保留。实际采用77MiB/接收210MiB不代表生产利用率或完整迟到时间线。新增protection-paired.csv有144组、每组3个匹配布局，min/max为布局范围，不是总体CI。
