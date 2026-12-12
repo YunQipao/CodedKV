@@ -13,3 +13,8 @@ English: When Does Erasure-Coded KV Retrieval Actually Eliminate Replay Cost?
 可用图表：physical.csv、capacity.csv/png及历史通信。决定性缺口：正式同引擎开环恢复混跑；真实独立缺片/可用性频率；多个布局与Prompt配对统计；维护与容量收益进入同一个实体服务；ECPrefix全文。无需继续复杂全局规划以迎合预期。
 
 结论：收窄CONDITIONAL GO，仅保留真实缺片且高Replay成本的区间；暂停普通全量Hybrid及复杂联合调度。当前可写机制与边界技术报告，正式HPDC/INFOCOM论文仍缺决定性证据。ReplayAware-UEP不启动，布局创新尚无充分证据。
+
+
+## Phase 3E审查
+
+Phase3E同路径预算与完整prefix配对容量继续收窄机会。旧HF消除Forward的预算不可迁移native；联合保护未通过真实C(S)和强简单策略门禁，不启动UEP。优先合并为实证论文，不宣称编码服务优势。

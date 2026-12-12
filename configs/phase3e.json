@@ -1,0 +1,115 @@
+{
+  "phase": "3E",
+  "frozen_before_new_measurements": true,
+  "base_commit": "d1dd638cca548be37c939635bb0606b0e8bd984b",
+  "S": {
+    "qualification": [
+      "aligned64",
+      "aligned128",
+      "small16_negative_or_adapted",
+      "two_holes",
+      "same_forward_decode"
+    ],
+    "logging_pair": {
+      "seeds": [
+        31011,
+        31029,
+        31043
+      ],
+      "orders": [
+        "on_off",
+        "off_on",
+        "on_off"
+      ],
+      "offers": 48,
+      "rates": [
+        1,
+        2,
+        3
+      ],
+      "contexts": [
+        4096,
+        8192
+      ],
+      "outputs": [
+        32,
+        128
+      ]
+    },
+    "capacity_recalibration": "logging disabled before policy comparison; never reuse old absolute capacity without checking",
+    "policy_gate": "same native engine; verified real asynchronous bytes and private page writes first; no synthetic hook-only dynamic claims",
+    "main_metrics": [
+      "all_offered_joint_slo_goodput",
+      "recovery_ttft",
+      "normal_ttft",
+      "normal_tpot",
+      "itl",
+      "verified_cancellations",
+      "physical_queries",
+      "cpu_management"
+    ],
+    "slo": {
+      "ttft_ms": 500,
+      "mean_tpot_ms": 50
+    },
+    "confidence": "paired seed-cluster bootstrap 95%; no small-sample P99",
+    "formal_policy": {
+      "seeds": [
+        31111,
+        31129,
+        31147,
+        31159,
+        31181
+      ],
+      "offers_per_cell": 128,
+      "recovery_fractions": [
+        0.05,
+        0.25
+      ],
+      "loads": "recalibrated low/medium/near saturation",
+      "outputs": [
+        32,
+        128,
+        256
+      ]
+    },
+    "stop": "no complex policy if legal oracle does not expose material improvement over admission+batch; engineering block stays BLOCKED, not scientific NO-GO",
+    "interference": "formal GPU times excluded while unrelated GPU compute is active; co-located runs functional only"
+  },
+  "E": {
+    "first": "same historical physical fixture only; paired lower/upper bounds, no native/HF composition",
+    "storage_policies": [
+      "LRU",
+      "LFU",
+      "GDS",
+      "heat_times_cost",
+      "RS6_4",
+      "triple_replication",
+      "direct"
+    ],
+    "trace_split": "first fifth chronological development; remainder heldout",
+    "capacities_gib": [
+      4,
+      16,
+      64
+    ],
+    "layout_seeds": [
+      417,
+      613,
+      829
+    ],
+    "unavailability_injection": [
+      0,
+      0.01,
+      0.1
+    ],
+    "no_inferred_fields": [
+      "session_id",
+      "session_completion",
+      "production_failure_rate"
+    ],
+    "stop": "do not implement new coding if even optimistic budget cannot beat matched direct/recompute or replication"
+  },
+  "N": "paused; fresh mixed/multi-hole quality must be separately preregistered, no reuse of sealed Phase3B for tuning",
+  "P": "empirical report; classify scope, no merged executor results or unsupported production/novelty claims"
+}

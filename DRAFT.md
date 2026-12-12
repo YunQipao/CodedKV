@@ -7,3 +7,8 @@ The historical 1.7B width-32 counterexample has a maximum layer error of 0.41531
 A versioned STORE/GET prototype evaluates four contexts through sixteen legal restorations. Repeated restoration of one region stabilizes after the first iteration, and forward and reverse schedules produce the same final state in the tested coverage. This bounded negative result argues against an unconditional recovery-history accumulation claim.
 
 The matched reference matters behaviorally: one of four native 14B ordinary full-prefill generations differs from full-hit generation, while all ten native-repair comparisons match that full-hit reference. These functional pilots are not new task-quality guarantees. Prior numerical-instability, LayerCast, BlockLock, and cache-equivalence studies constrain novelty. A distinct mechanism or a competitive mitigation remains unproven.
+
+
+## Phase 3E review
+
+Independent numerical algorithm development is paused. No new numerical experiment or quality guarantee is added. Retain the matched Chunk counterexample, repeated-recovery negative result, and sealed-quality boundaries. Support the main empirical study without claiming a replay-specific mechanism. See PHASE3E_REPORT.md.

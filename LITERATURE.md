@@ -387,3 +387,36 @@ EC-Cache仍是Any-k方法学强基线；Mooncake/FlashInfer/Sarathi等保留官�
 ## Phase 3D 独立研究记录
 
 继承主线bf88255的真实实验、代码与失败记录，不复制模型、不新建公开仓库。本分支聚焦双参考、普通Chunk反证、有限恢复历史及数值正确性。当前EXPLORE，独立投稿暂缓；不存在已证实的回放独有理论或通用低成本修复。新质量门禁未放行。数据来源及未完成门禁见PHASE3D_REPORT.md与本分支更新后的PAPER_PLAN.md。
+
+
+## Phase 3E 复核（2026-12-11）
+
+| 来源及阅读范围 | 机制、直接借鉴与创新限制 | 本轮资格 |
+|---|---|---|
+| [AsymCache 原文 §§4.3、5.1](https://arxiv.org/html/2606.02964)、[官方 artifact](https://github.com/PKU-DAIR/AsymCache-Artifact) | 已有位置/Query 长度成本模型、边际淘汰、自适应 chunk；不能将普通查表和非连续批处理重新命名 | 继承 eb1f068/699ab0c 的 Adapted 原生路径；完整策略性能未复现 |
+| [CacheFlow v2 §§3.1–3.2](https://arxiv.org/html/2604.25080v2) | 并发重算遇到加载边界后停止、批次 DP 与测得成本，直接约束“可撤销重算”宽泛主张；新增价值必须超过简单 admission 更新 | 论文机制对照，未部署完整代码 |
+| [Holemiss RFC65172](https://github.com/vllm-project/vllm/issues/65172)、[PR70627](https://github.com/vllm-project/vllm/pull/70627) | 本日仍 open/Draft；PR 页面 head 仍为 5c77adf，依赖栈及作者 B300 资格不自动推广到 A100。RFC 对独立、混跑、异步、多洞分别资格认证 | 本项目未完成作者 CUDA 栈，不能声称超过 |
+| [Continuum，机构技术报告](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2026/EECS-2026-234.pdf)，导论及 TTL 机制 | 保留带工具调用的多轮 KV，按重载成本、排队及 TTL 权衡；生命周期保护已有。技术报告不冒称已正式发表 | 未复现完整系统；本轮 Mooncake Trace 无 session/end 字段，不能伪造同等 lifecycle 实验 |
+| [The Storage View of KV Cache，预印本 §§4.1–5](https://arxiv.org/html/2611.10178v1) | 区分单会话与跨会话状态；工作负载、session 和 completion 信号决定管理含义。其表征也明确不预测完整服务性能 | 普通热度不等于跨会话共享；本项目容量代理不得宣传为同级生产研究 |
+| [RDD，NSDI 2012](https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final138.pdf)、[Spark 持久化文档](https://spark.apache.org/docs/latest/rdd-programming-guide.html) | lineage 可重算、replication 降低恢复等待是经典权衡。KV 的因果依赖、有限精度和特定恢复算子需单独实测 | 理论/方法学参照，不把可重算冗余权衡当新问题 |
+| [GreedyDual-Size 原作者论文](https://pages.cs.wisc.edu/~cao/papers/gd-size.html) | L + cost/size，包含 locality/cost/size；作为强简单策略，热度×成本不作为新贡献 | 本轮 CPU 代理用解析 causal-pair 工作量；未冒称实测 GPU 延迟优化 |
+| [When the KV Cache Is Slower Than the GPU，新增预印本 §§4–6](https://arxiv.org/html/2610.21500) | 实际远端缓存命中可能慢于重算，固定引擎成本、队列与异步加载已被实证研究。直接竞争本轮实证论文，需强调精确 EC、同容错口径及恢复执行器审计的差别 | 作者 GLM/MLA、PCP8/B300 条件不与本项目 A100 数字拼接 |
+| [PriorityFEC v4，新增预印本 §§III–IV](https://arxiv.org/html/2610.21390) | 按 KV 质量 utility 排序和流式 FEC 的 source/repair 调度。其 KV-zeroing 与部分保留质量目标不同于保留全部历史的合法精确恢复；但已强烈覆盖“KV 重要性驱动 UEP”的笼统贡献 | 未部署，不推测未读附录；新 ReplayAware-UEP 立项须正面对比 |
+| [LMCache async loading，官方旧 in-process 文档](https://docs.lmcache.ai/kv_cache/async_loading.html) | lookup/prefetch 与 load 解耦，已区分 prefix 回退。页面明确该模式 deprecated，不能当最新 MP 功能全貌 | 机制参考；当前 native fixture 不是官方 connector 部署 |
+
+ECPrefix DOI 本轮仍不可访问，公开检索未取得可核实全文与官方代码；保持 BLOCKED，不宣称代理实现超过原法。EC-Cache、Cake、Sarathi、Mooncake、FlashInfer、GhostServe 保留历史原文阅读范围及官方来源，本轮复查入口；没有新独立全系统复现。LayerCast/BlockLock/Vosti 仅作正确性背景，不恢复历史 seed 扫描。
+
+上述区别不是原创性证明。最主要撞车风险：S 的取消/调度与 CacheFlow/Holemiss；E 的成本保护与 AsymCache/GDS、质量型 UEP 与 PriorityFEC；P 的“命中慢于重算”与新增远端 KV 实证。真正尚待证据的差别仅限精确可恢复集合、可执行计算预算和公平完整服务的联合影响。
+
+
+## Phase 3E 续审（2026-12-12）
+
+继续实际核查官方页面、论文HTML及PR，非仅名称检索。[Holemiss PR70627](https://github.com/vllm-project/vllm/pull/70627)仍为Draft，固定head线索仍为5c77adf，不能称已合并。Continuum机构报告、Storage View预印本的类别和生命周期字段要求未变。
+
+新增直接邻近资料：
+
+- [Budgeted KV-Cache Repair for Evolving Contexts，预印本](https://arxiv.org/html/2610.17338v1)，阅读§3.3、Appendix13–14。已有逐层打包、绝对因果索引、可复用tile计划及完整成本/数值边界分析；不能再把这些作为SparseReplay独立贡献。该工作修复编辑后的陈旧上下文，本项目恢复同上下文物理丢失，两者的有效KV前提不同。论文的混合陈旧轨迹分析不能直接解释为本项目旧Parity可用的精确状态。未部署作者实现，不宣称全面性能比较。
+- [Contiguity, Not Importance，预印本](https://arxiv.org/html/2609.17983v1)，阅读问题定义和匹配干预。清洁状态移植与实际重算可能给出不同选择，编辑后的陈旧依赖不同于本项目同上下文有效历史。其对Oracle干预的约束可直接借鉴，不能将移植收益冒充可部署重算收益。未复现。
+- [IBM/Supermicro/NVIDIA技术白皮书](https://redbooks.ibm.com/docs/MD260021/MD260021.html)，阅读环境、方法和三种基准。展示编码存储层上的KV复用应用，但比较整体存储复用与完整重算，并未隔离Parity相对同容量无编码+选择性回放的边际价值。硬件、模型及网络与本项目不同，厂商报告不冒称同行评审论文，数字不合并为本项目结果。
+
+这些工作进一步收窄普通packed replay、形状成本和“KV存储可替代计算”的原创性空间；未发现同名论文不作为创新证据。本轮不因新增文献扩张数值研究。

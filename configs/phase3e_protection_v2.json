@@ -1,0 +1,28 @@
+{
+  "scope": "exploratory CPU byte accounting, not sealed quality or service test",
+  "reason": "add complete-hot-object two-copy comparator; preserve first-half-copy screen as separate historical proxy",
+  "heat": "first fifth access count >=2, inherited threshold; no test tuning",
+  "physical_storage": "hot_full: 2x for hot objects; legacy hot: 1.5x protecting first two of four pieces",
+  "source_sha256": "52df71cdb87f4a05cfe2b8387e2fdccf0e3a6cec8b7860153457d742597b45a0",
+  "layouts": [
+    417,
+    613,
+    829
+  ],
+  "capacities_gib": [
+    4,
+    16,
+    64
+  ],
+  "injected_two_node_unavailability": [
+    0,
+    0.1
+  ],
+  "policies": [
+    "lru",
+    "lfu",
+    "gds",
+    "heat_cost"
+  ],
+  "actual_measurement": "coverage and analytic work proxy only"
+}
