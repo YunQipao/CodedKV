@@ -1,4 +1,9 @@
 run,commit,context,policy,queue_ms,planned_pages,adopted_pages,verified_bytes_adopted,received_bytes,received_but_not_adopted_bytes,readiness_timestamp_available,adopted_verified_after_snapshot_start,all_arrival_timestamps_recorded,coforward_prefill_decode,private_pages_poisoned_and_finite,full_hit_short_output_match,drain_complete,performance_eligible
+native17-mixed,1d5e36d70059301eedddc59baac3ebeee84a7b65,8192,fixed,20,8,0,0,14680064,14680064,True,0,False,True,True,True,True,False
+native17-mixed,1d5e36d70059301eedddc59baac3ebeee84a7b65,8192,late,0,8,4,7340032,14680064,7340032,True,0,False,True,True,True,True,False
+native17-mixed,1d5e36d70059301eedddc59baac3ebeee84a7b65,8192,late,20,8,4,7340032,14680064,7340032,True,0,False,True,True,True,True,False
+native17-mixed,1d5e36d70059301eedddc59baac3ebeee84a7b65,8192,wait,20,8,8,14680064,14680064,0,True,0,False,True,True,True,True,False
+native17-mixed,1d5e36d70059301eedddc59baac3ebeee84a7b65,8192,qualification_first_tile_ready,0,8,4,7340032,14680064,7340032,True,0,False,True,True,True,True,False
 native17-partial,095a6a66728fcf56c65f3b6d01120764c4e547c6,8192,fixed,20,8,0,0,14680064,14680064,True,0,False,False,True,True,True,False
 native17-partial,095a6a66728fcf56c65f3b6d01120764c4e547c6,8192,late,0,8,0,0,14680064,14680064,True,0,False,False,True,True,True,False
 native17-partial,095a6a66728fcf56c65f3b6d01120764c4e547c6,8192,late,20,8,4,7340032,14680064,7340032,True,0,False,False,True,True,True,False

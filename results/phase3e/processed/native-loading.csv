@@ -1,4 +1,9 @@
 run,context,policy,queue_ms,logical_queries,planned_pages,adopted_pages,remaining_replay_positions,free_same,private_pages_finite,prefill_frames,first_prefill_positions,coforward_prefill_decode,received_bytes,drained,performance_eligible,scope
+native17-mixed,8192,fixed,20,128,8,0,128,True,True,1,144,True,14680064,True,False,"functional, shared GPU; not a quality NI test"
+native17-mixed,8192,late,0,128,8,4,64,True,True,1,80,True,14680064,True,False,"functional, shared GPU; not a quality NI test"
+native17-mixed,8192,late,20,128,8,4,64,True,True,1,80,True,14680064,True,False,"functional, shared GPU; not a quality NI test"
+native17-mixed,8192,wait,20,128,8,8,0,True,True,1,16,True,14680064,True,False,"functional, shared GPU; not a quality NI test"
+native17-mixed,8192,qualification_first_tile_ready,0,128,8,4,64,True,True,1,80,True,14680064,True,False,"functional, shared GPU; not a quality NI test"
 native17-partial,8192,fixed,20,128,8,0,128,True,True,1,144,False,14680064,True,False,"functional, shared GPU; not a quality NI test"
 native17-partial,8192,late,0,128,8,0,128,True,True,1,144,False,14680064,True,False,"functional, shared GPU; not a quality NI test"
 native17-partial,8192,late,20,128,8,4,64,True,True,1,80,False,14680064,True,False,"functional, shared GPU; not a quality NI test"

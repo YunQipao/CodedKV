@@ -420,3 +420,10 @@ ECPrefix DOI 本轮仍不可访问，公开检索未取得可核实全文与官�
 - [IBM/Supermicro/NVIDIA技术白皮书](https://redbooks.ibm.com/docs/MD260021/MD260021.html)，阅读环境、方法和三种基准。展示编码存储层上的KV复用应用，但比较整体存储复用与完整重算，并未隔离Parity相对同容量无编码+选择性回放的边际价值。硬件、模型及网络与本项目不同，厂商报告不冒称同行评审论文，数字不合并为本项目结果。
 
 这些工作进一步收窄普通packed replay、形状成本和“KV存储可替代计算”的原创性空间；未发现同名论文不作为创新证据。本轮不因新增文献扩张数值研究。
+
+
+### 主机恢复后补核（2026-12-12）
+
+再次实际读取[Holemiss PR70627](https://github.com/vllm-project/vllm/pull/70627)与[CacheFlow v2](https://arxiv.org/html/2604.25080v2)。PR仍为Draft，页面最后提交线索仍为5c77adf；作者资格不等同本环境已部署。CacheFlow正文§3.2的实测插值成本、未缓存后缀必算及其与分层加载的依赖，进一步约束跨执行器的完整Forward消除假设。本轮只补读，不声称复现其策略性能。
+
+补读官方[vLLM-Omni Mooncake KV/HS Cache设计](https://docs.vllm.ai/projects/vllm-omni/en/latest/design/feature/mooncake_kv_hs_cache/)的失败/晚到与drain处理。这是Omni多模态KV/Hidden-State生命周期，不能当作本项目普通Transformer的已部署Connector或生产迟到频率。可借鉴校验与fencing边界；不因相同术语宣称独立恢复调度创新。

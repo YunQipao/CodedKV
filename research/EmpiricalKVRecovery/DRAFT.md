@@ -66,3 +66,15 @@ The artifact records source and model revisions, input hashes, immutable raw fil
 ## Current conclusion
 
 The evidence supports an auditable technical report and the preparation of an empirical-paper candidate. It does not yet support a new online recovery algorithm, production Goodput improvement, or a quality-preserving guarantee for the new mixed path. Completing one controlled, matched native-serving comparison and characterizing a genuine recovery workload would be more informative than adding further variants to the old prototype. We do not claim that all erasure-coded KV systems are ineffective.
+
+
+### Retrieved native co-forward qualification
+
+After connectivity returned, an already completed run supplied five additional functional recovery requests. All five explicitly contain existing decode and restored prefill tokens in the same model forward. Their restored outputs and the accompanying ordinary 128-token outputs match their respective full-hit references. The run used a shared GPU, so its wall times remain ineligible for performance comparison. This closes a missing functional record, without establishing a new scheduler, non-inferior task quality, or production recovery demand.
+
+Repeated replanning before an unchanged final binding boundary is equivalent to one admission update when visibility, tile constraints, and batch selection are fixed. We stop development of that restricted candidate rather than compare renamed equivalent policies. This is a scope-limited decision, not an impossibility result for recovery scheduling across additional execution boundaries.
+
+
+### Paired ordinary-service logging control
+
+A preregistered three-seed, 18-cell normal-service control completed all 864 offered requests. At one and two requests per second, disabling the complete diagnostic call changed weighted SLO goodput from 0.9244 to 0.9318 and from 1.5880 to 1.6021 requests per second. At three requests per second it changed from 1.7622 to 1.7173; the paired seed-bootstrap interval crosses zero. Logging does not explain a large, consistent capacity shift in this setup. Different seeds prevent attributing absolute differences from historical capacity runs to logging alone. Three of 432 paired ordinary generations differ, so output matching is reported separately from task-quality non-inferiority. This is an ordinary-service calibration, not a recovery-policy gain.
