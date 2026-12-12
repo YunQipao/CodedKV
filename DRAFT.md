@@ -12,3 +12,8 @@ The unresolved question is whether a recovery-specific decision can improve a ma
 ## Phase 3E review
 
 No independent scheduling advantage is established. The received native TCP qualification is functional only; a normal suffix and recovery share prefill, while new decode co-forward results are uncollected. Formal policy serving and fresh mixed-quality gates remain incomplete. Preserve the mature platform; prioritize the empirical study and do not develop a complex optimizer without another legal execution boundary. See PHASE3E_REPORT.md.
+
+
+### Phase 3E恢复后最终边界
+
+主机恢复后已取回5例真实已有Decode+恢复同Forward，功能缺口解除；它们仍有GPU共享，不用于性能。正常服务日志配对另表校准。同最终admission重复重规不增加可用数据，停止这一限定复杂算法候选；跨chunk独立增量仍证据不足。
