@@ -78,6 +78,13 @@ def analyze(root):
                 logging_cells=len(logs),raw_files=len(hashes),
                 gpu_runner_wall_s=sum(r['runner_wall_s'] for r in resources),
                 gpu_active_compute_s=None,formal_new_goodput_measured=False)
+    calibration=out/'serving-audit.json'
+    if calibration.exists():
+        accepted=json.loads(calibration.read_text())
+        counts.update(normal_service_calibration_measured=True,
+                      normal_service_requests=accepted['requests'],
+                      normal_service_cells=accepted['cells'],
+                      formal_new_goodput_field_scope='new recovery policy only, not normal-service calibration')
     (out/'summary.json').write_text(json.dumps(counts,indent=2)+'\n');print(json.dumps(counts))
     return rows,native,logs,summary
 

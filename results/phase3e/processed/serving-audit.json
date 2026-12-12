@@ -1,0 +1,16 @@
+{
+  "scope": "normal-service capacity and diagnostic logging control only",
+  "source_sha256": "1353be957d5406d7fe54853c46e212125ff8342425b2c36e88e088db6ad78247",
+  "source_commit": "dec455639ed67a5917367b9bc13276d294803ab4",
+  "requests": 864,
+  "cells": 18,
+  "successes": 864,
+  "samples_with_multiple_gpu_processes": 0,
+  "runner_wall_s": 584.168122398667,
+  "peak_reserved_gib": 27.515625,
+  "gpu_active_s": null,
+  "paired_seed_bootstrap": "all 3^3 resamples, percentile 95%, small-n calibration",
+  "no_p99_claim": true,
+  "recovery_policy_goodput_measured": false,
+  "quality_noninferiority_test": false
+}

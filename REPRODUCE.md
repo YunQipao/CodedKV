@@ -328,3 +328,16 @@ python3 -m unittest tests.test_phase3e_loading tests.test_phase3e_protection -v
 ```
 
 证据审计包含kv_bytes身份键、完整单元唯一性、匹配布局、已采用页的验签顺序及明确的同Forward Decode。旧raw没有所有未采用receipt的完整时间戳，不能自动生成完整迟到时间线。三布局min/max不是总体置信区间；所有CPU图不代表Goodput。分析/图表可重新生成，raw不可覆盖。
+
+
+### Phase 3E 正常服务日志配对与重新校准
+
+以下仅正常请求，没有恢复策略收益或质量NI结论。沿用configs/phase3e.json的logging_pair种子、顺序、48条请求及SLO；实际异步传输混跑资格由独立native17-mixed原始记录提供。日志完整调用只在当前进程内替换，原调度功能不修改。
+
+```bash
+# 先使用phase3d_budget原子显存准入；正式窗口要求--isolated
+OMP_NUM_THREADS=2 "$ASYM_PY" "$PROJECT/scripts/phase3e_serving.py" --model "$MODEL17" --revision "$MODEL_SNAPSHOT_SHA" --commit "$CODE_COMMIT" --offers 48 --seeds 31011 31029 31043 --rates 1 2 3 --output "$NEW_RUN/result.jsonl"
+python3 scripts/phase3e_serving_summary.py --source "$NEW_RUN/result.jsonl" --resources "$NEW_RUN/resource.jsonl" --out results/phase3e/processed --figures
+```
+
+配对汇总以seed为簇列举3^3个bootstrap重采样，报告off-minus-on差的95%区间；三个种子只作校准，不能推出尾部总体规律，不报告P99。TTFT从预定offered时间至首Token，包含Host提交迟延；生成期记录每Token可见时间。未完成run或缺少offered结果硬失败，保留失败raw。GPU每秒采样中其他进程会影响资格；不是设备全局锁或硬隔离。

@@ -1,11 +1,15 @@
 {
   "policy_cells": 624,
   "complete_policy_cells": 624,
-  "native_requests": 17,
-  "native_matched": 17,
+  "native_requests": 22,
+  "native_matched": 22,
   "logging_cells": 27,
-  "raw_files": 9,
-  "gpu_runner_wall_s": 177.322932304,
+  "raw_files": 11,
+  "gpu_runner_wall_s": 840.9181346286671,
   "gpu_active_compute_s": null,
-  "formal_new_goodput_measured": false
+  "formal_new_goodput_measured": false,
+  "normal_service_calibration_measured": true,
+  "normal_service_requests": 864,
+  "normal_service_cells": 18,
+  "formal_new_goodput_field_scope": "new recovery policy only, not normal-service calibration"
 }
