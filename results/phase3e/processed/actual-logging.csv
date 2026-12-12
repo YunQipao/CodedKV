@@ -1,0 +1,10 @@
+type,seed,mode,calls,ns_per_call,cpu_ns_per_call,bytes_written,source
+actual_log_replay,31011,on,5000,33664.0136,33210.63,4870530,logging-real/result.jsonl
+actual_log_replay,31011,level_only,5000,12263.6654,12263.06,0,logging-real/result.jsonl
+actual_log_replay,31011,skip_call,5000,35.048,35.12,0,logging-real/result.jsonl
+actual_log_replay,31029,level_only,5000,12392.5412,12393.1394,0,logging-real/result.jsonl
+actual_log_replay,31029,on,5000,33622.0744,33258.5174,4870530,logging-real/result.jsonl
+actual_log_replay,31029,skip_call,5000,30.019,30.1072,0,logging-real/result.jsonl
+actual_log_replay,31043,skip_call,5000,15.575,15.578,0,logging-real/result.jsonl
+actual_log_replay,31043,on,5000,33427.8542,32930.8922,4870530,logging-real/result.jsonl
+actual_log_replay,31043,level_only,5000,12414.9782,12415.2688,0,logging-real/result.jsonl

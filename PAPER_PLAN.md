@@ -13,3 +13,8 @@ Motivation：历史144→36延迟平台、旧串行HF正常TTFT>6秒。不能将
 可用图：3D graph-cost.png、graph.csv、msa.csv和正常服务容量数据。决定性缺口：任意短段/多洞与独立质量资格；完整官方策略对照；开放环恢复混跑及强调度比较；迟到集合变化在实际成本下相对简单admission+batch的增量；独立复用配置和真实恢复需求频率。
 
 风险：收益来自Python修复；Graph绑定固定计划而不可服务；重复AsymCache；恢复比例人为。原“Query少却总是一样快”的普遍假设NO-GO；更窄的执行机制CONDITIONAL GO/EXPLORE。优先补齐成熟引擎资格后再评估HPDC/MLSys，尚不支持NSDI系统投稿。
+
+
+## Phase 3E review
+
+No independent scheduling advantage is established. The received native TCP qualification is functional only; a normal suffix and recovery share prefill, while new decode co-forward results are uncollected. Formal policy serving and fresh mixed-quality gates remain incomplete. Preserve the mature platform; prioritize the empirical study and do not develop a complex optimizer without another legal execution boundary. See PHASE3E_REPORT.md.

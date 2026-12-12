@@ -1,0 +1,32 @@
+{
+  "scope": "CPU byte accounting only; paired layout completion, not new tuning",
+  "date": "2026-12-12",
+  "reason": "Existing direct/replica3/RS use seed417; hot_full has417/613/829. Complete missing layouts before matched comparisons.",
+  "source_sha256": "52df71cdb87f4a05cfe2b8387e2fdccf0e3a6cec8b7860153457d742597b45a0",
+  "protections": [
+    "direct",
+    "replica3",
+    "rs64"
+  ],
+  "additional_seeds": [
+    613,
+    829
+  ],
+  "capacities_gib": [
+    4,
+    16,
+    64
+  ],
+  "injected_two_node_unavailability": [
+    0,
+    0.1
+  ],
+  "policies": [
+    "lru",
+    "lfu",
+    "gds",
+    "heat_cost"
+  ],
+  "kv_bytes": 114688,
+  "selection": "No thresholds or policy changes; old raw preserved; final comparisons use matched three seeds. Legacy half-object hot is seed417 exploratory only."
+}

@@ -1,0 +1,11 @@
+{
+  "policy_cells": 624,
+  "complete_policy_cells": 624,
+  "native_requests": 17,
+  "native_matched": 17,
+  "logging_cells": 27,
+  "raw_files": 9,
+  "gpu_runner_wall_s": 177.322932304,
+  "gpu_active_compute_s": null,
+  "formal_new_goodput_measured": false
+}

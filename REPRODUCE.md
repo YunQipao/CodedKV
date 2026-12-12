@@ -293,3 +293,38 @@ python -m scripts.phase3d_serving_summary --root .
 真正混跑还需setup的--prefill-metadata-slice，裁剪六个新增字段到Prefill子批次；修复前错误日志保留。最终混跑脚本25b6191之后强制重新创建CUMULATIVE参数，并同时记录引擎及Host TTFT/TPOT，若只得到FINAL_ONLY则硬失败，不发布伪零ITL。
 
 最终派生表还可执行phase3d_native_summary和phase3d_resource_summary。后者明确排除FINAL_ONLY先导的性能用途，保留其资源消耗。成功编译的二进制复制到项目持久依赖目录并逐字节SHA验证，运行环境改用持久副本，原Ninja缓存保留用于增量构建；不依赖操作系统长期保留临时目录。源码、二进制与wheel哈希分别记录，不提交二进制。
+
+
+## Phase 3E
+
+先读取 configs/phase3e.json 及 phase3e_protection_v2.json。模型/环境沿用3D不可变pin；本轮native日志开关只作用于本进程，不改官方源或全局依赖。以下路径由本机私有环境设置，不在公开仓库保存连接配置。
+
+```bash
+# 项目根目录；BASE_PY为已有基础环境，ASYM_PY为3D原生隔离环境
+$BASE_PY scripts/phase3e_bounds.py --raw results/phase3d/raw --out results/phase3e/processed
+$BASE_PY scripts/phase3e_protection.py --trace "$CONVERSATION_TRACE" --trace "$TOOLAGENT_TRACE" --output "$NEW_OUTPUT" --gib 4 16 64 --seeds 417 613 829 --frequency 0 .1
+# native环境存在第三方scripts包，使用脚本绝对路径，不用 -m scripts
+$ASYM_PY "$PROJECT/scripts/phase3e_native.py" --model "$MODEL17" --revision "$MODEL_SNAPSHOT_SHA" --commit "$CODE_COMMIT" --output "$NEW_OUTPUT" --context 8192 --two-holes --memory-fraction .16
+$BASE_PY scripts/phase3e_analyze.py --root results/phase3e --figures
+$BASE_PY -m unittest tests.test_phase3e_loading -v
+```
+
+性能资格要求原子准入和可控干扰；.16是本轮共享GPU功能配置，不是正式容量或通用推荐。逻辑16Token洞需显式 --hole-width 16，其额外窗口进入meta；--split-delay-ms 200是合成第二洞到达资格，不代表生产频率。实际命令/资源和退出码保存在私有logs，派生表与哈希可公开。
+
+日志审计通过 phase3e_logging.py 对运行栈 scheduler.py 的AST函数执行CPU测量；phase3e_log_replay.py 重放历史JSON仅测序列化/日志I/O。二者不包括GPU服务。所有输出以x模式拒绝覆盖；重跑用新目录，保留失败。bounds/analyze的派生文件允许重新生成，原raw不改。
+
+新质量协议 configs/phase3e_quality_unrun.json 仅为未执行草案，尚需审计历史文档排除和冻结数据哈希，不能称已完成预注册质量测试。
+
+
+### Phase 3E 配对补齐及审计
+
+先冻结configs/phase3e_protection_v3.json。补齐已缺布局，不重复seed417，不改热度阈值。新raw输出必须使用新文件：
+
+```bash
+python3 scripts/phase3e_protection.py --trace "$CONVERSATION_TRACE" --trace "$TOOLAGENT_TRACE" --output "$NEW_OUTPUT" --protections direct replica3 rs64 --gib 4 16 64 --seeds 613 829 --frequency 0 .1
+python3 scripts/phase3e_analyze.py --root results/phase3e --figures
+python3 scripts/phase3e_evidence.py --root results/phase3e --figures
+python3 -m unittest tests.test_phase3e_loading tests.test_phase3e_protection -v
+```
+
+证据审计包含kv_bytes身份键、完整单元唯一性、匹配布局、已采用页的验签顺序及明确的同Forward Decode。旧raw没有所有未采用receipt的完整时间戳，不能自动生成完整迟到时间线。三布局min/max不是总体置信区间；所有CPU图不代表Goodput。分析/图表可重新生成，raw不可覆盖。

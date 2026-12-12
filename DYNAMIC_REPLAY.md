@@ -7,3 +7,16 @@
 实测 16K 的 144→36 Query 在独立 A100 先导中未降低 Paged 中位耗时。GPU/CPU 管理、阶段队列和固定权重读取都可能影响每次批量成本。只在可获得真实任务到达及有效页发布的情况下进一步开发执行前再分桶和跨 batch 排程。 [混跑](MIXED_SERVING.md) · [分页](SPARSE_REPLAY.md)
 
 A100 4K 实体执行将 288 个待恢复 Query 降至 216，普通 admission 与动态预算的提交工作量相同。简单更新把恢复 TTFT 中位从固定批的 121.72 ms 降至 85.81 ms，动态预算为 91.04 ms。Goodput .360 对 .316 req/s，同机、25% 合成恢复率、2 个布局 × 16 请求。比较显示现有动态选择未增加收益。普通请求 Prefill 的排队需要先在生产可比架构里控制。 [A100 混跑](MIXED_SERVING.md)
+
+
+## Phase 3E：原生异步接收资格与候选收窄
+
+新 fixture 传输真实 BF16 native 页，Loopback TCP 经过 SHA/身份验证再写入 allocator 新分配且 refcount=1 的私有页。它不是仅调整 forced-no-cache 区间：miss hook 只建立合法私有空间，是否接纳原数据由实际接收 future、验证完成时间和冻结绑定状态决定。迟到/未接纳数据仅 drain 到 CPU，不写入已经执行或提交的页。缺失目标可以先毒化为 NaN；前向后必须全部有限。
+
+原生 AsymCache pin 的 MSA 需要64位置分段边界。因此 admission 一次性冻结已完成的整 Tile 集合，不在逐页 H2D 过程中继续轮询以人为延长等待。16/32逻辑洞需扩至64窗口，额外计算和额外传输显式报告；这不是原生任意小洞高效资格。3D的64/128对齐结果保持历史范围。
+
+当前固定绑定、简单 Late Binding、等待完成都使用同一份真实原数据、模型和页式生命周期。没有 Dense materialize，没有旧 Parity 与重算状态混用。旧首个逐页绑定先导独立保留；after_bind_bytes旧字段实际以dispatch时点计算，新版本改为after_dispatch_bytes，不改历史raw。
+
+在本轮短洞计划中，恢复位置和正常尾部只占一个 Prefill Forward，之后是普通 Decode。已开始的这次 Forward 无法免费取消；到达前的安全变化已经由简单 admission 快照覆盖。在相同最终绑定时点、相同验签集合、相同 Tile 规则下，更频繁 CPU 重规划给出相同可执行计划。这个条件等价性不是新调度理论，也不能推广到长 Replay 跨多个 chunk/层的情况。当前没有另一个已验证的独立在线策略，不能将相同机制重新命名并宣称超越基线。
+
+正式 open-loop 新策略、正常服务关闭日志后的容量和新多洞质量非劣效仍需独立完成。GPU共享运行只用于功能，不能由本轮秒级墙钟推断延迟/Goodput好坏。
