@@ -1,0 +1,10 @@
+run,exit_code,admitted,raw_end_exists
+formal-admission,75,False,False
+native17,75,False,False
+native17-mixed,0,True,True
+native17-multihole,75,False,False
+native17-partial,0,True,True
+native17-proof,0,True,True
+native17-shared,0,True,True
+native17-tile,0,True,True
+protection,0,,True

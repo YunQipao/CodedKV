@@ -10,3 +10,6 @@
 禁止将不同模型/引擎/硬件/SLO 的时间拼接成同一排行榜。未测得 HBM/SM 指标不画推测图。
 
 执行状态（2026-12-12）：logging-cost.png、conditional-bounds.png、capacity-policy.png及matched-capacity.png已由raw生成并视觉检查；旧3D图仅按原范围引用。完整native到达时间线未生成，因未采用receipt的全部时间戳未记录，不能补造第5图。
+
+
+恢复后新增serving-log-control.png，由完整864条正常服务raw自动生成并视觉检查。图分开展示on/off P95 TTFT、Goodput和三个seed配对差的小样本bootstrap区间；没有将其命名为恢复算法收益。

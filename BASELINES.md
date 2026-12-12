@@ -132,3 +132,8 @@ CPU保护筛查分开评估direct、RS(6,4)、三复制、热对象整对象双�
 ## Phase 3E 续审说明
 
 CPU主对照为direct、整热点两复制、三复制、RS(6,4)，共同使用417/613/829三个布局和LRU/LFU/GDS/热度×解析工作量；原半对象热点复制48格只作历史代理。byte accounting、真实loopback功能与正式native服务严格分开。phase3e_evidence.py拒绝重复完整单元，剔除未end运行并报告每格匹配布局数。新增容量门禁验证同请求不能利用自己的即时填充、冗余空间影响准入以及两节点容错。官方资格仍按PRODUCTION_BASELINES，不提升为完整论文复现。
+
+
+### Phase 3E主机恢复后的资格补齐
+
+已取回native17-mixed：5例既有Decode与恢复Prefill真实同Forward，目标32Token及附带普通128Token分别匹配Full Hit，私有页毒化/有限值通过。它们仍属原GPU共享功能窗口，不能当隔离性能或独立质量NI。总计22个目标功能请求，14个严格毒化检查。正常服务日志配对为独立无恢复校准，不代表官方完整AsymCache策略或新恢复调度收益。原生路径为Adapted，Holemiss完整作者路径及ECPrefix仍未完成。
